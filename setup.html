@@ -180,6 +180,28 @@ b,strong{font-weight:var(--fw-strong)}
 .tfoot{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--sub)}
 .tfoot .total{margin-left:auto;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
 
+/* anchor rows */
+.anch-row{display:block;padding:0 12px 14px;border-top:0;background:var(--bg)}
+.anch-row .anch-head{font-size:var(--fs-sm);color:var(--mute);margin-bottom:10px}
+.anch-row .anchors{display:flex;flex-direction:column;gap:8px}
+.anch-row .anch{display:flex;flex-direction:column;gap:4px}
+.anch-row .anch-level{font-size:var(--fs-sm);font-weight:var(--fw-medium);color:var(--ink2)}
+.anch-row .anch-level .r{font-weight:var(--fw-regular);color:var(--faint)}
+.anch-row textarea{width:100%;resize:vertical;min-height:40px;height:40px;padding:6px 8px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--field);font-size:var(--fs-sm);line-height:1.45;color:var(--ink)}
+.anch-row textarea:focus{border-color:var(--info);outline:none}
+.anch-btn{font-size:var(--fs-sm);color:var(--info);cursor:pointer;background:none;border:0;font:inherit;padding:0}
+.anch-btn:hover{text-decoration:underline}
+
+/* calibration section */
+.cal-steps{display:flex;flex-direction:column;gap:12px}
+.cal-step{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--surface)}
+.cal-step .cal-num{width:28px;height:28px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:var(--fs-sm);font-weight:var(--fw-strong);flex:none}
+.cal-step .cal-body{flex:1}
+.cal-step .cal-body b{display:block;margin-bottom:2px}
+.cal-step .cal-body p{margin:0;font-size:var(--fs-sm);color:var(--ink2)}
+.cal-cta{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--sub)}
+.cal-cta .meta{flex:1}
+
 /* call settings */
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .select{height:32px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--field);display:flex;align-items:center;padding:0 10px;gap:8px}
@@ -312,6 +334,7 @@ button.btn[disabled]{opacity:.6;cursor:default}
         <a class="sec" href="#product"><svg class="i" viewBox="0 0 16 16"><path d="M3 4.5h10M3 8h10M3 11.5h6"/></svg>Product and buyer<span class="st"><span class="ok"><svg viewBox="0 0 10 10"><path d="m2.5 5.2 1.7 1.7 3.3-3.4"/></svg></span></span></a>
         <a class="sec on" href="#buyers"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.5"/><path d="M3 13.5c.6-2.6 2.6-4 5-4s4.4 1.4 5 4"/></svg>Buyers<span class="st">1 of 3 tested<span class="todo"></span></span></a>
         <a class="sec" href="#skills"><svg class="i" viewBox="0 0 16 16"><path d="M3 12.5h10M4.5 10V7.5M8 10V4M11.5 10V6"/></svg>Skills and weights<span class="st"><span class="ok"><svg viewBox="0 0 10 10"><path d="m2.5 5.2 1.7 1.7 3.3-3.4"/></svg></span></span></a>
+        <a class="sec" href="#calibration"><svg class="i" viewBox="0 0 16 16"><path d="M8 2.5v11M4.5 7l3.5 3.5L11.5 7"/></svg>Check your rubric<span class="st">Not checked<span class="todo"></span></span></a>
         <a class="sec" href="#call"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Call settings<span class="st"><span class="ok"><svg viewBox="0 0 10 10"><path d="m2.5 5.2 1.7 1.7 3.3-3.4"/></svg></span></span></a>
         <a class="sec" href="#notice"><svg class="i" viewBox="0 0 16 16"><path d="M4 2.5h5.5L12.5 5.5V13a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"/><path d="M9.5 2.5v3h3M5.5 8.5h5M5.5 11h3"/></svg>Candidate notice<span class="st">Needs review<span class="todo"></span></span></a>
         <div class="lp-foot"><button class="btn ghost link" data-js onclick="protoNote('Nothing reset. This would restore the workspace default skills and call settings.')">Reset to defaults</button><button class="btn" data-js onclick="protoNote('Pick a role to copy buyers, skills and call settings from. Notice text always comes from workspace settings.')">Copy from a role</button></div>
@@ -402,11 +425,105 @@ button.btn[disabled]{opacity:.6;cursor:default}
             <div class="cb">
               <div class="tbl" role="table" aria-label="Skills">
                 <div class="tr th" role="row"><span>On</span><span>Skill</span><span>Definition</span><span>Weight</span><span></span></div>
-                <div class="tr" role="row"><span class="sw on"></span><span class="nm">Discovery</span><span class="def">Finds the real problem before pitching anything.</span><span class="wt"><span class="bar"><i style="width:40%"></i></span><span class="num">40<em style="margin-left:1px">%</em></span></span><button class="more" aria-label="More"><svg class="i" viewBox="0 0 16 16"><circle cx="4" cy="8" r=".6"/><circle cx="8" cy="8" r=".6"/><circle cx="12" cy="8" r=".6"/></svg></button></div>
-                <div class="tr" role="row"><span class="sw on"></span><span class="nm">Handling doubt</span><span class="def">Stays with a concern until the buyer says it's answered.</span><span class="wt"><span class="bar"><i style="width:35%"></i></span><span class="num">35<em style="margin-left:1px">%</em></span></span><button class="more" aria-label="More"><svg class="i" viewBox="0 0 16 16"><circle cx="4" cy="8" r=".6"/><circle cx="8" cy="8" r=".6"/><circle cx="12" cy="8" r=".6"/></svg></button></div>
-                <div class="tr" role="row"><span class="sw on"></span><span class="nm">Getting a next step</span><span class="def">Asks for a specific, dated next step and gets an answer.</span><span class="wt"><span class="bar"><i style="width:25%"></i></span><span class="num">25<em style="margin-left:1px">%</em></span></span><button class="more" aria-label="More"><svg class="i" viewBox="0 0 16 16"><circle cx="4" cy="8" r=".6"/><circle cx="8" cy="8" r=".6"/><circle cx="12" cy="8" r=".6"/></svg></button></div>
+                <div class="tr" role="row"><span class="sw on"></span><span class="nm">Discovery</span><span class="def">Finds the real problem before pitching anything.</span><span class="wt"><span class="bar"><i style="width:40%"></i></span><span class="num">40<em style="margin-left:1px">%</em></span></span><button class="anch-btn" data-js onclick="toggleAnchors(this)">Anchors</button></div>
+                <div class="anch-row" style="display:none">
+                  <div class="anch-head">Describe what a candidate actually does at each level. PM scores against these descriptions.</div>
+                  <div class="anchors">
+                    <div class="anch">
+                      <span class="anch-level">Below the bar <span class="r">(1–3)</span></span>
+                      <textarea>Pitches features or the company before asking about the buyer's situation. Questions, if any, are generic ("what are your pain points?").</textarea>
+                    </div>
+                    <div class="anch">
+                      <span class="anch-level">At the bar <span class="r">(4–7)</span></span>
+                      <textarea>Asks a few relevant questions about the current setup, but moves to the pitch before learning why things go wrong or what it costs.</textarea>
+                    </div>
+                    <div class="anch">
+                      <span class="anch-level">Above the bar <span class="r">(8–10)</span></span>
+                      <textarea>Asks open, specific questions that uncover the real problem (why the last attempt failed, who feels it, how often) before describing the product. Follows up on what the buyer says.</textarea>
+                    </div>
+                  </div>
+                </div>
+                <div class="tr" role="row"><span class="sw on"></span><span class="nm">Handling doubt</span><span class="def">Stays with a concern until the buyer says it's answered.</span><span class="wt"><span class="bar"><i style="width:35%"></i></span><span class="num">35<em style="margin-left:1px">%</em></span></span><button class="anch-btn" data-js onclick="toggleAnchors(this)">Anchors</button></div>
+                <div class="anch-row" style="display:none">
+                  <div class="anch-head">Describe what a candidate actually does at each level. PM scores against these descriptions.</div>
+                  <div class="anchors">
+                    <div class="anch">
+                      <span class="anch-level">Below the bar <span class="r">(1–3)</span></span>
+                      <textarea>Ignores, argues with, or talks past the buyer's doubt; repeats the pitch.</textarea>
+                    </div>
+                    <div class="anch">
+                      <span class="anch-level">At the bar <span class="r">(4–7)</span></span>
+                      <textarea>Acknowledges the doubt and gives a general answer, then moves on before the buyer signals it is answered.</textarea>
+                    </div>
+                    <div class="anch">
+                      <span class="anch-level">Above the bar <span class="r">(8–10)</span></span>
+                      <textarea>Asks what the buyer would need to see, answers with something tied to the buyer's own situation, and checks whether that answers it.</textarea>
+                    </div>
+                  </div>
+                </div>
+                <div class="tr" role="row"><span class="sw on"></span><span class="nm">Getting a next step</span><span class="def">Asks for a specific, dated next step and gets an answer.</span><span class="wt"><span class="bar"><i style="width:25%"></i></span><span class="num">25<em style="margin-left:1px">%</em></span></span><button class="anch-btn" data-js onclick="toggleAnchors(this)">Anchors</button></div>
+                <div class="anch-row" style="display:none">
+                  <div class="anch-head">Describe what a candidate actually does at each level. PM scores against these descriptions.</div>
+                  <div class="anchors">
+                    <div class="anch">
+                      <span class="anch-level">Below the bar <span class="r">(1–3)</span></span>
+                      <textarea>Ends with no next step, or offers to "send some info".</textarea>
+                    </div>
+                    <div class="anch">
+                      <span class="anch-level">At the bar <span class="r">(4–7)</span></span>
+                      <textarea>Proposes a next step that is vague in time or people ("let's talk again soon").</textarea>
+                    </div>
+                    <div class="anch">
+                      <span class="anch-level">Above the bar <span class="r">(8–10)</span></span>
+                      <textarea>Asks for a specific next step with a day or time and the right people, and handles the buyer's deflection to get it.</textarea>
+                    </div>
+                  </div>
+                </div>
                 <div class="tr off" role="row"><span class="sw"></span><span class="nm">Product knowledge</span><span class="def">Explains how the product works when asked.</span><span class="wt"><span class="bar"><i style="width:0"></i></span><span class="num" style="color:var(--faint)">0<em style="margin-left:1px">%</em></span></span><button class="more" aria-label="More"><svg class="i" viewBox="0 0 16 16"><circle cx="4" cy="8" r=".6"/><circle cx="8" cy="8" r=".6"/><circle cx="12" cy="8" r=".6"/></svg></button></div>
-                <div class="tfoot"><span class="meta">Up to 5 skills. Turned-off skills aren't scored or shown to the hiring team.</span><span class="total">Total <span class="tag green">100%</span></span></div>
+                <div class="tfoot"><span class="meta">Up to 5 skills. Each skill needs anchors — click Anchors to describe what a weak, acceptable and strong candidate does.</span><span class="total">Total <span class="tag green">100%</span></span></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Check your rubric -->
+          <section class="card" id="calibration">
+            <div class="ch">
+              <div><h2>Check your rubric</h2><p>Take two calls yourself — one strong, one weak — and see whether PM's scores match your judgment.</p></div>
+            </div>
+            <div class="cb">
+              <div class="cal-steps">
+                <div class="cal-step">
+                  <span class="cal-num">1</span>
+                  <div class="cal-body">
+                    <b>Take a strong call</b>
+                    <p>Call the buyer playing your best rep. Sell the way you'd want your top hire to sell. PM scores it.</p>
+                  </div>
+                </div>
+                <div class="cal-step">
+                  <span class="cal-num">2</span>
+                  <div class="cal-body">
+                    <b>Review the strong score</b>
+                    <p>See PM's score, the anchor level each skill mapped to, and the transcript moments PM cited. Does it match how you'd rate yourself?</p>
+                  </div>
+                </div>
+                <div class="cal-step">
+                  <span class="cal-num">3</span>
+                  <div class="cal-body">
+                    <b>Take a weak call</b>
+                    <p>Call again, deliberately selling badly — skip discovery, ignore objections. PM scores it.</p>
+                  </div>
+                </div>
+                <div class="cal-step">
+                  <span class="cal-num">4</span>
+                  <div class="cal-body">
+                    <b>Compare</b>
+                    <p>Your strong call should score 3+ points above your weak one. If it doesn't, your anchors may not be specific enough.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="cal-cta">
+                <span class="meta">Rubric not checked yet. Candidates will be scored by anchors you haven't tested.</span>
+                <button class="btn" data-js onclick="protoNote('Start a test call with Jordan. After both calls, you\'ll see PM\'s scores side by side and can adjust your anchors.')">Start calibration</button>
               </div>
             </div>
           </section>
@@ -471,7 +588,9 @@ button.btn[disabled]{opacity:.6;cursor:default}
   document.querySelectorAll('[onclick]').forEach(function(b){if(/Reset to defaults|Copy from a role|Redraft buyers|Upload|Add skill|Send to Legal/.test(b.textContent))b.removeAttribute('onclick');});
 
   /* 1. Left list switches the right panel */
-  var ORDER=['job','product','buyers','skills','call','notice'],NAMES={job:'Job',product:'Product and buyer',buyers:'Buyers',skills:'Skills and weights',call:'Call settings',notice:'Candidate notice'};
+  var ORDER=['job','product','buyers','skills','calibration','call','notice'],NAMES={job:'Job',product:'Product and buyer',buyers:'Buyers',skills:'Skills and weights',calibration:'Check your rubric',call:'Call settings',notice:'Candidate notice'};
+  window.toggleAnchors=function(btn){var row=btn.closest('.tr').nextElementSibling;if(row&&row.classList.contains('anch-row')){var open=row.style.display!=='none';row.style.display=open?'none':'block';btn.textContent=open?'Anchors':'Hide';}};
+
   ORDER.forEach(function(id,i){var c=$(id),f=document.createElement('div');f.className='rl-secnav';
     f.innerHTML=(i?'<button class="btn sm ghost" data-js data-sec="'+ORDER[i-1]+'"><svg class="i" viewBox="0 0 16 16" style="width:14px;height:14px"><path d="m10 4-4 4 4 4"/></svg>'+NAMES[ORDER[i-1]]+'</button>':'<span></span>')+
       (i<ORDER.length-1?'<button class="btn sm" data-js data-sec="'+ORDER[i+1]+'">Next: '+NAMES[ORDER[i+1]]+'<svg class="i" viewBox="0 0 16 16" style="width:14px;height:14px"><path d="m6 4 4 4-4 4"/></svg></button>':'<button class="btn sm yellow" data-js data-rlpub>Publish role</button>');
