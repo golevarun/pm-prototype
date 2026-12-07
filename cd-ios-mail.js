@@ -41,15 +41,15 @@
   var DANA_INVITE_BODY='<p>Hi Sam,</p><p>Thanks for applying. The next step is a short practice call, then a 7-minute call with an AI buyer. You can do both on your own time, on a laptop or a phone.</p><p>Practice opens today and is never scored. The scored call opens on Mon, Nov 16. Before it starts, you’ll read how it works and agree to it.</p><p>If you’d like extra time, captions, a text version or a person to interview you, reply to this email.</p><p>Dana</p>'+
     '<div class="cd-ios-cta"><dl><div><dt>Practice</dt><dd>Open now, as often as you like</dd></div><div><dt>Scored call</dt><dd>Opens Mon, Nov 16 · 7 minutes</dd></div><div><dt>No account needed</dt><dd>The link is just for you</dd></div></dl><div class="cd-ios-btnw"><a class="cd-ios-btn" href="consent.html">Open your interview</a></div></div>'+
     '<button class="cd-ios-att" type="button" data-js data-cd-att="notice"><span class="pdf"><i>PDF</i></span><span><b>Candidate notice.pdf</b><small>1 page</small></span></button>'+
-    '<div class="cd-ios-sig">Dana Whitfield · Recruiter, Northwind Freight · Sent with PM</div>';
+    '<div class="cd-ios-sig">Dana Whitfield · Recruiter, Northwind Routing · Sent with PM</div>';
 
   var M=[];
-  var DANA={from:'Dana Whitfield',addr:'dana@northwindfreight.com',av:'DW',avc:'linear-gradient(#7FC59A,#4E9A6B)'};
+  var DANA={from:'Dana Whitfield',addr:'dana@northwindrouting.com',av:'DW',avc:'linear-gradient(#7FC59A,#4E9A6B)'};
   function dana(o){for(var k in DANA)o[k]=DANA[k];return o;}
   if(OUT){
     M.push(dana({id:'dana-outcome',primary:true,f:'inbox',unread:true,star:false,att:true}));
-    M.push({id:'receipt',f:'inbox',from:'Northwind Freight interviews',addr:'interviews@northwindfreight.com',av:'NF',avc:'linear-gradient(#7FA2E0,#4D74C2)',subj:'We got your scored call',prev:'Your call with Jordan Ellis finished at 9:12 am. Here’s what happens next…',time:'9:13 am',full:'Tue, Nov 17, 9:13 am',
-      body:'<p>Hi Sam,</p><p>Your call with Jordan Ellis finished at 9:12 am. Nothing else is needed from you.</p><p>Marcus Lee, the hiring manager, will listen to the parts of the call behind your score. Dana Whitfield will write to you with the decision by Nov 24. Either way, you’ll get notes from the call.</p><p>Northwind Freight</p><div class="cd-ios-sig">Sent with PM for Northwind Freight</div>'});
+    M.push({id:'receipt',f:'inbox',from:'Northwind Routing interviews',addr:'interviews@northwindrouting.com',av:'NF',avc:'linear-gradient(#7FA2E0,#4D74C2)',subj:'We got your scored call',prev:'Your call with Jordan Ellis finished at 9:12 am. Here’s what happens next…',time:'9:13 am',full:'Tue, Nov 17, 9:13 am',
+      body:'<p>Hi Sam,</p><p>Your call with Jordan Ellis finished at 9:12 am. Nothing else is needed from you.</p><p>Marcus Lee, the hiring manager, will listen to the parts of the call behind your score. Dana Whitfield will write to you with the decision by Nov 24. Either way, you’ll get notes from the call.</p><p>Northwind Routing</p><div class="cd-ios-sig">Sent with PM for Northwind Routing</div>'});
     M.push(dana({id:'dana-invite',f:'inbox',subj:'Your first interview for Account Executive at Northwind',prev:'Thanks for applying. The next step is a short practice call…',time:'Nov 2',full:'Mon, Nov 2, 10:14 am',star:true,att:true,body:DANA_INVITE_BODY}));
   }else{
     M.push(dana({id:'dana-invite',primary:true,f:'inbox',unread:true,star:false,att:true,subj:'Your first interview for Account Executive at Northwind',prev:'Thanks for applying. The next step is a short practice call…',time:'10:14 am',full:'Mon, Nov 2, 10:14 am'}));
@@ -58,8 +58,8 @@
     body:'<p>Hi Sam,</p><p>We’ve got your application for Sales Executive. Our team reviews every one and will reply within three weeks.</p><p>Brightline Logistics Talent Team</p>'});
   M.push({id:'alex',f:'inbox',from:'Alex Rivera',addr:'alex.rivera@gmail.com',av:'AR',avc:'linear-gradient(#E59BCB,#C2639F)',subj:'Sunday dinner?',prev:'Mom wants to know if you’re coming Sunday. 6 pm, same as usual…',time:'Nov 1',full:'Sun, Nov 1, 6:40 pm',unread:!OUT,
     body:'<p>Hey,</p><p>Mom wants to know if you’re coming Sunday. 6 pm, same as usual. Also, good luck with the interviews.</p><p>Alex</p>'});
-  M.push({id:'careers',f:'inbox',from:'Northwind Freight Careers',addr:'careers@northwindfreight.com',av:'NF',avc:'linear-gradient(#7FA2E0,#4D74C2)',subj:'We received your application',prev:'Thanks for applying to Account Executive, Mid-Market…',time:'Oct 30',full:'Fri, Oct 30, 4:21 pm',
-    body:'<p>Hi Sam,</p><p>Thanks for applying to Account Executive, Mid-Market at Northwind Freight. Dana Whitfield, our recruiter, will be in touch within a week if your background fits the role.</p><p>You don’t need to do anything else right now.</p><p>Northwind Freight Careers</p>'});
+  M.push({id:'careers',f:'inbox',from:'Northwind Routing Careers',addr:'careers@northwindrouting.com',av:'NF',avc:'linear-gradient(#7FA2E0,#4D74C2)',subj:'We received your application',prev:'Thanks for applying to Account Executive, Mid-Market…',time:'Oct 30',full:'Fri, Oct 30, 4:21 pm',
+    body:'<p>Hi Sam,</p><p>Thanks for applying to Account Executive, Mid-Market at Northwind Routing. Dana Whitfield, our recruiter, will be in touch within a week if your background fits the role.</p><p>You don’t need to do anything else right now.</p><p>Northwind Routing Careers</p>'});
   M.push({id:'bank',f:'inbox',from:'Maple Street Bank',addr:'alerts@maplestreetbank.com',av:'MS',avc:'linear-gradient(#BFAE95,#8E7A5E)',subj:'Your statement is ready',prev:'Your October statement is now available…',time:'Oct 28',full:'Wed, Oct 28, 7:00 am',
     body:'<p>Your October statement is now available in online banking.</p><p>This is an automated message. Please don’t reply.</p><p>Maple Street Bank</p>'});
   M.push({id:'s-alex',f:'sent',from:'Me',to:'Alex Rivera',addr:'alex.rivera@gmail.com',av:'SR',subj:'Re: Sunday dinner?',prev:'I’m in. I’ll bring dessert…',time:'Nov 1',full:'Sun, Nov 1, 7:05 pm',
@@ -318,19 +318,19 @@
 
   /* ---------- attachments (PDF preview in the shared modal) ---------- */
   function notice(){
-    return '<div class="cd-pdf"><div class="cd-pdfh"><span class="lg">N</span><div><b>Northwind Freight</b><small>Candidate notice · Account Executive, Mid-Market · version 2, Oct 30</small></div></div>'+
-      '<h3>How your first interview works</h3><p>Northwind Freight uses PM for the first interview for this role. You’ll talk with an AI buyer for about 7 minutes. PM scores three skills: discovery, handling doubt and getting a next step.</p>'+
+    return '<div class="cd-pdf"><div class="cd-pdfh"><span class="lg">N</span><div><b>Northwind Routing</b><small>Candidate notice · Account Executive, Mid-Market · version 2, Oct 30</small></div></div>'+
+      '<h3>How your first interview works</h3><p>Northwind Routing uses PM for the first interview for this role. You’ll talk with an AI buyer for about 7 minutes. PM scores three skills: discovery, handling doubt and getting a next step.</p>'+
       '<h3>What never gets scored</h3><p>Your voice, your accent, pauses and “um”, your face (there’s no video) and practice calls.</p>'+
       '<h3>Who decides</h3><p>A person on our hiring team reviews every result and makes the decision. For this role that’s Marcus Lee, hiring manager, with Dana Whitfield, recruiter.</p>'+
       '<h3>What you can ask for</h3><p>Extra time, live captions, a text version of the call, or a person to interview you instead. Asking doesn’t affect your score, and the hiring manager never sees the request.</p>'+
-      '<h3>Your recording</h3><p>Kept 12 months, then deleted. Ask Dana to delete it sooner at dana@northwindfreight.com.</p>'+
+      '<h3>Your recording</h3><p>Kept 12 months, then deleted. Ask Dana to delete it sooner at dana@northwindrouting.com.</p>'+
       '<p class="cd-pdff">Page 1 of 1 · You’ll agree to this notice before your scored call.</p></div>';
   }
   function notesDoc(){
     var adv=!$('oe-adv')||!$('oe-adv').hidden;
     var ms=[].slice.call(document.querySelectorAll('.oe-m')).filter(function(x){return !x.hidden;});
     var rws=ms.map(function(x){return '<div class="cd-pm"><time>'+esc(x.querySelector('time').textContent)+'</time><div><b>'+esc(x.querySelector('b').textContent)+'</b><p>'+esc(x.querySelector('span').textContent)+'</p></div></div>';}).join('');
-    return '<div class="cd-pdf"><div class="cd-pdfh"><span class="lg">N</span><div><b>Northwind Freight</b><small>Your call notes · Account Executive, Mid-Market</small></div></div>'+
+    return '<div class="cd-pdf"><div class="cd-pdfh"><span class="lg">N</span><div><b>Northwind Routing</b><small>Your call notes · Account Executive, Mid-Market</small></div></div>'+
       '<h3>Your call with Jordan Ellis</h3><p>Tue, Nov 17, 9:05–9:12 am · 7 minutes · medium difficulty</p>'+
       '<h3>'+(adv?'The three moments Marcus listened to':'The two moments that stood out')+'</h3>'+rws+
       '<h3>What was scored</h3><p>Discovery, handling doubt and getting a next step. Your voice, accent, pauses and face were not scored. Marcus Lee made the decision.</p>'+

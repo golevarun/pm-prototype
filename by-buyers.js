@@ -93,7 +93,7 @@
   UI.byText('New buyer').forEach(function(b){b.setAttribute('data-go','by-new-buyer.html');});
 
   /* Workspace guardrails */
-  function wsgBody(){return '<p class="by-dp">These rules apply to every buyer in Northwind Freight. A buyer’s own guardrails sit on top of them and can’t override them.</p><ul class="by-wsg">'+
+  function wsgBody(){return '<p class="by-dp">These rules apply to every buyer in Northwind Routing. A buyer’s own guardrails sit on top of them and can’t override them.</p><ul class="by-wsg">'+
     WSG.map(function(g,i){return '<li><svg class="i" viewBox="0 0 16 16"><rect x="4" y="7.5" width="8" height="6" rx="1"/><path d="M5.5 7.5V5.5a2.5 2.5 0 0 1 5 0v2"/></svg><span>'+esc(g.t)+'</span>'+(g.lock?'<em>Always on</em>':'<button class="by-link" data-rm="'+i+'">Remove</button>')+'</li>';}).join('')+
     '</ul><label for="byWsgNew">Add a rule</label><input id="byWsgNew" placeholder="For example: Never mentions a competitor by name.">'+
     '<p class="by-dp" style="margin-top:12px">Changes apply to new calls only. Each call logs the rules that were on.</p>';}

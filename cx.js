@@ -204,7 +204,7 @@ function invite(req,onDone){
  function step2(){
   var names=Object.keys(picked),fn=names[0].split(' ')[0],R=ROLES[cur];
   var md=UI.modal({title:'Preview the invite',wide:true,body:
-   '<div class="cx-mail"><div class="cx-mail-h"><div><small>From</small>Dana Whitfield &lt;dana@northwindfreight.com&gt;</div><div><small>To</small>'+names.map(esc).join(', ')+'</div><div><small>Subject</small>Your first interview for '+esc(R.name)+' at Northwind</div></div>'+
+   '<div class="cx-mail"><div class="cx-mail-h"><div><small>From</small>Dana Whitfield &lt;dana@northwindrouting.com&gt;</div><div><small>To</small>'+names.map(esc).join(', ')+'</div><div><small>Subject</small>Your first interview for '+esc(R.name)+' at Northwind</div></div>'+
    '<div class="cx-mail-b" id="cxMb"><p>Hi <span class="cx-var">'+esc(fn)+'</span>,</p><p>Thanks for applying. The next step is a short practice call, then a 7-minute call with an AI buyer. You can do both on your own time, on a laptop or a phone.</p><p>Practice opens today and is never scored. The scored call opens on '+dlw(-14)+'. Before it starts, you\'ll read how it works and agree to it.</p><p>If you\'d like extra time, captions, a text version or a person to interview you, reply to this email.</p><p>Dana</p></div>'+
    '<div class="cx-mail-f">Attached: Candidate notice.pdf · 1 page<button class="btn sm ghost" data-js id="cxEd">Edit message</button></div></div>'+
    '<p class="cx-mnote">Each candidate sees their own first name. Replies go to Dana. Requests for accommodations show to recruiters only.</p>',

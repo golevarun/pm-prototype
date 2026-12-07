@@ -102,7 +102,7 @@
   UI.wire(UI.byText('Export',document.querySelector('.in-ph'))[0],function(){
     var d=RANGES[range].d[scope],L=[],rl=custom?custom.lbl:RANGES[range].dates;
     function row(a){L.push(a.map(function(x){x=String(x);return /[",]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;}).join(','));}
-    row(['PM insights','Northwind Freight']);row(['Scope',d.name]);row(['Range',rl]);row([]);
+    row(['PM insights','Northwind Routing']);row(['Scope',d.name]);row(['Range',rl]);row([]);
     row(['Metric','Value','Detail']);
     row(['Invite to finished call',d.rate,d.rateM]);row(['Median time to shortlist (days)',d.days,d.daysM]);row(['Candidate fairness rating (of 5)',d.fair,d.fairM]);row(['Hiring manager agreement',d.agr,d.agrM]);row([]);
     row(['Step','Reached','Of invited']);STEPS.forEach(function(s,i){row([s,d.f[i],d.f[0]?Math.round(d.f[i]/d.f[0]*100)+'%':'0%']);});row(['Still in notice period',d.wait,'']);row([]);

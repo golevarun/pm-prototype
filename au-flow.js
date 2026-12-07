@@ -6,7 +6,7 @@
   var IC={email:'<svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><path d="m3 4.5 5 4 5-4"/></svg>',
     wait:'<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>',
     task:'<svg class="i" viewBox="0 0 16 16"><circle cx="6" cy="5.5" r="2.2"/><path d="M2 13c.4-2.2 2-3.4 4-3.4s3.6 1.2 4 3.4"/></svg>'};
-  var PEOPLE={'Dana Whitfield':'dana@northwindfreight.com','Marcus Lee':'marcus@northwindfreight.com'};
+  var PEOPLE={'Dana Whitfield':'dana@northwindrouting.com','Marcus Lee':'marcus@northwindrouting.com'};
   var DD={
     stage:['Phone screen','Review','Final round'],freq:['Every 15 minutes','Every hour'],
     from:['Dana Whitfield','Marcus Lee'],tpl:['AE invite, v2','AE invite, v1'],days:['Weekdays','Every day'],hours:['9:00 am – 5:00 pm','8:00 am – 6:00 pm'],
@@ -202,7 +202,7 @@
   /* ---------- test with a candidate ---------- */
   UI.wire('#auTest',function(){
     var md=UI.modal({title:'Test with a candidate',body:'<p>Runs a test candidate through every step right now. Waits are skipped. Emails go to the address you pick, and no real candidate is enrolled.</p>'+
-      '<label for="auTW">Send test emails to</label><select id="auTW"><option value="Dana Whitfield">Dana Whitfield (you) · dana@northwindfreight.com</option><option value="Marcus Lee">Marcus Lee · marcus@northwindfreight.com</option></select>'+
+      '<label for="auTW">Send test emails to</label><select id="auTW"><option value="Dana Whitfield">Dana Whitfield (you) · dana@northwindrouting.com</option><option value="Marcus Lee">Marcus Lee · marcus@northwindrouting.com</option></select>'+
       '<label for="auTP">Test candidate</label><select id="auTP"><option value="no">Does not start a call (gets the reminders)</option><option value="yes">Starts a practice call</option></select>',
       actions:[{label:'Cancel'},{label:'Run test',primary:true,onClick:function(m){run(m);return false;}}]});
   });

@@ -54,7 +54,7 @@ def cbar(step, label):
     segs = ''.join('<i class="%s"></i>' % ('d' if k < step else ('n' if k == step else '')) for k in range(4))
     return f'<div class="prog"><div class="segs" aria-hidden="true">{segs}</div><span>{label}</span></div>'
 
-CTOP = ('<header class="abar"><span class="lg">N</span><div class="who"><b>Northwind Freight</b><small>Account Executive, Mid-Market · first interview</small></div>'
+CTOP = ('<header class="abar"><span class="lg">N</span><div class="who"><b>Northwind Routing</b><small>Account Executive, Mid-Market · first interview</small></div>'
         '<div class="end"><a class="ibtn" href="#" data-note="Opens a reply to Dana Whitfield." aria-label="Write to Dana">' + I['mail'] + '</a></div></header>')
 
 def ios_nav(back='Inbox'):
@@ -84,7 +84,7 @@ page('invite.html', 'Sam gets the invite', ios=True, cls='ios', body=(
  '<div class="im-cta"><dl><div><dt>Practice</dt><dd>Open now, as often as you like</dd></div><div><dt>Scored call</dt><dd>Opens Mon, Nov 16 · 7 min</dd></div><div><dt>No account needed</dt><dd>The link is just for you</dd></div></dl>'
  '<a class="im-btn" href="notice.html">Open your interview</a></div>'
  '<button class="im-att" type="button" data-note="The notice PDF has the same text as the next screen."><span class="pdf">PDF</span><span><b>Candidate notice.pdf</b><small>1 page</small></span></button>'
- '<div class="im-sig">Dana Whitfield · Recruiter, Northwind Freight · Sent with PM</div>'
+ '<div class="im-sig">Dana Whitfield · Recruiter, Northwind Routing · Sent with PM</div>'
  '</div>' + IOS_TB + '</div>'))
 
 page('notice.html', 'How this interview works', body=(
@@ -105,7 +105,7 @@ page('notice.html', 'How this interview works', body=(
  '<div class="kv"><span>Who decides</span><b>Marcus Lee, the hiring manager, with Dana Whitfield</b></div>'
  '<div class="kv"><span>Your recording</span><b>Kept 12 months, then deleted. Ask Dana to delete it sooner.</b></div></section>'
  '<a class="card row" href="ask.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Need something different?</b><small>Extra time, captions, a text version or a person to interview you</small></div>' + I['chev'] + '</a>'
- '<p class="foot">Interview run with PM for Northwind Freight.</p>'
+ '<p class="foot">Interview run with PM for Northwind Routing.</p>'
  '</main>'
  '<div class="bbar"><label class="ck" id="okl"><input type="checkbox" id="ok"><span>I’ve read this and I agree to take the scored call.</span></label>'
  '<a class="btn pri block" id="go" href="buyer.html" aria-disabled="true">Continue to practice</a></div>'),
@@ -182,7 +182,7 @@ M.onState(function(s){if(s!=='idle'&&s!=='asking')document.getElementById('mic')
 # transcript (Sam's scored call) used for captions and the manager's review
 TR = [
  ('00:04','Jordan',"Jordan Ellis. You've got the call, go ahead."),
- ('00:09','Sam',"Thanks, Jordan. I'm Sam with Northwind Freight. I'll keep this short. Is now still a good time?"),
+ ('00:09','Sam',"Thanks, Jordan. I'm Sam with Northwind Routing. I'll keep this short. Is now still a good time?"),
  ('00:16','Jordan',"I have ten minutes. Maybe less."),
  ('00:21','Sam',"Fair. I saw you're running about 120 vans out of two depots. How are you planning routes today?"),
  ('00:31','Jordan',"A spreadsheet and two dispatchers who've been here longer than me."),
@@ -215,7 +215,7 @@ TRJS = json.dumps([[a, b, c.replace("'", '’')] + list(rest) for (a, b, c, *res
 
 PRACTICE_LINES = json.dumps([
  ['Jordan','Jordan Ellis. You’ve got the call, go ahead.'],
- ['Sam','Hi Jordan, I’m Sam with Northwind Freight. Thanks for taking the call.'],
+ ['Sam','Hi Jordan, I’m Sam with Northwind Routing. Thanks for taking the call.'],
  ['Jordan','Sure. What’s this about?'],
  ['Sam','We help delivery fleets plan routes. How do you plan yours today?'],
  ['Jordan','Spreadsheets, mostly. We had a tool. It didn’t work out.'],
@@ -372,14 +372,14 @@ page('outcome.html', 'Sam hears back', ios=True, cls='ios', body=(
  '<p>Your call notes are attached. They show the moments Marcus listened to, so you can use them in other interviews.</p>'
  '<p>If you have questions about the decision, reply to this email and I’ll answer.</p><p>Dana</p></div>'
  '<button class="im-att" type="button" data-note="The call notes PDF isn’t built yet."><span class="pdf">PDF</span><span><b>Call notes, Sam Rivera.pdf</b><small>2 pages</small></span></button>'
- '<div class="im-sig">Dana Whitfield · Recruiter, Northwind Freight · Sent with PM</div>'
+ '<div class="im-sig">Dana Whitfield · Recruiter, Northwind Routing · Sent with PM</div>'
  '</div>' + IOS_TB + '</div>'),
  script="""var d=M.get('dec');if(d&&!new URLSearchParams(location.search).has('s'))M.state(d);""")
 
 # ======================================================================
 # Hiring manager
 # ======================================================================
-MTOP = lambda back=None, title='Account Executive, Mid-Market', sub='Northwind Freight · Req 114', bell=True: (
+MTOP = lambda back=None, title='Account Executive, Mid-Market', sub='Northwind Routing · Req 114', bell=True: (
  '<header class="abar">' + (f'<a class="back" href="{back}" aria-label="Back">' + I['back'] + '</a>' if back else '<span class="pm"><i></i>PM</span>') +
  f'<div class="who"><b>{title}</b><small>{sub}</small></div>' +
  ('<div class="end"><a class="ibtn" href="#" data-note="2 new: Sam Rivera and Ama Owusu finished their calls." aria-label="Notifications">' + I['bell'] + '<span class="badge"></span></a><span class="av dark" aria-label="Marcus Lee">ML</span></div>' if bell else '') +
@@ -395,25 +395,25 @@ page('join-email.html', 'Marcus is added to the role', ios=True, cls='ios', body
  '<p>The link works once, for 7 days.</p><p>Dana</p></div>'
  '<div class="im-cta"><dl><div><dt>Role</dt><dd>Account Executive, Mid-Market</dd></div><div><dt>Your access</dt><dd>Reviewer</dd></div><div><dt>Link works until</dt><dd>Mon, Nov 23</dd></div></dl>'
  '<a class="im-btn" href="join.html">Join the role</a></div>'
- '<div class="im-sig">Sent from PM for Northwind Freight. Reply goes to Dana.</div>'
+ '<div class="im-sig">Sent from PM for Northwind Routing. Reply goes to Dana.</div>'
  '</div>' + IOS_TB + '</div>'))
 
 page('join.html', 'Join the role', body=(
  '<header class="abar"><span class="pm"><i></i>PM</span></header>'
  '<main class="pg has-bar">'
  '<div class="ph"><h1>Dana Whitfield added you to a role</h1><p>Join to listen to calls, rate them and decide.</p></div>'
- '<section class="card"><div class="kv"><span>Role</span><b>Account Executive, Mid-Market · Northwind Freight</b></div>'
+ '<section class="card"><div class="kv"><span>Role</span><b>Account Executive, Mid-Market · Northwind Routing</b></div>'
  '<div class="kv"><span>Your access</span><b>Reviewer</b></div>'
  '<div class="kv"><span>You can</span><b>Listen to scored calls, rate each one, see PM’s score after you rate, and advance or decline</b></div>'
  '<div class="kv"><span>You won’t see</span><b>Practice calls, practice notes, candidates’ emails or what they asked Dana for</b></div></section>'
  '<section class="card" data-when="new"><div class="ch"><h2>Make your account</h2></div><div class="cb">'
- '<div class="field"><label class="lbl" for="em">Email</label><input class="in" id="em" value="marcus.lee@northwindfreight.com" readonly style="background:var(--bg);color:var(--ink2)"></div>'
+ '<div class="field"><label class="lbl" for="em">Email</label><input class="in" id="em" value="marcus.lee@northwindrouting.com" readonly style="background:var(--bg);color:var(--ink2)"></div>'
  '<div class="field"><label class="lbl" for="nm">Your name</label><input class="in" id="nm" value="Marcus Lee" autocomplete="name"></div>'
  '<div class="field"><label class="lbl" for="pw">Password</label><input class="in" id="pw" type="password" autocomplete="new-password" placeholder="At least 10 characters"></div>'
  '</div></section>'
  '<section class="card" data-when="has"><div class="ch"><h2>Sign in to add this role</h2></div><div class="cb">'
  '<p class="small ink2" style="margin-bottom:12px">You already have a PM account with this email.</p>'
- '<div class="field"><label class="lbl" for="em2">Email</label><input class="in" id="em2" value="marcus.lee@northwindfreight.com" readonly style="background:var(--bg);color:var(--ink2)"></div>'
+ '<div class="field"><label class="lbl" for="em2">Email</label><input class="in" id="em2" value="marcus.lee@northwindrouting.com" readonly style="background:var(--bg);color:var(--ink2)"></div>'
  '<div class="field"><label class="lbl" for="pw2">Password</label><input class="in" id="pw2" type="password" autocomplete="current-password"></div>'
  '</div></section>'
  '</main>'

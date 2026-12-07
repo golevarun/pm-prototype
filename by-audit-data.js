@@ -1,4 +1,4 @@
-/* Audit log events for Northwind Freight, Oct–Nov 2026. Used by fairness.html and by-audit-log.html. */
+/* Audit log events for Northwind Routing, Oct–Nov 2026. Used by fairness.html and by-audit-log.html. */
 var BY_LOG=(function(){
   /* [iso time, type, event, role, candidate, by, detail] */
   var L=[

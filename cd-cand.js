@@ -216,7 +216,7 @@
       [270,'Y','Could we look at it with your ops manager on Tuesday?','next'],
       [278,'J','Tuesday could work. Send something over.']]);
     var SC=[[4, "J", "Jordan Ellis. You've got the call, go ahead."],
-      [9, "Y", "Thanks, Jordan. I'm Sam with Northwind Freight. I'll keep this short. Is now still a good time?"],
+      [9, "Y", "Thanks, Jordan. I'm Sam with Northwind Routing. I'll keep this short. Is now still a good time?"],
       [16, "J", "I have ten minutes. Maybe less."],
       [21, "Y", "Fair. I saw you're running about 120 vans out of two depots. How are you planning routes today?"],
       [31, "J", "A spreadsheet and two dispatchers who've been here longer than me."],
@@ -350,7 +350,7 @@
     var r=document.querySelector('.cd-ph-r');
     var dl=document.createElement('button');dl.type='button';dl.className='btn';dl.setAttribute('data-js','');dl.innerHTML=DLI+'Download notes';r.prepend(dl);
     dl.addEventListener('click',function(){var p=S.practices[view],d=document.createElement('div');d.innerHTML=notesFor(p);
-      var t='Your practice notes · Northwind Freight, Account Executive, Mid-Market\nPractice '+p.n+' · '+p.date+' · '+p.dur+' · with Jordan Ellis\nThese notes are yours. They aren’t scores, and Northwind never sees them.\n\n'+
+      var t='Your practice notes · Northwind Routing, Account Executive, Mid-Market\nPractice '+p.n+' · '+p.date+' · '+p.dur+' · with Jordan Ellis\nThese notes are yours. They aren’t scores, and Northwind never sees them.\n\n'+
         [].map.call(d.querySelectorAll('.note'),function(nn){return '- '+nn.querySelector('b').firstChild.textContent+' ('+nn.querySelector('.when').textContent+')\n  '+nn.querySelector('p').textContent+(nn.querySelector('q')?'\n  '+nn.querySelector('q').textContent:'');}).join('\n\n')+'\n';
       UI.download('Practice '+p.n+' notes.txt',t,'text/plain');});
     var again=UI.byText('Practice again')[0];

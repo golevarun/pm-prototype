@@ -109,7 +109,7 @@
   }
 
   /* notice versions */
-  var NOTICE=['Northwind Freight uses PM for the first interview for this role. You’ll talk with an AI buyer for about 7 minutes. PM scores three skills: discovery, handling doubt and getting a next step. It doesn’t score your voice, accent or face.',
+  var NOTICE=['Northwind Routing uses PM for the first interview for this role. You’ll talk with an AI buyer for about 7 minutes. PM scores three skills: discovery, handling doubt and getting a next step. It doesn’t score your voice, accent or face.',
     'A person on our hiring team reviews every result and makes the decision. You can ask for extra time, captions, a text version or a person to interview you instead.'];
   UI.wire(UI.byText('Notice versions')[0],function(){
     var R=ROLES[cur],v2=BYC.get('pm-by-notice',null);

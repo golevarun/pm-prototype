@@ -403,17 +403,17 @@ td.act{text-align:right}
             <div class="rs-list">
               <div class="rs-row">
                 <span class="rs-av rs-dw">DW</span>
-                <div class="rs-who"><b>Dana Whitfield <span class="tag gray">You</span></b><small>Recruiter · dana.whitfield@northwindfreight.com</small></div>
+                <div class="rs-who"><b>Dana Whitfield <span class="tag gray">You</span></b><small>Recruiter · dana.whitfield@northwindrouting.com</small></div>
                 <select class="rs-sel" aria-label="Access for Dana Whitfield" disabled><option>Editor</option></select>
               </div>
               <div class="rs-row">
                 <span class="rs-av rs-ml">ML</span>
-                <div class="rs-who"><b>Marcus Lee</b><small>Hiring manager · marcus.lee@northwindfreight.com</small></div>
+                <div class="rs-who"><b>Marcus Lee</b><small>Hiring manager · marcus.lee@northwindrouting.com</small></div>
                 <select class="rs-sel" aria-label="Access for Marcus Lee"><option>Editor</option><option selected>Reviewer</option><option>Viewer</option></select>
               </div>
               <div class="rs-row">
                 <span class="rs-av rs-ar">AR</span>
-                <div class="rs-who"><b>Alex Romero</b><small>Head of sales · alex.romero@northwindfreight.com</small></div>
+                <div class="rs-who"><b>Alex Romero</b><small>Head of sales · alex.romero@northwindrouting.com</small></div>
                 <select class="rs-sel" aria-label="Access for Alex Romero"><option>Editor</option><option>Reviewer</option><option selected>Viewer</option></select>
               </div>
             </div>
@@ -443,11 +443,11 @@ td.act{text-align:right}
         </section>
 
         <section class="card" aria-labelledby="rs-com-h">
-          <div class="ch"><div><h2 id="rs-com-h">Candidate communication</h2><p>Emails go from northwindfreight.com (verified).</p></div></div>
+          <div class="ch"><div><h2 id="rs-com-h">Candidate communication</h2><p>Emails go from northwindrouting.com (verified).</p></div></div>
           <div class="cb">
             <div class="rs-two">
               <label><span class="lab">Sender</span>
-                <select class="rs-sel rs-full" aria-label="Sender"><option selected>Dana Whitfield &lt;dana.whitfield@northwindfreight.com&gt;</option><option>Marcus Lee &lt;marcus.lee@northwindfreight.com&gt;</option></select></label>
+                <select class="rs-sel rs-full" aria-label="Sender"><option selected>Dana Whitfield &lt;dana.whitfield@northwindrouting.com&gt;</option><option>Marcus Lee &lt;marcus.lee@northwindrouting.com&gt;</option></select></label>
               <label><span class="lab">Hear-back window</span>
                 <span class="rs-num"><input type="number" value="5" min="1" max="20" aria-label="Hear-back window in business days"><em>business days</em></span></label>
             </div>
@@ -574,7 +574,7 @@ td.act{text-align:right}
         var n=md.querySelector('#rlPn').value.trim(),a=md.querySelector('#rlPa').value;
         if(!n){UI.toast('Type a name or email first.');return false;}
         var name=n.indexOf('@')>-1?n.split('@')[0].replace(/[._]/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();}):n;
-        var email=n.indexOf('@')>-1?n:name.toLowerCase().replace(/\s+/g,'.')+'@northwindfreight.com';
+        var email=n.indexOf('@')>-1?n:name.toLowerCase().replace(/\s+/g,'.')+'@northwindrouting.com';
         var ini=name.split(/\s+/).map(function(w){return w[0]}).join('').slice(0,2).toUpperCase();
         var row=document.createElement('div');row.className='rs-row';
         row.innerHTML='<span class="rs-av" style="background:var(--chip);color:var(--ink2)">'+E(ini)+'</span><div class="rs-who"><b>'+E(name)+' <span class="tag gray">Invited</span></b><small>'+E(email)+'</small></div>'+
@@ -585,15 +585,15 @@ td.act{text-align:right}
   });
   /* Decision emails */
   var EM={
-    adv:{subject:'Next step: final round with Marcus Lee',body:'Hi {first name},\n\nThanks for taking the time to do the first interview for Account Executive, Mid-Market. Marcus Lee, the hiring manager, would like to meet you for the final round.\n\nPick a time that works for you here: {scheduling link}\n\nIf you need any adjustment for the interview, reply to this email and I\'ll set it up.\n\nDana Whitfield\nRecruiter, Northwind Freight'},
-    dec:{subject:'Your application for Account Executive, Mid-Market',body:'Hi {first name},\n\nThanks for doing the first interview for Account Executive, Mid-Market. We\'ve decided not to move forward with your application for this role.\n\nA person on our hiring team reviewed your call and made this decision. If you\'d like a short summary of how your call went, reply to this email and I\'ll send it.\n\nDana Whitfield\nRecruiter, Northwind Freight'}
+    adv:{subject:'Next step: final round with Marcus Lee',body:'Hi {first name},\n\nThanks for taking the time to do the first interview for Account Executive, Mid-Market. Marcus Lee, the hiring manager, would like to meet you for the final round.\n\nPick a time that works for you here: {scheduling link}\n\nIf you need any adjustment for the interview, reply to this email and I\'ll set it up.\n\nDana Whitfield\nRecruiter, Northwind Routing'},
+    dec:{subject:'Your application for Account Executive, Mid-Market',body:'Hi {first name},\n\nThanks for doing the first interview for Account Executive, Mid-Market. We\'ve decided not to move forward with your application for this role.\n\nA person on our hiring team reviewed your call and made this decision. If you\'d like a short summary of how your call went, reply to this email and I\'ll send it.\n\nDana Whitfield\nRecruiter, Northwind Routing'}
   };
   var rows=document.querySelectorAll('#rs-com-h');rows=document.querySelector('#rs-com-h').closest('.card').querySelectorAll('.rs-list .rs-row');
   [['adv',rows[0]],['dec',rows[1]]].forEach(function(p){
     var k=p[0],row=p[1],btns=row.querySelectorAll('button');
     UI.wire(btns[0],function(){var e=EM[k];
       UI.modal({title:'Preview: '+(k==='adv'?'advance':'decline')+' email',wide:true,body:
-        '<div style="font-size:var(--fs-sm);color:var(--mute);line-height:18px">From Dana Whitfield &lt;dana.whitfield@northwindfreight.com&gt;<br>To Sam Rivera &lt;sam.rivera@gmail.com&gt;</div>'+
+        '<div style="font-size:var(--fs-sm);color:var(--mute);line-height:18px">From Dana Whitfield &lt;dana.whitfield@northwindrouting.com&gt;<br>To Sam Rivera &lt;sam.rivera@gmail.com&gt;</div>'+
         '<div style="font-size:var(--fs-lg);font-weight:var(--fw-strong);margin:10px 0 8px">'+E(e.subject)+'</div>'+
         '<div style="white-space:pre-wrap;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;background:var(--bg)">'+E(e.body.replace(/\{first name\}/g,'Sam').replace('{scheduling link}','pm.app/s/northwind-final'))+'</div>'+
         '<p style="margin-top:10px;color:var(--mute);font-size:var(--fs-sm)">Shown with Sam Rivera\'s details. Goes out only after a person records the decision.</p>',

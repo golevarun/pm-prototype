@@ -52,12 +52,12 @@
         {sep:true},
         {label:pend?'Cancel invite':'Remove from workspace',danger:true,onClick:function(){
           UI.confirm((pend?'Cancel the invite for ':'Remove ')+nm+'?',pend?'The invite link stops working.':nm+' loses access right away. Decisions and notes they made stay in the audit log.',pend?'Cancel invite':'Remove',function(){
-            tr.remove();PMStore.update('members',function(M){M=M||{};M.added=(M.added||[]).filter(function(x){return x.n!==nm;});if(!pend){M.removed=(M.removed||[]).filter(function(x){return x!==nm;}).concat([nm]);}return M;},{});var n=qa('#team tbody tr').length;q('#team .ch p').textContent=n+' members. Each role sets what a member can see and change.';UI.toast(pend?'Cancelled the invite for '+nm+'.':'Removed '+nm+' from Northwind Freight. Logged in the audit log.');},true);}}]);});
+            tr.remove();PMStore.update('members',function(M){M=M||{};M.added=(M.added||[]).filter(function(x){return x.n!==nm;});if(!pend){M.removed=(M.removed||[]).filter(function(x){return x!==nm;}).concat([nm]);}return M;},{});var n=qa('#team tbody tr').length;q('#team .ch p').textContent=n+' members. Each role sets what a member can see and change.';UI.toast(pend?'Cancelled the invite for '+nm+'.':'Removed '+nm+' from Northwind Routing. Logged in the audit log.');},true);}}]);});
   }
   qa('tr',tbody).forEach(bindMember);
   var inv=UI.byText('Invite member')[0];inv.removeAttribute('onclick');
   UI.wire(inv,function(){
-    UI.modal({title:'Invite a member',body:'<label for="byIvN">Name</label><input id="byIvN" placeholder="For example: Rachel Kim"><label for="byIvE">Work email</label><input id="byIvE" placeholder="name@northwindfreight.com"><label for="byIvR">Role</label><select id="byIvR">'+
+    UI.modal({title:'Invite a member',body:'<label for="byIvN">Name</label><input id="byIvN" placeholder="For example: Rachel Kim"><label for="byIvE">Work email</label><input id="byIvE" placeholder="name@northwindrouting.com"><label for="byIvR">Role</label><select id="byIvR">'+
       Object.keys(CAN).map(function(r){return '<option>'+r+'</option>'}).join('')+'</select><p class="by-dp" id="byIvC" style="margin-top:6px">'+CAN.Recruiter+'.</p><p class="by-err" id="byIvErr"></p>',
       actions:[{label:'Cancel'},{label:'Send invite',primary:true,onClick:function(m){
         var n=q('#byIvN',m).value.trim(),e=q('#byIvE',m).value.trim(),r=q('#byIvR',m).value;
@@ -89,8 +89,8 @@
       '<label for="byStage">Stage for finished scored calls</label><select id="byStage"><option>Review</option><option>Phone screen done</option><option>Hiring manager review</option></select>'+
       '<p class="by-dp" style="margin-top:12px" id="bySync">Last sync 9:02 am · 212 candidates in Req 114</p>'
       :'<p class="by-dp">Debriefs and human interviews book on team calendars. PM only reads free and busy times.</p>'+
-      '<label class="by-row"><span><b>Dana Whitfield</b><small>dana.whitfield@northwindfreight.com</small></span><input type="checkbox" checked></label>'+
-      '<label class="by-row"><span><b>Marcus Lee</b><small>marcus.lee@northwindfreight.com</small></span><input type="checkbox" checked></label>'+
+      '<label class="by-row"><span><b>Dana Whitfield</b><small>dana.whitfield@northwindrouting.com</small></span><input type="checkbox" checked></label>'+
+      '<label class="by-row"><span><b>Marcus Lee</b><small>marcus.lee@northwindrouting.com</small></span><input type="checkbox" checked></label>'+
       '<label for="byLen">Human interview length</label><select id="byLen"><option>30 minutes</option><option selected>45 minutes</option><option>60 minutes</option></select>';
     var acts=[{label:connected?'Disconnect':'Reconnect',danger:connected,onClick:function(d){
       if(connected){UI.confirm('Disconnect the '+(kind==='ats'?'applicant tracker':'calendar')+'?',kind==='ats'?'New applicants stop importing and scores stop syncing. Nothing in PM is deleted.':'Debriefs and human interviews stop booking on calendars.','Disconnect',function(){
@@ -161,7 +161,7 @@
     sel.forEach(function(f){
       if(f==='CSV')UI.download('pm-workspace-audit-2026-11-17.csv',rows.map(function(r){return r.join(',')}).join('\n'));
       if(f==='JSON')UI.download('pm-workspace-audit-2026-11-17.json',JSON.stringify(rows.slice(1).map(function(r){var o={};rows[0].forEach(function(k,i){o[k]=r[i];});return o;}),null,2),'application/json');
-      if(f==='PDF summary')UI.download('pm-workspace-audit-summary-2026-11-17.txt','PM audit summary · Northwind Freight · Nov 17, 2026\n\nRoles: 4 (3 live, 1 closed)\nCandidates enrolled: 410 · finished scored call: 91\nNotice shown and consent recorded before every scored call: 91 of 91\nBuyer and difficulty draws logged: 91 of 91\nDecisions made by a person: 13 of 13\nScored skills: Discovery (40), Handling doubt (35), Getting a next step (25). Voice, accent, face, pauses and personality are not scored.\n\nPM provides this data. An independent auditor does the bias audit.\n','text/plain');});
+      if(f==='PDF summary')UI.download('pm-workspace-audit-summary-2026-11-17.txt','PM audit summary · Northwind Routing · Nov 17, 2026\n\nRoles: 4 (3 live, 1 closed)\nCandidates enrolled: 410 · finished scored call: 91\nNotice shown and consent recorded before every scored call: 91 of 91\nBuyer and difficulty draws logged: 91 of 91\nDecisions made by a person: 13 of 13\nScored skills: Discovery (40), Handling doubt (35), Getting a next step (25). Voice, accent, face, pauses and personality are not scored.\n\nPM provides this data. An independent auditor does the bias audit.\n','text/plain');});
     var ex=BYC.get('pm-by-exports',[]);ex.unshift(['2026-11-17T10:'+String(20+Math.min(ex.length,39)),'Export','Audit export downloaded','All roles','','Dana Whitfield','Workspace · '+sel.join(', ')]);BYC.set('pm-by-exports',ex);
     setTimeout(function(){UI.toast('Exported '+sel.join(', ')+'. Logged in the audit log.');},50);
   });
@@ -186,7 +186,7 @@
       var c=document.createElement('button');c.className='btn sm';c.textContent='Cancel';c.id='bySendCancel';b.parentNode.insertBefore(c,b);
       UI.wire(c,function(){[0,1,2].forEach(function(i){var cc=kvs[i].children[1];cc.textContent=cc.getAttribute('data-was');});done();});return;}
     var vals=[0,1,2].map(function(i){return kvs[i].querySelector('input').value.trim()});
-    if(!/@northwindfreight\.com$/i.test(vals[1])){UI.toast('The from address has to use the verified domain, northwindfreight.com.');kvs[1].querySelector('input').focus();return;}
+    if(!/@northwindrouting\.com$/i.test(vals[1])){UI.toast('The from address has to use the verified domain, northwindrouting.com.');kvs[1].querySelector('input').focus();return;}
     if(!vals[0]||!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(vals[2])){UI.toast('Add a from name and a valid reply-to address.');return;}
     [0,1,2].forEach(function(i){kvs[i].children[1].textContent=vals[i];});done();UI.toast('Saved sending settings. New invites and reminders use them.');
   });
