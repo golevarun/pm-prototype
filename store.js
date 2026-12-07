@@ -63,7 +63,7 @@
     return o;}
 
   /* ---------- accommodation requests on Req 114 ----------
-     dev: null | {state:'approved', min:'10'} | {state:'declined', reason}
+     dev: null | {state:'approved', min:'12'} | {state:'declined', reason}
      mia: null | {state:'assigned', who:'Dana Whitfield', date:'Fri, Nov 20', time:'11:00 am'} */
   function acc(){var a=get('acc',{})||{};return {dev:a.dev||null,mia:a.mia||null};}
   function setAcc(k,v){update('acc',function(a){a=a||{};if(v)a[k]=v;else delete a[k];return a;},{});}

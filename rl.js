@@ -37,7 +37,7 @@
     UI.modal({title:'Extra time for Dev Kapoor',body:
       '<p>Dev asked for extra time on his scored call for Account Executive, Mid-Market (Req 114). His scored call opens Nov 30.</p>'+
       '<div style="border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px;margin:0 0 10px;background:var(--bg)"><div style="font-size:var(--fs-sm);color:var(--mute)">His note · 8:40 am</div>"I process spoken questions more slowly and would like a few extra minutes on the call."</div>'+
-      '<label for="rlDevMin">Call length if approved</label><select id="rlDevMin"><option value="10" selected>10 minutes (7 plus 3)</option><option value="12">12 minutes (7 plus 5)</option><option value="14">14 minutes (double time)</option></select>'+
+      '<label for="rlDevMin">Call length if approved</label><select id="rlDevMin"><option value="10">10 minutes (7 plus 3)</option><option value="12" selected>12 minutes (7 plus 5)</option><option value="14">14 minutes (double time)</option></select>'+
       '<p style="margin-top:10px;color:var(--mute);font-size:var(--fs-sm)">Only recruiters see this request. The hiring team sees the scores, never the accommodation. Scoring uses the same skills and weights as everyone else.</p>',
       actions:[{label:'Cancel'},{label:'Decline',onClick:function(){setNeed('dev',{ok:false,reason:'The call length is the same for everyone in this role.'});UI.toast('Declined. Dev gets an email that his call stays at 7 minutes.');if(done)done();}},
         {label:'Approve',primary:true,onClick:function(md){var m=md.querySelector('#rlDevMin').value;setNeed('dev',{ok:true,min:m});UI.toast('Approved. Dev\'s scored call is now '+m+' minutes. He gets an email.');if(done)done();}}]});

@@ -82,7 +82,7 @@ var LOC_TARGET={'114':{chi:96,rem:116},'117':{chi:30,rem:44,oth:22},'109':{chi:1
 
 function P(name,req,st,o){var p={id:o.id||slug(name),name:name,email:o.email,req:req,st:st,stx:o.stx||ST[st][0],cls:o.cls||ST[st][1],pr:o.pr,call:o.call,lt:o.lt,lastTxt:o.lastTxt,invD:o.invD,conD:o.conD,finD:o.finD,loc:o.loc,acc:o.acc||[],rem:o.rem||0,named:1};return p;}
 function named(){return [
- P('Dev Kapoor','114','needs',{email:'dev.kapoor@gmail.com',stx:'Asked for extra time',pr:'y',call:'Opens Nov 30',lt:lt(0,520),invD:8,conD:1,loc:'chi',acc:[{type:'time',text:'Extra time on the scored call (10 minutes instead of 7)',state:'pending',when:'Today, 8:40 am'}]}),
+ P('Dev Kapoor','114','needs',{email:'dev.kapoor@gmail.com',stx:'Asked for extra time',pr:'y',call:'Opens Nov 30',lt:lt(0,520),invD:8,conD:1,loc:'chi',acc:[{type:'time',text:'Extra time on the scored call (12 minutes instead of 7)',state:'pending',when:'Today, 8:40 am'}]}),
  P('Mia Brandt','114','needs',{email:'mia.brandt@outlook.com',stx:'Asked for a human interviewer',pr:'y',call:'Opens Nov 30',lt:lt(1,840),invD:9,conD:2,loc:'rem',acc:[{type:'human',text:'A person to interview her instead of the AI buyer',state:'pending',when:'Yesterday, 2:00 pm'}]}),
  P('Kai Morgan','114','call',{email:'kai.m@proton.me',pr:'y',call:'Started 10:05 am',lt:0,lastTxt:'Now',invD:16,conD:14,loc:'chi'}),
  P('Lena Ortiz','117','fin',{email:'lena.ortiz@gmail.com',pr:'y',call:'Nov 17 · 7 min',lt:lt(0,602),invD:18,conD:16,finD:0,loc:'rem'}),
@@ -165,7 +165,7 @@ function applyAcc(p,A){
  var k=ACCK[p.id];if(!k)return;var v=A[k];if(!v)return;
  var a=(p.acc||[]).map(function(x){return Object.assign({},x);}),pend=a[0];if(!pend)return;
  pend.by='Dana · just now';p.acc=a;p.st='notice';p.lt=0;p.lastTxt='Just now';
- if(k==='dev'&&v.state==='approved'){pend.state='approved';pend.detail=(v.min||'10')+' minutes';p.stx='Extra time approved';p.cls='done';p.call='Opens Nov 30 · '+(v.min||'10')+' min';}
+ if(k==='dev'&&v.state==='approved'){pend.state='approved';pend.detail=(v.min||'12')+' minutes';p.stx='Extra time approved';p.cls='done';p.call='Opens Nov 30 · '+(v.min||'12')+' min';}
  else if(k==='dev'){pend.state='declined';pend.reason=v.reason||'';p.stx='Extra time declined';p.cls='wait';}
  else{var first=v.who.split(' ')[0],short=(v.date||'').split(', ')[1]||v.date;pend.state='assigned';pend.detail=v.who+', '+v.date+(v.time?' at '+v.time:'');p.stx='Human interviewer: '+first+', '+short;p.cls='done';p.call='With '+first+' · '+short;}
 }
@@ -227,8 +227,8 @@ function accAct(p,act,done){
  var fn=p.name.split(' ')[0],a=(p.acc||[]).map(function(x){return Object.assign({},x);}),pend=a.filter(function(x){return x.state==='pending';})[0];
  if(!pend)return;
  var K=ACCK[p.id];
- if(act==='approve'&&K){PMStore.setAcc(K,{state:'approved',min:'10'});note('Approved. '+fn+' gets 10 minutes for the scored call and an email from Dana.');done&&done();return;}
- if(act==='approve'){pend.state='approved';pend.by='Dana · just now';save(p.id,{st:'notice',stx:pend.type==='time'?'Extra time approved':'Request approved',cls:'done',acc:a,lt:0,lastTxt:'Just now'});note('Approved. '+fn+' gets 10 minutes for the scored call and an email from Dana.');done&&done();}
+ if(act==='approve'&&K){PMStore.setAcc(K,{state:'approved',min:'12'});note('Approved. '+fn+' gets 12 minutes for the scored call and an email from Dana.');done&&done();return;}
+ if(act==='approve'){pend.state='approved';pend.by='Dana · just now';save(p.id,{st:'notice',stx:pend.type==='time'?'Extra time approved':'Request approved',cls:'done',acc:a,lt:0,lastTxt:'Just now'});note('Approved. '+fn+' gets 12 minutes for the scored call and an email from Dana.');done&&done();}
  else if(act==='decline'){
   UI.modal({title:'Decline '+fn+'\'s request?',body:'<p>'+esc(pend.text)+'.</p><label for="cxRs">Reason for '+fn+'</label><textarea id="cxRs" placeholder="For example: the call length is the same for everyone in this role. We can offer captions or a text version instead."></textarea><p class="cx-mnote">Dana\'s email to '+fn+' includes this reason. Hiring managers don\'t see the request or the reason.</p>',
    actions:[{label:'Cancel'},{label:'Decline request',danger:true,onClick:function(m){var t=m.querySelector('textarea');if(!t.value.trim()){t.style.borderColor='var(--danger)';t.focus();return false;}if(K){PMStore.setAcc(K,{state:'declined',reason:t.value.trim()});note('Declined. Dana\'s email to '+fn+' includes your reason.');done&&done();return;}pend.state='declined';pend.by='Dana · just now';pend.reason=t.value.trim();save(p.id,{st:'notice',stx:'Extra time declined',cls:'wait',acc:a,lt:0,lastTxt:'Just now'});note('Declined. Dana\'s email to '+fn+' includes your reason.');done&&done();}}]});
