@@ -23,8 +23,10 @@ function note(m){if(window.UI)UI.toast(m);else if(window.protoNote)protoNote(m);
 
 var ROLES={
  '114':{name:'Account Executive, Mid-Market',short:'AE, Mid-Market',href:'overview.html',hm:'Marcus Lee'},
- '117':{name:'SDR, Inbound',short:'SDR, Inbound',href:'roles.html',hm:'Alex Romero'},
- '109':{name:'Account Executive, Enterprise',short:'AE, Enterprise',href:'roles.html',hm:'Marcus Lee'}
+ /* by is the role's one AI buyer. Req 114 has none here on purpose: it runs three, drawn
+    per candidate, so its buyer is only ever read off the candidate. */
+ '117':{name:'SDR, Inbound',short:'SDR, Inbound',href:'roles.html',hm:'Alex Romero',by:'Maya Chen'},
+ '109':{name:'Account Executive, Enterprise',short:'AE, Enterprise',href:'roles.html',hm:'Marcus Lee',by:'Priya Shah'}
 };
 var ST={needs:['Needs you','warn'],inv:['Invited','wait'],notice:['Notice period','wait'],call:['In scored call','live'],fin:['Finished','done'],nosc:['Couldn\'t be scored','warn'],stop:['Reminders stopped','stop'],wd:['Withdrew','stop']};
 var LOCL={chi:'Chicago area',rem:'Remote, US',oth:'Other US'};
@@ -42,19 +44,19 @@ var SL9=[
  {id:'nia',name:'Nia Brooks',note:'Strongest at discovery',ov:[5.5,7.0],sk:[[6.5,7.5],[5.0,6.5],[5.5,6.5]],fd:4,date:'Nov 13',time:'4:15–4:22 pm',pr:'her',
   mo:[['01:55','Discovery','Asked how many routes change after the morning plan goes out.','How many routes change after the morning plan goes out?'],['04:40','Handling doubt','Answered the drivers\' concern with a list of features.'],['06:45','Getting a next step','Offered to send a summary but set no date.']]},
  {id:'ben',name:'Ben Carter',note:'Strongest at next steps',ov:[5.5,7.0],sk:[[5.0,6.5],[5.5,6.5],[6.5,7.5]],fd:5,date:'Nov 12',time:'10:30–10:37 am',pr:'his',
-  mo:[['02:40','Discovery','Asked about fleet size, then moved on quickly.','How many vans are we talking about across your regions?'],['05:05','Handling doubt','Acknowledged the last tool before answering.'],['06:35','Getting a next step','Got Jordan to agree to a demo on Friday.']]},
+  mo:[['02:40','Discovery','Asked about fleet size, then moved on quickly.','How many vans are we talking about across your regions?'],['05:05','Handling doubt','Acknowledged the last tool before answering.'],['06:35','Getting a next step','Got Tom to agree to a demo on Friday.']]},
  {id:'theo',name:'Theo Grant',note:'Strongest at handling doubt',ov:[5.5,6.5],sk:[[5.0,6.0],[6.0,7.0],[5.0,6.5]],fd:5,date:'Nov 12',time:'1:44–1:51 pm',pr:'his',
-  mo:[['02:20','Discovery','Asked one question about current costs.','Where does the cost show up first, fuel or overtime?'],['04:15','Handling doubt','Asked what would make Jordan trust a new tool.'],['06:50','Getting a next step','Asked for a follow-up and Jordan said maybe.']]},
+  mo:[['02:20','Discovery','Asked one question about current costs.','Where does the cost show up first, fuel or overtime?'],['04:15','Handling doubt','Asked what would make Rosa trust a new tool.'],['06:50','Getting a next step','Asked for a follow-up and Rosa said maybe.']]},
  {id:'carmen',name:'Carmen Ruiz',note:'Strongest at discovery',ov:[5.0,6.5],sk:[[6.0,7.0],[4.5,6.0],[4.5,6.0]],fd:6,date:'Nov 11',time:'9:20–9:27 am',pr:'her',
   mo:[['01:40','Discovery','Asked what the drivers think of the routes they get now.','What do your drivers say about the routes they get now?'],['04:25','Handling doubt','Moved to pricing before answering Jordan\'s concern.'],['06:40','Getting a next step','Ended the call without a next step.']]},
  {id:'ian',name:'Ian Walsh',note:'Even across skills',ov:[5.0,6.0],sk:[[5.0,6.0],[5.0,6.0],[5.0,6.5]],fd:7,date:'Nov 10',time:'2:05–2:12 pm',pr:'his',
-  mo:[['02:50','Discovery','Asked how the fleet is split across regions.','Is that 120 vans in one region or spread out?'],['05:00','Handling doubt','Offered a reference customer in freight.'],['06:40','Getting a next step','Proposed a follow-up call with the date to be confirmed.']]}
+  mo:[['02:50','Discovery','Asked how the fleet is split across regions.','Is that 300 vans in one region or spread out?'],['05:00','Handling doubt','Offered a reference customer in freight.'],['06:40','Getting a next step','Proposed a follow-up call with the date to be confirmed.']]}
 ];
 var EXTRA_N=['Owen Hart','Lucia Moreno','Felix Wagner','Imani Scott','Ryan Doyle','Sana Malik','Peter Lund','Chloe Martin','Marco Bianchi','Yuki Mori','Daniel Okafor','Ella Burns','Hugo Lambert','Nadia Rahman','Sean Murphy','Tara Singh','Victor Hale','Wendy Zhou','Kofi Mensah','Laura Fox','Mateo Cruz','Nora Quinn','Paolo Ricci','Riley Adams','Sara Holm','Tyler Reed','Uma Patel','Will Turner','Xavier Dunn','Yara Saleh'];
 var MOT=[
  [['02:10','Discovery','Asked how routes are planned today.','How do routes get planned right now?'],['02:35','Discovery','Asked about fleet size, then pitched.','How many vans run each day?'],['01:58','Discovery','Asked what a bad route day costs.','What does a bad route day cost you?']],
- [['04:30','Handling doubt','Answered the concern about drivers with a feature list.'],['05:10','Handling doubt','Asked Jordan what went wrong last time before answering.'],['04:50','Handling doubt','Moved on before Jordan finished the concern.']],
- [['06:30','Getting a next step','Offered to send a summary, no date set.'],['06:45','Getting a next step','Asked for a demo and Jordan said maybe.'],['06:20','Getting a next step','Proposed a follow-up next week.']]
+ [['04:30','Handling doubt','Answered the concern about drivers with a feature list.'],['05:10','Handling doubt','Asked the buyer what went wrong last time before answering.'],['04:50','Handling doubt','Moved on before the buyer finished the concern.']],
+ [['06:30','Getting a next step','Offered to send a summary, no date set.'],['06:45','Getting a next step','Asked for a demo and the buyer said maybe.'],['06:20','Getting a next step','Proposed a follow-up next week.']]
 ];
 var SKN=['Discovery','Handling doubt','Getting a next step'],SKS=['discovery','handling doubt','next steps'];
 function buildSL(){
@@ -80,14 +82,14 @@ var GEN_TARGET={'114':{needs:2,inv:51,notice:23,call:1,fin:39,stop:34,wd:62},'11
 var PR_TARGET={'114':90,'117':43,'109':20};
 var LOC_TARGET={'114':{chi:96,rem:116},'117':{chi:30,rem:44,oth:22},'109':{chi:13,rem:16,oth:15}};
 
-function P(name,req,st,o){var p={id:o.id||slug(name),name:name,email:o.email,req:req,st:st,stx:o.stx||ST[st][0],cls:o.cls||ST[st][1],pr:o.pr,call:o.call,lt:o.lt,lastTxt:o.lastTxt,invD:o.invD,conD:o.conD,finD:o.finD,loc:o.loc,acc:o.acc||[],rem:o.rem||0,why:o.why,named:1};return p;}
+function P(name,req,st,o){var p={id:o.id||slug(name),name:name,email:o.email,req:req,st:st,stx:o.stx||ST[st][0],cls:o.cls||ST[st][1],pr:o.pr,call:o.call,lt:o.lt,lastTxt:o.lastTxt,invD:o.invD,conD:o.conD,finD:o.finD,loc:o.loc,acc:o.acc||[],rem:o.rem||0,why:o.why,by:o.by,named:1};return p;}
 function named(){return [
  P('Dev Kapoor','114','needs',{email:'dev.kapoor@gmail.com',stx:'Asked for extra time',pr:'y',call:'Opens Nov 30',lt:lt(0,520),invD:8,conD:1,loc:'chi',acc:[{type:'time',text:'Extra time on the scored call (12 minutes instead of 7)',state:'pending',when:'Today, 8:40 am'}]}),
  P('Mia Brandt','114','needs',{email:'mia.brandt@outlook.com',stx:'Asked for a human interviewer',pr:'y',call:'Opens Nov 30',lt:lt(1,840),invD:9,conD:2,loc:'rem',acc:[{type:'human',text:'A person to interview her instead of the AI buyer',state:'pending',when:'Yesterday, 2:00 pm'}]}),
  P('Aziz Rahim','117','needs',{email:'aziz.rahim@gmail.com',stx:'Asked for captions',pr:'y',call:'Opens Nov 28',lt:lt(0,480),invD:11,conD:3,loc:'rem',acc:[{type:'captions',text:'Captions on every call, practice and scored',state:'pending',when:'Today, 9:20 am'}]}),
  P('Bea Lindgren','117','needs',{email:'bea.lindgren@hey.com',stx:'Asked for a text version',pr:'n',call:'Opens Nov 29',lt:lt(2,930),invD:12,conD:5,loc:'chi',acc:[{type:'text',text:'A text version of the call',state:'pending',when:'Nov 15, 3:30 pm'}]}),
- P('Kai Morgan','114','call',{email:'kai.m@proton.me',pr:'y',call:'Started 10:05 am',lt:0,lastTxt:'Now',invD:16,conD:14,loc:'chi'}),
- P('Tomas Vrba','114','nosc',{email:'tomas.vrba@gmail.com',pr:'y',call:'Nov 16 · 3 min',lt:lt(1,588),invD:17,conD:15,finD:1,loc:'chi',why:'The buyer\'s audio cut out after three minutes'}),
+ P('Kai Morgan','114','call',{email:'kai.m@proton.me',by:'Rosa Lin',pr:'y',call:'Started 10:05 am',lt:0,lastTxt:'Now',invD:16,conD:14,loc:'chi'}),
+ P('Tomas Vrba','114','nosc',{email:'tomas.vrba@gmail.com',by:'Jordan Ellis',pr:'y',call:'Nov 16 · 3 min',lt:lt(1,588),invD:17,conD:15,finD:1,loc:'chi',why:'The buyer\'s audio cut out after three minutes'}),
  P('Lena Ortiz','117','fin',{email:'lena.ortiz@gmail.com',pr:'y',call:'Nov 17 · 7 min',lt:lt(0,602),invD:18,conD:16,finD:0,loc:'rem'}),
  P('Sam Rivera','114','fin',{id:'sam',email:'sam.rivera@gmail.com',pr:'y',call:'Nov 17 · 7 min',lt:lt(0,552),invD:15,conD:15,finD:0,loc:'chi'}),
  P('Ama Owusu','114','fin',{id:'ama',email:'ama.owusu@gmail.com',pr:'y',call:'Nov 17 · 7 min',lt:lt(0,535),invD:17,conD:16,finD:0,loc:'rem'}),
@@ -311,6 +313,10 @@ function openCall(p){
  if(p.req==='114'&&p.st==='fin')return {go:'shortlist.html#'+p.id,label:'Open on shortlist'};
  return null;
 }
+/* Req 114 draws one of three AI buyers per candidate, so no screen may name a single one.
+   The nine recommended candidates' draws live in store.js; anyone else carries their own
+   in `by`. With nothing recorded we say "an AI buyer" rather than guess a name. */
+function buyerTxt(p){return p.by||(p.id&&PMStore.BUYER9[p.id])||(ROLES[p.req]||{}).by||'an AI buyer';}
 function timeline(p){
  var t=[],R='Req '+p.req;
  t.push([dl(p.invD),'Invited to PM by Dana','Notice email and candidate notice sent']);
@@ -319,11 +325,11 @@ function timeline(p){
  if(p.conD!=null&&p.conD!==undefined){t.push([dl(p.conD),'Read the notice and agreed','Notice period of 10 business days started']);}
  if(p.pr==='y')t.push([dl(p.conD!=null?Math.max(0,p.conD-1):0),'Started practice','Practice is never scored or shared']);
  (p.acc||[]).forEach(function(a){t.push([a.when,'Asked for an accommodation',a.text]);if(a.state!=='pending')t.push([a.by?'Today':a.when,a.state==='approved'?'Request approved':a.state==='declined'?'Request declined':'Interviewer assigned',a.detail||a.reason||(a.by||'Dana')]);});
- if(p.st==='call')t.push(['Today','Scored call started','10:05 am · with Jordan Ellis, medium']);
- if(p.st==='fin')t.push([dl(p.finD),'Finished the scored call','7 min with '+(p.req==='114'?'Jordan Ellis':'an AI buyer')+', medium']);
+ if(p.st==='call')t.push(['Today','Scored call started','10:05 am · with '+buyerTxt(p)+', medium']);
+ if(p.st==='fin')t.push([dl(p.finD),'Finished the scored call','7 min with '+buyerTxt(p)+', medium']);
  if(p.st==='fin'&&p.stageNow!=='Phone screen')t.push([dl(p.finD),'Moved to '+(p.stageNow==='Review'?'Review':p.stageNow),'In your applicant tracker']);
  if(p.review)t.push(['Today','Added to shortlist review','For '+ROLES[p.req].hm]);
- if(p.st==='nosc'){t.push([dl(p.finD),'Took the scored call',p.call+' with '+(p.req==='114'?'Jordan Ellis':'an AI buyer')+', medium']);
+ if(p.st==='nosc'){t.push([dl(p.finD),'Took the scored call',p.call+' with '+buyerTxt(p)+', medium']);
   t.push([dl(p.finD),'PM couldn\'t score the call',(p.why||'The call ended too early to score')+' · link reopened']);}
  if(p.st==='wd')t.push([lastLbl(p),'Withdrew','From the applicant tracker']);
  if(p.lastTxt==='Just now'&&p.remToday)t.push(['Today','Reminder sent by Dana','Sent just now']);
@@ -334,7 +340,7 @@ function drawer(p,refresh){
  var R=ROLES[p.req],oc=openCall(p),pend=(p.acc||[]).filter(function(a){return a.state==='pending';})[0],shut=roleClosed(p.req);
  var call;
  if(p.st==='fin')call='<p>Finished '+esc(p.call.replace(' · 7 min',''))+' · 7 min, medium difficulty.</p>'+(oc?'<button class="btn sm" data-go="'+oc.go+'">'+oc.label+'</button>':'<p class="cx-mnote">Ranges for Req '+p.req+' show on its shortlist, shared with '+R.hm+'.</p><a class="btn sm" href="calls.html">Open in Calls</a>');
- else if(p.st==='call')call='<p><span class="st live"><i></i>In a scored call now</span> Started 10:05 am with Jordan Ellis.</p><p class="cx-mnote">Nobody can listen in while the call runs. The review is ready a few minutes after it ends.</p><a class="btn sm" href="calls.html">Open in Calls</a>';
+ else if(p.st==='call')call='<p><span class="st live"><i></i>In a scored call now</span> Started 10:05 am with '+esc(buyerTxt(p))+'.</p><p class="cx-mnote">Nobody can listen in while the call runs. The review is ready a few minutes after it ends.</p><a class="btn sm" href="calls.html">Open in Calls</a>';
  else if(p.st==='nosc')call='<p>Took the call '+esc(p.call)+'. PM couldn\'t score it.</p><p class="cx-mnote">'+esc(p.why||'The call ended too early to score')+'. Nothing '+esc(p.name.split(' ')[0])+' did wrong, so the link is open for one more call.</p><button class="btn sm" data-go="call-review.html?cand='+esc(p.id)+'">Open call review</button>';
  else if(p.st==='wd')call='<p>No scored call. '+esc(p.name.split(' ')[0])+' withdrew.</p>';
  else call='<p>'+esc(p.call)+'.</p>';

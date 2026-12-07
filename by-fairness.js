@@ -177,7 +177,12 @@
     UI.menu(rangeSel,opts.map(function(o,i){return {label:i?o:o+' (whole role)',check:rangeSel.textContent.trim()===o,onClick:function(){rangeSel.childNodes.forEach(function(n){if(n.nodeType===3&&n.textContent.trim())n.textContent=o;});}};}),{align:'left'});}
   rangeSel.addEventListener('click',rangeMenu);rangeSel.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();rangeMenu();}});
 
-  var SHORT=[['Sam Rivera','7.0–8.0','Jordan Ellis'],['Priya Nair','6.5–8.0','Jordan Ellis'],['Ama Owusu','6.0–7.5','Jordan Ellis'],['Rhea Das','6.0–7.0','Tom Becker'],['Nia Brooks','5.5–7.0','Rosa Lin'],['Ben Carter','5.5–7.0','Tom Becker'],['Theo Grant','5.5–6.5','Rosa Lin'],['Carmen Ruiz','5.0–6.5','Jordan Ellis'],['Ian Walsh','5.0–6.0','Tom Becker']];
+  /* The nine recommended candidates, in shortlist order. The buyer comes from store.js so the
+     export, the calls list and the shortlist can't disagree about who a candidate met. */
+  var SHORT=PMStore.REC9.map(function(id,i){
+    return [['Sam Rivera','Priya Nair','Ama Owusu','Rhea Das','Nia Brooks','Ben Carter','Theo Grant','Carmen Ruiz','Ian Walsh'][i],
+            ['7.0–8.0','6.5–8.0','6.0–7.5','6.0–7.0','5.5–7.0','5.5–7.0','5.5–6.5','5.0–6.5','5.0–6.0'][i],
+            PMStore.BUYER9[id]];});
   function csvFor(k){
     var R=ROLES[k]||ROLES['114'],inc=[].map.call(incs,function(d){return q('.box',d).classList.contains('on')});
     var head=['candidate_id','role','notice_version','notice_shown','consent_recorded'];if(inc[2])head.push('buyer_drawn','difficulty');if(inc[0])head.push('overall_range','discovery_w40','handling_doubt_w35','next_step_w25','decision','decided_by');

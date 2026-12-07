@@ -55,6 +55,12 @@
     update('decisions',function(x){x=x||{};delete x[id];return x;},{});
   }
   var REC9=['sam','priya','ama','rhea','nia','ben','theo','carmen','ian'];
+  /* Which AI buyer each of the nine recommended candidates drew. Req 114 runs three buyers,
+     drawn per candidate, so the buyer is never one name for the role. The calls list, the
+     shortlist, compare, the fairness export and every audit CSV read this one map, because
+     they used to each carry their own copy and the copies disagreed. */
+  var BUYER9={sam:'Jordan Ellis',priya:'Jordan Ellis',ama:'Jordan Ellis',rhea:'Tom Becker',
+              nia:'Rosa Lin',ben:'Tom Becker',theo:'Rosa Lin',carmen:'Jordan Ellis',ian:'Tom Becker'};
   var NAMES={sam:'Sam Rivera',priya:'Priya Nair',ama:'Ama Owusu',rhea:'Rhea Das',nia:'Nia Brooks',ben:'Ben Carter',theo:'Theo Grant',carmen:'Carmen Ruiz',ian:'Ian Walsh'};
   /* counts for a set of ids (default: the 9 recommended) */
   function decided(ids){var D=decisions(),o={adv:0,dec:0,left:0,advNames:[],decNames:[]};ids=ids||REC9;
@@ -111,7 +117,7 @@
   function notice(){return get('by-notice',null);}
 
   window.PMStore={NS:NS,get:get,set:set,update:update,remove:remove,keys:keys,on:on,reset:reset,
-    decisions:decisions,decisionMeta:decisionMeta,decide:decide,undecide:undecide,decided:decided,REC9:REC9,
+    decisions:decisions,decisionMeta:decisionMeta,decide:decide,undecide:undecide,decided:decided,REC9:REC9,BUYER9:BUYER9,
     acc:acc,setAcc:setAcc,openNeeds:openNeeds,
     role:role,setRole:setRole,newRoles:newRoles,addRole:addRole,isLive:isLive,
     au:au,setAu:setAu,

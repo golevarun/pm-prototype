@@ -515,7 +515,7 @@ function renderPanel(){var c=C[cur],fn=first(c),D=420;
  var full=c.id==='sam'?'<a class="r" href="call-review.html" style="color:var(--ink2);text-decoration:underline;text-underline-offset:2px">Open full call</a>':'<a class="r" href="#" data-js onclick="fullCall();return false" style="color:var(--ink2);text-decoration:underline;text-underline-offset:2px">Open full call</a>';
  var dp=document.getElementById('dp');dp.setAttribute('aria-label',c.name);
  var V=visible(),vi=V.indexOf(cur);
- dp.innerHTML='<div class="dp-h"><div class="dp-top"><span class="pav">'+c.ini+'</span><div><b>'+c.name+'</b><small>Finished '+c.date+' · 7 min with Jordan Ellis, medium</small></div>'+
+ dp.innerHTML='<div class="dp-h"><div class="dp-top"><span class="pav">'+c.ini+'</span><div><b>'+c.name+'</b><small>Finished '+c.date+' · 7 min with '+PMStore.BUYER9[c.id]+', medium</small></div>'+
   '<div class="nav2"><button class="btn sm ghost" data-js onclick="step(-1)" aria-label="Previous candidate"'+(vi<=0?' disabled':'')+'><svg class="i" viewBox="0 0 16 16" style="width:14px;height:14px"><path d="m10 4-4 4 4 4"/></svg></button><button class="btn sm ghost" data-js onclick="step(1)" aria-label="Next candidate"'+(vi<0||vi>=V.length-1?' disabled':'')+'><svg class="i" viewBox="0 0 16 16" style="width:14px;height:14px"><path d="m6 4 4 4-4 4"/></svg></button></div></div>'+
   '<div class="dp-acts"><span id="dpActs" style="display:contents">'+actsHtml(c)+'</span></div></div>'+
   '<div class="dp-b"><div><div class="sl">Overall range<span class="r">Rank '+(cur+1)+' of 39</span></div><div class="big"><b>'+rg(c.ov)+'</b><span>out of 10</span></div>'+
@@ -604,7 +604,7 @@ PMStore.on(function(k){if(k==='decisions'||k==='*'){var n=PMStore.decisions();if
     var DM=PMStore.decisionMeta();
     var rows=['candidate_id,candidate,role,req,notice_version,consent_logged,buyer,difficulty,call_length,skills_scored,shortlist,decision,decided_by'];
     PMStore.REC9.forEach(function(id,i){var m=DM[id];
-      rows.push(['C-114-'+('00'+(i+1)).slice(-3),'"'+(NM[id]||id)+'"','"Account Executive, Mid-Market"','114','Workspace notice v1','yes','Jordan Ellis','medium','7 minutes','"Discovery; Handling doubt; Getting a next step"','recommended',m?(m.d==='adv'?'Advanced':'Declined'):'',m?'Marcus Lee':''].join(','));});
+      rows.push(['C-114-'+('00'+(i+1)).slice(-3),'"'+(NM[id]||id)+'"','"Account Executive, Mid-Market"','114','Workspace notice v1','yes',PMStore.BUYER9[id],'medium','7 minutes','"Discovery; Handling doubt; Getting a next step"','recommended',m?(m.d==='adv'?'Advanced':'Declined'):'',m?'Marcus Lee':''].join(','));});
     if(PMStore.role('114').declinedRest)rows.push('"C-114-010 to C-114-039","30 finished, not recommended","Account Executive, Mid-Market",114,Workspace notice v1,yes,"Jordan Ellis; Rosa Lin; Tom Becker",medium,7 minutes,"Discovery; Handling doubt; Getting a next step","not recommended",Declined,"Dana Whitfield"');
     rows.push('');rows.push('"Role closed '+day+', 2026. Recordings, transcripts and scores kept 12 months, until '+day+', 2027."');
     UI.download('audit-log-req-114.csv',rows.join('\n'));

@@ -676,7 +676,7 @@ td.act{text-align:right}
     var day=closedOn()||DAY,DM=PMStore.decisionMeta();
     var rows=['candidate_id,candidate,role,req,notice_version,consent_logged,buyer,difficulty,call_length,skills_scored,shortlist,decision,decided_by'];
     PMStore.REC9.forEach(function(id,i){var m=DM[id];
-      rows.push(['C-114-'+('00'+(i+1)).slice(-3),'"'+(NM[id]||id)+'"','"Account Executive, Mid-Market"','114','Workspace notice v1','yes','Jordan Ellis','medium','7 minutes',
+      rows.push(['C-114-'+('00'+(i+1)).slice(-3),'"'+(NM[id]||id)+'"','"Account Executive, Mid-Market"','114','Workspace notice v1','yes',PMStore.BUYER9[id],'medium','7 minutes',
         '"Discovery; Handling doubt; Getting a next step"','recommended',m?(m.d==='adv'?'Advanced':'Declined'):'',m?'Marcus Lee':''].join(','));});
     if(restDone())rows.push('"C-114-010 to C-114-039","30 finished, not recommended","Account Executive, Mid-Market",114,Workspace notice v1,yes,"Jordan Ellis; Rosa Lin; Tom Becker",medium,7 minutes,"Discovery; Handling doubt; Getting a next step","not recommended",Declined,"Dana Whitfield"');
     rows.push('');rows.push('"Role closed '+day+', 2026. Recordings, transcripts and scores kept 12 months, until '+day+', 2027."');

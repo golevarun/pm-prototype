@@ -4,22 +4,25 @@
   var ROLE={114:'Account Executive, Mid-Market',117:'SDR, Inbound',109:'Account Executive, Enterprise'};
   var BUY={'Jordan Ellis':['JE','cl-b1','Head of operations'],'Rosa Lin':['RL','cl-b2','Fleet manager'],'Tom Becker':['TB','cl-b3','Finance director'],'Maya Chen':['MC','cl-b4','Office manager'],'Priya Shah':['PS','cl-b5','VP of operations']};
   function dt(m,d,h,mi){return new Date(2026,m-1,d,h,mi);}
-  /* [name, req, buyer, start, lo, hi, status, shortlist anchor] */
+  /* [name, req, buyer, start, lo, hi, status, shortlist anchor]
+     A row with sl is one of the nine recommended candidates: its buyer is filled in from
+     store.js below, and its start time matches the date on that candidate's shortlist card. */
   var calls=[
     {n:'Kai Morgan',r:114,b:'Rosa Lin',t:dt(11,17,10,5),live:true},
     {n:'Lena Ortiz',r:117,b:'Maya Chen',t:dt(11,17,9,55),lo:6.5,hi:7.5},
-    {n:'Sam Rivera',r:114,b:'Jordan Ellis',t:dt(11,17,9,5),lo:7.0,hi:8.0,go:'call-review.html',sl:'sam'},
-    {n:'Ama Owusu',r:114,b:'Tom Becker',t:dt(11,17,8,48),lo:6.0,hi:7.5,sl:'ama'},
-    {n:'Priya Nair',r:114,b:'Rosa Lin',t:dt(11,16,16,31),lo:6.5,hi:8.0,sl:'priya'},
+    {n:'Sam Rivera',r:114,t:dt(11,17,9,5),lo:7.0,hi:8.0,go:'call-review.html',sl:'sam'},
+    {n:'Ama Owusu',r:114,t:dt(11,17,8,48),lo:6.0,hi:7.5,sl:'ama'},
+    {n:'Priya Nair',r:114,t:dt(11,16,15,20),lo:6.5,hi:8.0,sl:'priya'},
     {n:'Marta Silva',r:109,b:'Priya Shah',t:dt(11,16,11,20),lo:6.0,hi:7.0},
-    {n:'Rhea Das',r:114,b:'Jordan Ellis',t:dt(11,14,14,15),lo:6.0,hi:7.0,sl:'rhea'},
-    {n:'Nia Brooks',r:114,b:'Tom Becker',t:dt(11,14,10,40),lo:5.5,hi:7.0,sl:'nia',drop:'Back in 40 s at 3:18'},
-    {n:'Ben Carter',r:114,b:'Rosa Lin',t:dt(11,13,18,2),lo:5.5,hi:7.0,sl:'ben'},
-    {n:'Theo Grant',r:114,b:'Jordan Ellis',t:dt(11,13,13,10),lo:5.5,hi:6.5,sl:'theo'},
+    {n:'Rhea Das',r:114,t:dt(11,16,11,2),lo:6.0,hi:7.0,sl:'rhea'},
+    {n:'Nia Brooks',r:114,t:dt(11,13,16,15),lo:5.5,hi:7.0,sl:'nia',drop:'Back in 40 s at 3:18'},
+    {n:'Ben Carter',r:114,t:dt(11,12,10,30),lo:5.5,hi:7.0,sl:'ben'},
+    {n:'Theo Grant',r:114,t:dt(11,12,13,44),lo:5.5,hi:6.5,sl:'theo'},
     {n:'Jon Reyes',r:117,b:'Maya Chen',t:dt(11,12,9,30),lo:5.0,hi:6.5},
-    {n:'Carmen Ruiz',r:114,b:'Tom Becker',t:dt(11,12,8,15),lo:5.0,hi:6.5,sl:'carmen',drop:'Back in 1 min at 5:02',go:'call-review.html?call=11'},
-    {n:'Ian Walsh',r:114,b:'Rosa Lin',t:dt(11,11,15,40),lo:5.0,hi:6.0,sl:'ian'}
+    {n:'Carmen Ruiz',r:114,t:dt(11,11,9,20),lo:5.0,hi:6.5,sl:'carmen',drop:'Back in 1 min at 5:02',go:'call-review.html?call=11'},
+    {n:'Ian Walsh',r:114,t:dt(11,10,14,5),lo:5.0,hi:6.0,sl:'ian'}
   ];
+  calls.forEach(function(c){if(c.sl)c.b=PMStore.BUYER9[c.sl];});
   /* Older calls, generated the same way every time so counts stay fixed:
      Req 114 has 39 finished, Req 117 has 21, Req 109 has 12 (72 in the last 30 days, 38 in the last 7). */
   var seed=7;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
