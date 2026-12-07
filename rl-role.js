@@ -39,6 +39,13 @@
   /* invites sent from PM in this demo */
   if(R.st==='live'){var nInv=PMStore.invitedCount(req);R.enr=(R.enr||0)+nInv;R.invited=(R.invited||0)+nInv;}
   if(R.st==='live'&&RL.roleState(req,'paused'))R.paused=true;
+  /* closed from this role's Settings tab in this demo. The prototype's today is Tue, Nov 17. */
+  var TODAY='Nov 17';
+  if(R.st==='live'&&RL.roleState(req,'closed')){
+    R=Object.assign({},R,{st:'closed',closed:RL.roleState(req,'closed'),paused:false,hired:0,
+      stopped:(R.stopped||0)+(R.invited||0)+(R.notice||0),invited:0,notice:0,
+      next:'Export the audit log for the annual bias audit',auto:'Turned off when the role closed'});
+  }
 
   /* Finished candidates. Ranges are ranked by midpoint; the first R.rec are recommended. */
   var NAMES=['Jalen Brooks','Maya Chen','Omar Haddad','Sofia Marino','Grace Kim','Luca Bianchi','Aisha Bello','Ethan Ward','Zoe Turner','Noah Patel','Ivy Collins','Diego Alvarez','Hana Sato','Ryan Price','Leah Stone','Mateo Cruz','Elena Popov','Sean Murphy','Tara Singh','Owen Fisher','Chloe Martin'];
@@ -86,6 +93,27 @@
     UI.download('audit-log-req-'+req+'.csv',rows.join('\n'));
   }
 
+  /* Close the role. Sets the role's state to closed, which is what the closed rendering reads. */
+  function closeRole(){
+    var u=undecided(),told=(R.notice||0)+(R.invited||0);
+    UI.modal({title:'Close '+R.t+'?',body:
+      '<p>Closing does three things:</p><ul style="margin:0 0 10px;padding-left:18px">'+
+      '<li>Stops open invites and turns off <b>'+E(R.auto)+'</b>.</li>'+
+      '<li>Emails the '+told+' candidate'+(told===1?'':'s')+' who were invited or in the notice period that the role has closed. Nobody loses a decision they already have.</li>'+
+      '<li>Locks interview setup and keeps recordings, transcripts and the audit log for 12 months.</li></ul>'+
+      (u?'<div style="display:flex;gap:10px;padding:10px 12px;border-radius:var(--r-md);background:var(--warn-bg-soft);border:1px solid var(--warn-line);color:var(--ink2);margin-bottom:10px"><div><b>'+u+' finished candidate'+(u>1?'s have':' has')+' no decision.</b><br>Once the role closes you can\'t record one, and the audit log shows them without a decision. Record them on the Candidates tab first if you want them on it.</div></div>'
+         :'<p>Every finished call has a decision, so the audit log is complete.</p>')+
+      '<p style="color:var(--mute);font-size:var(--fs-sm)">Closing can\'t be undone here. Req '+E(req)+' stays where it is in the applicant tracker, and Legal keeps auditor access to the record.</p>',
+      actions:[{label:'Cancel'}].concat(u?[{label:'Open candidates',onClick:function(){go('candidates');}}]:[]).concat([
+        {label:'Close role',danger:true,onClick:function(){
+          RL.setRoleState(req,'closed',TODAY);
+          R.st='closed';R.closed=TODAY;R.paused=false;R.hired=0;
+          R.stopped=(R.stopped||0)+(R.invited||0)+(R.notice||0);R.invited=0;R.notice=0;
+          R.next='Export the audit log for the annual bias audit';R.auto='Turned off when the role closed';
+          P='overview';render();document.querySelector('.content').scrollTop=0;
+          UI.toast('Closed '+R.t+'. Open invites stopped and the audit log is kept until '+TODAY+', 2027.');}}])});
+  }
+
   function card(id,title,right,body){return '<section class="card" aria-labelledby="'+id+'"><div class="ch"><h2 id="'+id+'">'+title+'</h2>'+(right?'<div class="r">'+right+'</div>':'')+'</div>'+body+'</section>';}
   function pct(a,b){return b?Math.round(a/b*1000)/10:0;}
 
@@ -110,7 +138,7 @@
       '<div class="ov-li"><div class="ov-who"><b>'+(undecided()?'Review '+undecided()+' finished call'+(undecided()>1?'s':''):'Every finished call has a decision')+'</b><small>'+R.rec+' recommended · a person records every decision</small></div><button class="btn sm" data-js data-p="candidates">Open candidates</button></div>';
     left+=card('rl-nx','Next action','','<div class="ov-list">'+nx+'</div>');
     left+=interviewCard(true);
-    var right=card('rl-au','Automation','','<div class="cb"><div class="ov-auto"><svg class="i" viewBox="0 0 16 16"><path d="M9 2 4 9h4l-1 5 5-7H8z"/></svg><div class="ov-who"><b>'+E(R.auto)+'</b><small>'+(R.st==='closed'?'Stopped Oct 30':R.paused?'Paused by you':R.invited+' invited · '+R.stopped+' reminders stopped')+'</small></div>'+(R.st==='closed'?'<span class="tag gray">Off</span>':R.paused?'<span class="tag rl-paused">Paused</span>':'<span class="tag green">Active</span>')+'</div><a class="ov-link" href="automations.html">Open automations'+ARROW+'</a></div>');
+    var right=card('rl-au','Automation','','<div class="cb"><div class="ov-auto"><svg class="i" viewBox="0 0 16 16"><path d="M9 2 4 9h4l-1 5 5-7H8z"/></svg><div class="ov-who"><b>'+E(R.auto)+'</b><small>'+(R.st==='closed'?'Stopped '+E(R.closed):R.paused?'Paused by you':R.invited+' invited · '+R.stopped+' reminders stopped')+'</small></div>'+(R.st==='closed'?'<span class="tag gray">Off</span>':R.paused?'<span class="tag rl-paused">Paused</span>':'<span class="tag green">Active</span>')+'</div><a class="ov-link" href="automations.html">Open automations'+ARROW+'</a></div>');
     right+=card('rl-fa','Fairness','','<div class="cb"><div class="ov-check">'+OK+'<p>All '+R.fin+' finished calls used the same buyer mix and '+R.diff.toLowerCase()+' difficulty. The draw ran in code and is logged.</p></div><div class="ov-check">'+OK+'<p>Every candidate read the notice and agreed before the scored call. Consent is logged with the notice version.</p></div><a class="ov-link" href="fairness.html">Open fairness checks'+ARROW+'</a></div>');
     right+=teamCard();
     return '<div style="display:flex;flex-direction:column;gap:12px">'+h+'<div class="ov-cols"><div class="ov-col">'+left+'</div><div class="ov-col">'+right+'</div></div></div>';
@@ -162,7 +190,11 @@
     var h=card('rl-sd','Role details','<span class="sync"><span class="dot"></span>Synced 9:02 am</span>','<div class="cb">'+kv+'<p class="help">Synced from the applicant tracker. Change these there.</p></div>');
     var act='';
     if(R.st==='live')act=card('rl-si','Invites',R.paused?'<button class="btn sm" data-js data-a="resume">Resume invites</button>':'<button class="btn sm" data-js data-a="pause">Pause invites</button>','<div class="cb"><p class="help" style="margin:0">'+(R.paused?'Invites are paused. Candidates already invited keep their links and can still take the scored call.':'Pausing stops new invites. Candidates already invited keep their links.')+'</p></div>');
-    if(R.st==='closed')act=card('rl-sa','Audit record','<button class="btn sm" data-js data-a="audit">Export audit log</button>','<div class="cb"><p class="help" style="margin:0">Recordings and the audit log are kept 12 months after the role closed, until Oct 30, 2027.</p></div>');
+    if(R.st==='live')act+=card('rl-sc','Close role','<button class="btn sm" data-js data-a="close" style="color:var(--danger)">Close role</button>',
+      '<div class="cb"><p class="help" style="margin:0">Open invites stop and the automation is turned off. '+
+      (undecided()?undecided()+' finished candidate'+(undecided()>1?'s have':' has')+' no decision yet, and once the role closes you can\'t record one. ':'Every finished call has a decision. ')+
+      'Closing can\'t be undone here.</p></div>');
+    if(R.st==='closed')act=card('rl-sa','Audit record','<button class="btn sm" data-js data-a="audit">Export audit log</button>','<div class="cb"><p class="help" style="margin:0">Recordings and the audit log are kept 12 months after the role closed, until '+E(R.closed)+', 2027.</p></div>');
     if(R.st==='draft')act=card('rl-sx','Delete draft','<button class="btn sm" data-js data-a="delete" style="color:var(--danger)">Delete draft</button>','<div class="cb"><p class="help" style="margin:0">Nothing has gone to candidates. The req stays open in the applicant tracker.</p></div>');
     return h+teamCard()+act;
   }
@@ -189,6 +221,7 @@
     if(a==='audit')audit();if(a==='invite')invite();if(a==='csv')csv();
     if(a==='pause')UI.confirm('Pause invites for '+R.t+'?','New invites stop going out. Candidates already invited keep their links.','Pause invites',function(){R.paused=true;RL.setRoleState(req,'paused',true);render();UI.toast('Paused invites for '+R.t+'.');});
     if(a==='resume'){R.paused=false;RL.setRoleState(req,'paused',false);render();UI.toast('Invites are going out again for '+R.t+'.');}
+    if(a==='close')closeRole();
     if(a==='delete')UI.confirm('Delete '+R.t+'?','The draft and its buyers are deleted. The req stays open in the applicant tracker.','Delete draft',function(){var l=RL.newRoles().filter(function(x){return x.req!==req;});PMStore.set('newRoles',l);RL.setRoleState(req,'deleted',true);UI.toast('Deleted the draft.');setTimeout(function(){location.href='roles.html';},600);},true);
   });
   var h=(location.hash||'').slice(1);if(['overview','interview','candidates','settings'].indexOf(h)>-1)P=h;

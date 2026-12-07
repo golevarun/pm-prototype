@@ -17,7 +17,7 @@
     {n:'Ben Carter',r:114,b:'Rosa Lin',t:dt(11,13,18,2),lo:5.5,hi:7.0,sl:'ben'},
     {n:'Theo Grant',r:114,b:'Jordan Ellis',t:dt(11,13,13,10),lo:5.5,hi:6.5,sl:'theo'},
     {n:'Jon Reyes',r:117,b:'Maya Chen',t:dt(11,12,9,30),lo:5.0,hi:6.5},
-    {n:'Carmen Ruiz',r:114,b:'Tom Becker',t:dt(11,12,8,15),lo:5.0,hi:6.5,sl:'carmen',drop:'Back in 1 min at 5:02'},
+    {n:'Carmen Ruiz',r:114,b:'Tom Becker',t:dt(11,12,8,15),lo:5.0,hi:6.5,sl:'carmen',drop:'Back in 1 min at 5:02',go:'call-review.html?call=11'},
     {n:'Ian Walsh',r:114,b:'Rosa Lin',t:dt(11,11,15,40),lo:5.0,hi:6.0,sl:'ian'}
   ];
   /* Older calls, generated the same way every time so counts stay fixed:

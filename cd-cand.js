@@ -9,19 +9,25 @@
   function $(id){return document.getElementById(id)}
   var esc=UI.esc;
   S.practices=S.practices||[];
+  S.drops=S.drops||0; /* drops in the scored call: 0, 1 (one reconnect used), 2 (reconnect spent) */
   /* pages imply where Sam is in the story, so the demo step bar still makes sense */
-  if(/^(prep|practice|lookback)$/.test(file)&&!S.agreed){S.agreed='Nov 3';}
-  if(file==='scored'){S.agreed=S.agreed||'Nov 3';S.open=true;S.held=false;}
-  if(file==='done'){S.agreed=S.agreed||'Nov 3';S.open=true;S.held=false;S.scoredDone=S.scoredDone||'9:12 am';}
+  if(/^(prep|practice|lookback)$/.test(file)&&!S.agreed&&!S.declined){S.agreed='Nov 3';}
+  /* Being on the scored call or past it means the notice was agreed to, so a reader who jumps
+     straight to either page is no longer in the declined state. */
+  if(file==='scored'){S.agreed=S.agreed||'Nov 3';S.open=true;S.held=false;S.declined=false;}
+  if(file==='done'){S.agreed=S.agreed||'Nov 3';S.open=true;S.held=false;S.declined=false;S.scoredDone=S.scoredDone||'9:12 am';}
   save();
   window.CD={S:S,save:save};
 
   /* ---------- locks ---------- */
   function lockFor(step){
-    if(step==='practice'){if(!S.agreed)return {why:'Practice opens after you agree to the notice.',fix:{label:'Read the notice',go:'consent.html'}};return null;}
+    var NO={why:'You told Dana you don’t agree to the notice. Nothing opens until you change your mind, and you can.',fix:{label:'Open the notice',go:'consent.html'}};
+    if(step==='practice'){if(S.declined)return NO;if(!S.agreed)return {why:'Practice opens after you agree to the notice.',fix:{label:'Read the notice',go:'consent.html'}};return null;}
     if(step==='scored'){
+      if(S.declined)return NO;
       if(!S.agreed)return {why:'Agree to the notice before your scored call.',fix:{label:'Read the notice',go:'consent.html'}};
-      if(S.scoredDone)return {why:'You’ve taken your scored call. There’s one attempt.',fix:{label:'See what happens next',go:'done.html'}};
+      /* The one attempt is given back when the failure was ours and the call never got scored. */
+      if(S.scoredDone&&!S.unscored)return {why:'You’ve taken your scored call. There’s one attempt.',fix:{label:'See what happens next',go:'done.html'}};
       if(S.held)return {why:'Dana is looking at your request. Your scored call opens once she replies, usually within one working day.',proto:{label:'Prototype: Dana replies',fn:function(){S.held=false;save();UI.toast('Dana replied. Your scored call is open.');refresh();}}};
       if(!S.open)return {why:'Your scored call opens on Mon, Nov 16. Practice as often as you like until then.',proto:{label:'Prototype: skip ahead to Nov 17',fn:function(){S.open=true;save();UI.toast('Skipped ahead to Tue, Nov 17. Your scored call is open.');refresh();}}};
       return null;
@@ -86,6 +92,23 @@
   var PAGES={};
   var CKI='<svg viewBox="0 0 10 10"><path d="m2.5 5.2 1.7 1.7 3.3-3.4"/></svg>';
   var DLI='<svg class="i" viewBox="0 0 16 16"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13h10"/></svg>';
+  var ALERT='<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.8v4.4M8 11.3h.01"/></svg>';
+
+  /* Banners for the states a call or a mic check can land in, and the small prototype strip
+     that lets a reader reach them by clicking. Injected here the way proto.js injects its own. */
+  (function(){
+    var s=document.createElement('style');
+    s.textContent='.cd-ban{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--warn-line);border-radius:var(--r-lg);background:var(--warn-bg);color:var(--warn-text)}'+
+      '.cd-ban.bad{border-color:var(--danger-line);background:var(--danger-bg);color:var(--danger)}'+
+      '.cbd>.cd-ban{margin-top:10px}'+
+      '.cd-ban>svg{width:16px;height:16px;flex:none;margin-top:2px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}'+
+      '.cd-ban b{display:block;font-weight:var(--fw-strong);line-height:20px}'+
+      '.cd-ban p{margin:2px 0 0;font-size:var(--fs-sm);line-height:18px}'+
+      '.cd-banr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}'+
+      '.cd-protos{display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);line-height:18px;color:var(--mute)}'+
+      '.pass.cd-bad{color:var(--danger)}.pass.cd-warnp{color:var(--warn-text)}';
+    document.head.appendChild(s);
+  })();
 
   /* "Your calls" rows, used on lookback (clickable) and done (read-only) */
   function callRows(box,view,onPick){
@@ -101,7 +124,7 @@
   /* ---------- consent ---------- */
   PAGES.consent=function(){
     var ok=$('ok'),go=$('go'),tag=$('cd-agtag');
-    function drawTag(){if(S.agreed){tag.className='tag green';tag.innerHTML=CKI+' Agreed, '+esc(S.agreed);}else{tag.className='tag gray';tag.textContent='About 3 minutes to read';}}
+    function drawTag(){if(S.declined){tag.className='tag gray';tag.textContent='You didn’t agree';}else if(S.agreed){tag.className='tag green';tag.innerHTML=CKI+' Agreed, '+esc(S.agreed);}else{tag.className='tag gray';tag.textContent='About 3 minutes to read';}}
     if(S.agreed){ok.checked=true;go.disabled=false;}
     ok.addEventListener('change',function(){go.disabled=!ok.checked;});
     go.addEventListener('click',function(){S.agreed=S.agreed||'Nov 3';save();});
@@ -116,7 +139,16 @@
       send.disabled=on||!labels().length;
       send.textContent=on?'Request sent':'Send to Dana';
       sent.hidden=!on;
-      if(on)sent.innerHTML='<b>Request sent to Dana</b> · '+esc(S.req.date)+'<br>'+esc(S.req.items.join(', '))+'.<br>Dana usually replies within one working day. Your scored call opens once she does. Practice stays open.';
+      if(on){
+        /* S.held is true only while Dana is still looking at the request, so !S.held after a
+           request was sent is her reply. A typed interview is offered here and nowhere else:
+           only to a candidate who actually asked for one, and only once it's been granted. */
+        var replied=!S.held,txt=S.req.items.some(function(x){return /text version/i.test(x);});
+        sent.innerHTML='<b>Request sent to Dana</b> · '+esc(S.req.date)+'<br>'+esc(S.req.items.join(', '))+'.<br>'+
+          (replied?'Dana replied and approved it. Your scored call is open.'
+                 :'Dana usually replies within one working day. Your scored call opens once she does. Practice stays open.')+
+          (replied&&txt?'<br><a class="btn yellow" href="text-call.html" style="margin-top:10px;display:inline-block">Open your typed interview</a>':'');
+      }
       edit.hidden=!on;
     }
     if(S.req){boxes.forEach(function(b){b.checked=S.req.items.indexOf(b.parentNode.textContent.trim())>=0;});}
@@ -126,8 +158,31 @@
       UI.modal({title:'Send this request to Dana?',body:'<p>Dana Whitfield, the recruiter, gets this:</p><ul class="cd-ul">'+ls.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul><label for="cd-note">Anything Dana should know? (optional)</label><textarea id="cd-note" placeholder="For example: I use a screen reader."></textarea><p class="cd-fine">Marcus Lee, the hiring manager, never sees this. It doesn’t affect your score.</p>',
         actions:[{label:'Cancel'},{label:'Send to Dana',primary:true,onClick:function(m){S.req={items:ls,note:m.querySelector('textarea').value.trim(),date:'Sent Nov 3'};S.held=true;save();draw();refresh();UI.toast('Sent your request to Dana.');}}]});
     });
+    /* Not agreeing. Until now the box could only be ticked, so there was no way to say no —
+       and saying no is the one moment where the alternatives matter most, so they go here. */
+    var no=$('cd-no'),nobox=$('cd-nobox');
+    function drawNo(){
+      var off=!!S.declined;
+      nobox.hidden=!off;no.hidden=off;ok.disabled=off;
+      if(!off)return;
+      ok.checked=false;go.disabled=true;
+      nobox.className='cd-ban';
+      nobox.innerHTML=ALERT+'<div><b>You haven’t agreed, so there’s no scored call</b>'+
+        '<p>Dana has been told, so the reminders stop. Northwind sees that you didn’t continue — not why, and not anything you wrote here.</p>'+
+        '<p>If what you don’t want is the AI buyer or the recording, that’s a different thing from saying no to the role. Dana can set up a call with a person instead, or a version you type. Both are scored on the same three skills.</p>'+
+        '<div class="cd-banr"><button type="button" class="btn" data-js data-un>I’ve changed my mind</button><a class="btn" href="withdraw.html">Withdraw from the role</a></div></div>';
+      nobox.querySelector('[data-un]').addEventListener('click',function(){
+        S.declined=false;save();drawNo();drawTag();draw();refresh();UI.toast('Nothing is sent. Agree whenever you’re ready.');});
+    }
+    UI.wire(no,function(){
+      UI.confirm('Tell Dana you don’t agree?','Without the notice there is no scored call for this role. You can change your mind at any time, and asking for a different kind of interview is not the same as saying no.','Tell Dana',function(){
+        S.declined=true;S.agreed=null;S.open=false;save();drawNo();drawTag();draw();refresh();UI.toast('Dana has been told. The reminders stop.');});
+    });
     UI.wire(edit,function(){UI.confirm('Change your request?','Your current request is withdrawn. Pick what you need and send it again.','Change request',function(){S.req=null;S.held=false;save();draw();refresh();UI.toast('Withdrew your request. Pick what you need and send it again.');});});
+    drawNo();
     draw();
+    /* so "Prototype: Dana replies" in the step-bar lock redraws this card too */
+    hooks.push(draw);
   };
 
   /* ---------- prep ---------- */
@@ -157,11 +212,31 @@
     var tb=document.createElement('button');tb.type='button';tb.className='btn cd-testb';tb.setAttribute('data-js','');mic.appendChild(tb);
     var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,mv=null,mode='idle';
     function meter(level){bars.forEach(function(x,k){var on=k<level;x.classList.toggle('on',on);x.style.height=on?(30+Math.random()*70)+'%':'20%';});}
+    var micBan=document.createElement('div');micBan.hidden=true;pass.after(micBan);
     function run(kind){clearInterval(mv);mv=null;mode=kind;
-      if(kind==='idle'){meter(0);return;}
+      /* blocked and silent both sit at nothing: one because the browser won’t pass audio, one because there isn’t any */
+      if(kind==='idle'||kind==='blocked'||kind==='silent'){meter(0);return;}
       if(reduce){meter(kind==='test'?12:5);return;}
       mv=setInterval(function(){meter(kind==='test'?Math.floor(7+Math.random()*10):Math.floor(1+Math.random()*4));},140);}
+    function micBanner(bad,title,body,label){
+      micBan.hidden=false;micBan.className='cd-ban'+(bad?' bad':'');
+      micBan.innerHTML=ALERT+'<div><b>'+esc(title)+'</b><p>'+body+'</p><div class="cd-banr"><button type="button" class="btn" data-js>'+esc(label)+'</button></div></div>';
+      micBan.querySelector('button').addEventListener('click',test);
+    }
     function drawMic(){
+      micBan.hidden=true;
+      if(mode==='blocked'){
+        pass.className='pass cd-bad';pass.textContent='Your mic is blocked for this site.';tb.textContent='Test mic';
+        micBanner(true,'Your mic is blocked for this site',
+          'In Chrome, click the icon to the left of the address, then Microphone, then Allow.<br>In Safari, open the Safari menu, then Settings for This Website, then Microphone, then Allow.',
+          'I changed it, check again');
+        return;}
+      if(mode==='silent'){
+        pass.className='pass cd-warnp';pass.textContent='We can’t hear anything.';tb.textContent='Test mic';
+        micBanner(false,'We can’t hear anything',
+          'Check that your headphones are connected and their mic isn’t muted. If you’re on a call in another app, end it first.',
+          'Check again');
+        return;}
       if(mode==='test'){pass.className='pass cd-listen';pass.innerHTML='<span class="cd-dotl"></span>Listening… say a sentence out loud.';tb.textContent='Stop';return;}
       if(S.mic){pass.className='pass';pass.innerHTML='<span>'+CKI+'</span>Your mic sounds clear on '+esc(device)+'.';tb.textContent='Test again';}
       else{pass.className='pass cd-idle';pass.innerHTML='Not checked yet. Press Test mic, then say a sentence.';tb.textContent='Test mic';}
@@ -169,7 +244,12 @@
     var tmo;
     function test(){clearTimeout(tmo);run('test');drawMic();tmo=setTimeout(function(){S.mic=true;save();run('live');drawMic();UI.toast('Mic check passed.');},2600);}
     tb.addEventListener('click',function(){if(mode==='test'){clearTimeout(tmo);run(S.mic?'live':'idle');drawMic();return;}test();});
-    selB.addEventListener('click',function(){UI.menu(selB,MICS.map(function(m){return {label:m,check:m===device,onClick:function(){if(m===device)return;device=m;S.micDevice=m;S.mic=false;save();nameNode.textContent=m;UI.toast('Switched to '+m+'. Test it once more.');test();}};}),{align:'left'});});
+    function micMode(kind,toast){clearTimeout(tmo);S.mic=false;save();run(kind);drawMic();UI.toast(toast);}
+    selB.addEventListener('click',function(){UI.menu(selB,MICS.map(function(m){return {label:m,check:m===device,onClick:function(){if(m===device)return;device=m;S.micDevice=m;S.mic=false;save();nameNode.textContent=m;UI.toast('Switched to '+m+'. Test it once more.');test();}};}).concat([
+      {sep:true},{header:'Prototype'},
+      {label:'Mic blocked for this site',onClick:function(){micMode('blocked','Your mic is blocked for this site.');}},
+      {label:'Mic on, nothing heard',onClick:function(){micMode('silent','Your mic is on, but we can’t hear anything.');}}
+    ]),{align:'left'});});
     run(S.mic?'live':'idle');drawMic();
     /* start buttons */
     var start=$('cd-startp');
@@ -267,6 +347,65 @@
     var startB=$('cd-start');
     var empty=document.createElement('p');empty.className='cd-txe';empty.textContent='Captions show here once the call starts.';lines.appendChild(empty);
     if($('cd-reset'))UI.wire($('cd-reset'),function(){UI.confirm('Reset the journey?','This clears the demo: agreement, practice calls, requests and the scored call. Use it to walk through again.','Reset',function(){localStorage.removeItem(KEY);location.href='consent.html';});});
+
+    /* ---------- when a call doesn’t go to plan ----------
+       Same states as the phone screens (m/build.py): practice ends because you left the screen or
+       the connection dropped; the scored call drops once (one reconnect) and then drops for good. */
+    var mainCol=document.querySelector('.cd-main'),stage=mainCol.querySelector('.stage'),ctrlsRow=document.querySelector('.ctrls');
+    var ban=document.createElement('div');ban.hidden=true;mainCol.insertBefore(ban,stage);
+    var ps=document.createElement('div');ps.className='cd-protos';ps.hidden=true;mainCol.appendChild(ps);
+    function banner(bad,title,body,acts){
+      ban.className='cd-ban'+(bad?' bad':'');ban.hidden=false;
+      ban.innerHTML=ALERT+'<div><b>'+esc(title)+'</b><p>'+esc(body)+'</p><div class="cd-banr"></div></div>';
+      var r=ban.querySelector('.cd-banr');
+      acts.forEach(function(a){
+        if(a.go){r.insertAdjacentHTML('beforeend','<a class="btn yellow" href="'+a.go+'">'+esc(a.label)+'</a>');return;}
+        var b=document.createElement('button');b.type='button';b.className='btn';b.setAttribute('data-js','');b.textContent=a.label;b.addEventListener('click',a.fn);r.appendChild(b);
+      });
+      ps.hidden=true;ctrlsRow.hidden=true;
+    }
+    function hold(){running=false;clearInterval(clock);clearTimeout(talkT);orb.classList.remove('talk');}
+    function stopped(txt){setState(txt);st.classList.add('cd-idle');}
+    function away(){ /* practice: the candidate left the screen */
+      hold();stopped('Call ended');cap.textContent='The call ended at '+fmt(sec)+'.';
+      banner(false,'The call ended when you left this screen','It stopped at '+fmt(sec)+'. Practice doesn’t count, so you can start a new one any time.',
+        [{label:'Start a new practice call',fn:function(){location.href='practice.html';}}]);
+      UI.toast('The call ended at '+fmt(sec)+'.');
+    }
+    function dropPractice(){ /* practice: weak connection */
+      hold();stopped('Call dropped');cap.textContent='The call dropped at '+fmt(sec)+'.';
+      banner(false,'The call dropped at '+fmt(sec),'That’s usually a weak connection. Move closer to Wi-Fi and start again. Practice doesn’t count.',
+        [{label:'Start again',fn:function(){location.href='practice.html';}}]);
+      UI.toast('The call dropped at '+fmt(sec)+'.');
+    }
+    function dropOnce(){ /* scored: first drop, one reconnect left */
+      hold();S.drops=1;save();stopped('Call dropped');cap.textContent='The call dropped at '+fmt(sec)+'.';
+      banner(false,'The call dropped at '+fmt(sec),'You have one reconnect. Jordan picks up where you left off, and the time you lost doesn’t count.',
+        [{label:'Reconnect',fn:reconnect}]);
+    }
+    function reconnect(){
+      ban.hidden=true;ctrlsRow.hidden=false;running=true;st.classList.remove('cd-idle');
+      setState('Jordan is listening');clock=setInterval(tick,1000/SPEED);drawPs();
+      if($('cd-recon'))$('cd-recon').textContent='You used your reconnect at '+fmt(sec)+'. There isn’t another one.';
+      UI.toast('Reconnected at '+fmt(sec)+'. Jordan picked up where you left off.');
+    }
+    function dropAgain(){ /* scored: the reconnect is spent, the call so far goes for scoring */
+      hold();ended=true;S.drops=2;S.scoredDone=S.scoredDone||'9:12 am';S.scoredLen=fmt(Math.min(sec,LIMIT));save();
+      stopped('Call ended');cap.textContent='The call dropped at '+fmt(sec)+'. Northwind gets the call up to there.';
+      if($('cd-recon'))$('cd-recon').textContent='Your reconnect is used. Your call is saved up to '+fmt(sec)+'.';
+      banner(true,'The call dropped again at '+fmt(sec),'You’ve used your reconnect, so your call is saved up to here. If the problem was on our side or your connection, write to Dana. She can open another call.',
+        [{label:'Write to Dana',fn:function(){if(window.protoNote)protoNote('Opens a reply to Dana with the time of both drops filled in.');}},{label:'Finish',go:'done.html'}]);
+      refresh();
+    }
+    function drawPs(){
+      if(!running){ps.hidden=true;return;}
+      ps.hidden=false;ps.innerHTML='<span>Prototype</span>';
+      (scored?[S.drops>=1?['The call drops again',dropAgain]:['The call drops',dropOnce]]
+            :[['You leave the screen',away],['The connection drops',dropPractice]]).forEach(function(it){
+        var b=document.createElement('button');b.type='button';b.className='btn sm';b.setAttribute('data-js','');b.textContent=it[0];
+        b.addEventListener('click',it[1]);ps.appendChild(b);
+      });
+    }
     function setState(txt,them){stt.textContent=txt;st.classList.toggle('them',!!them);st.classList.remove('cd-idle');st.classList.toggle('cd-muted',muted&&!them);}
     function speak(l){
       var them=l[1]==='J';
@@ -293,8 +432,10 @@
     }
     function start(){
       running=true;pre.remove();endB.hidden=false;
+      /* a fresh scored call starts with the reconnect unused, and is a voice call again */
+      if(scored){S.drops=0;S.unscored=false;S.typed=false;S.typedEarly=false;save();}
       setState('Jordan is joining…');
-      clock=setInterval(tick,1000/SPEED);
+      clock=setInterval(tick,1000/SPEED);drawPs();
       UI.toast(scored?'Your scored call has started.':'Practice call started.');
     }
     if(startB)startB.addEventListener('click',start);
@@ -305,7 +446,7 @@
     var off=document.createElement('p');off.className='cd-txe';off.textContent='Captions are off. Turn them on with the captions button.';off.hidden=true;lines.before(off);
     capB.addEventListener('click',function(){caps=!caps;capB.classList.toggle('on',caps);capB.setAttribute('aria-pressed',caps);cap.style.visibility=caps?'visible':'hidden';lines.hidden=!caps;off.hidden=caps;UI.toast(caps?'Captions on.':'Captions off.');});
     function finish(auto){
-      if(ended)return;ended=true;running=false;clearInterval(clock);clearTimeout(talkT);
+      if(ended)return;ended=true;running=false;clearInterval(clock);clearTimeout(talkT);ps.hidden=true;
       if(auto){setState('Call ended');orb.classList.remove('talk');UI.toast('The call ended at 07:00.');}
       setTimeout(function(){
         if(scored){S.scoredDone=(S.scoredDone||'9:12 am');S.scoredLen=fmt(Math.min(sec,LIMIT));save();location.href='done.html';return;}
@@ -362,8 +503,55 @@
   PAGES.done=function(){
     if(!S.practices.length){S.practices.push({n:1,date:'Nov 3',dur:'6 min',canon:true});save();}
     var np=S.practices.length,after=np?', after '+(np===1?'one practice call':np+' practice calls'):'';
-    if($('cd-dlen'))$('cd-dlen').textContent=S.scoredLen&&S.scoredLen!=='07:00'?S.scoredLen+' with Jordan Ellis'+after+'. You ended the call early.':'7 minutes with Jordan Ellis'+after;
+    function drawLen(){
+      var el=$('cd-dlen');if(!el)return;
+      /* A typed interview is never 7 minutes, so the voice wording would tell every candidate
+         who typed that they ended the call early — when the usual ending is Jordan finishing.
+         Typing has its own two endings, and cd-text.js sets S.typedEarly for the real one. */
+      if(S.typed){
+        el.textContent=(S.scoredLen||'15:40 of typing')+' with Jordan Ellis'+after+
+          (S.typedEarly?'. You ended it before Jordan was done.':'. It ended when Jordan’s situation was done.');
+        return;
+      }
+      el.textContent=S.scoredLen&&S.scoredLen!=='07:00'
+        ? S.scoredLen+' with Jordan Ellis'+after+(S.drops>=2?'. The call dropped, so Northwind got it up to there.':'. You ended the call early.')
+        : '7 minutes with Jordan Ellis'+after;
+    }
+    drawLen();
     callRows($('cd-calls'));
+
+    /* A8 — PM couldn’t score the call. The candidate side of the recruiter’s “Couldn’t be
+       scored” status (cx.js ST.nosc), and of score_status = 'failed' in the app. This is the
+       one case where the single scored attempt is given back, because the failure is ours. */
+    var nextRows=$('cd-next'),okHTML=nextRows.innerHTML;
+    function drawUnscored(){
+      var bad=!!S.unscored;
+      $('cd-dh1').textContent=bad?'Your call couldn’t be scored':'You’re done, Sam';
+      $('cd-dtag').innerHTML=bad?'<span class="tag gray">Couldn’t be scored</span>':'<span class="tag green">'+CKI+' Scored call finished</span>';
+      $('cd-meta').textContent=bad
+        ?'Something went wrong on our side during your call with Jordan. It wasn’t scored, and nothing from it goes to Northwind. Your link is open again for one more call.'
+        :'Your scored call with Jordan is in. You’ll hear back from Dana by Tue, Nov 24.';
+      $('cd-nexth').textContent=bad?'What happens now':'What happens next';
+      $('cd-nextm').textContent=bad?'Nothing you did caused this':'A person makes the decision';
+      if(!bad){nextRows.innerHTML=okHTML;drawLen();return;}
+      nextRows.innerHTML=
+        '<div class="row"><span class="dot d"></span><div class="tx"><b>The call couldn’t be scored</b><small>The buyer’s audio cut out partway through, so there isn’t enough of the call to score. Nothing you did caused it.</small></div><span class="end">Today</span></div>'+
+        '<div class="row"><span class="dot live"></span><div class="tx"><b>Your link is open again</b><small>One more call, 7 minutes, the same three skills and the same buyer. Take it when you’re ready.</small></div><span class="end">Now</span></div>'+
+        '<div class="row"><span class="dot"></span><div class="tx"><b>Dana already knows</b><small>It shows as not scored on her side too, so you don’t need to tell her. It isn’t held against you.</small></div><span class="end">Today</span></div>'+
+        '<div class="row"><div class="tx"><b>Take the call again</b><small>Your practice notes are still there if you want to read them first.</small></div><a class="btn yellow" href="scored.html">Start the call</a></div>';
+    }
+    var dps=document.createElement('div');dps.className='cd-protos';dps.style.marginTop='14px';
+    dps.innerHTML='<span>Prototype</span><button type="button" class="btn sm" data-js data-u></button>';
+    (document.querySelector('.cd-main')||document.body).appendChild(dps);
+    var dpb=dps.querySelector('[data-u]');
+    function drawProto(){dpb.textContent=S.unscored?'PM scored the call after all':'PM couldn’t score the call';}
+    dpb.addEventListener('click',function(){
+      S.unscored=!S.unscored;
+      if(S.unscored){S.scoredDone=S.scoredDone||'9:12 am';}
+      save();drawUnscored();drawProto();
+      UI.toast(S.unscored?'Your call couldn’t be scored. The link is open again.':'Back to a scored call.');
+    });
+    drawUnscored();drawProto();
     var rate=$('rate'),bs=[].slice.call(rate.querySelectorAll('button'));
     var host=rate.parentNode;
     var fb=document.createElement('div');fb.className='cd-fb';fb.hidden=true;

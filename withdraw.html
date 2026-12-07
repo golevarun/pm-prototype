@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Withdraw from this interview · Northwind Routing interview</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet"><link rel="stylesheet" href="cand.css"><!-- Design tokens: shared with the PM app. Local copy first, live copy from the app second. -->
+<link rel="stylesheet" href="ds/tokens.css"><link rel="stylesheet" href="https://pm-app-one-kappa.vercel.app/ds/tokens.css">
+</head><body>
+<header class="ctop"><div class="co"><span class="lg">N</span><div><b>Northwind Routing</b><small>Account Executive, Mid-Market · first interview</small></div></div>
+<a class="help" href="#"><svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="9" rx="1.5"/><path d="m3 4.5 5 4 5-4"/></svg>Questions? Write to Dana</a></header>
+<main class="cd-frame">
+
+<!-- The form. Shown unless ?s=done. -->
+<div id="cd-wd-form">
+<div class="cd-ph"><div class="cd-ph-row"><h1>Withdraw from this interview</h1></div><p class="cd-meta">You don’t have to give a reason, Sam. Nothing you’ve done so far is shared with anyone outside Northwind’s hiring team, and withdrawing isn’t recorded anywhere else.</p></div>
+<div class="cd-body">
+<div class="cd-main">
+<section class="card">
+  <div class="ch"><h2>What withdrawing does</h2><span class="meta">All four, as soon as you confirm</span></div>
+  <div class="rows">
+    <div class="row"><span class="num">1</span><div class="tx"><b>You come out of the running for this role</b><small>Northwind sees Withdrawn in their applicant tracker. No score and no notes go with it.</small></div></div>
+    <div class="row"><span class="num">2</span><div class="tx"><b>Your scored call recording is deleted</b><small>Within 30 days, instead of being kept 12 months. Anything already written down about the call goes with it.</small></div></div>
+    <div class="row"><span class="num">3</span><div class="tx"><b>Your practice notes stay yours</b><small>Northwind never saw them and still doesn’t. They stay in this browser for you to keep.</small></div></div>
+    <div class="row"><span class="num">4</span><div class="tx"><b>Dana is told</b><small>One email saying you withdrew. It doesn’t include a reason unless you write one below.</small></div></div>
+  </div>
+</section>
+<section class="card">
+  <div class="ch"><h2>Can you undo it?</h2></div>
+  <div class="cbd prose">
+    <p>No. Once the recording is deleted it can’t be brought back, and your link stops working. If you change your mind later, write to Dana and ask to be invited again — that’s a new invite and a new call.</p>
+  </div>
+</section>
+<section class="card">
+  <div class="ch"><h2>Things short of withdrawing</h2><span class="meta">If you’re not sure yet</span></div>
+  <div class="rows">
+    <div class="row"><div class="tx"><b>Just stop</b><small>Your link stays open until Mon, Dec 1. Nothing happens if you don’t use it, and nobody chases you after two reminders.</small></div><a class="btn sm" href="consent.html">Back to your interview</a></div>
+    <div class="row"><div class="tx"><b>Ask for something different</b><small>Extra time, captions, a text version of the call, or a person to interview you instead of the AI buyer. Asking doesn’t affect your score.</small></div><a class="btn sm" href="consent.html#cd-acc">Ask Dana</a></div>
+  </div>
+</section>
+</div>
+<aside class="cd-rail">
+<section class="card">
+  <div class="ch"><h2>Confirm</h2></div>
+  <div class="cbd">
+    <label class="sub" for="cd-wd-why">Reason for Dana, if you want to give one</label>
+    <textarea class="cd-ta" id="cd-wd-why" rows="3" placeholder="Optional. Dana reads this; the hiring manager doesn’t."></textarea>
+    <label class="ck big" style="margin:12px 0"><input type="checkbox" id="cd-wd-ok"><span>I understand my recording is deleted and this can’t be undone.</span></label>
+    <button class="btn block" id="cd-wd-go" disabled>Withdraw from this interview</button>
+    <p class="sub" style="margin-top:10px">Saved with today’s date.</p>
+  </div>
+</section>
+</aside>
+</div>
+</div>
+
+<!-- Confirmed. Shown with ?s=done. -->
+<div id="cd-wd-done" hidden>
+<div class="cd-ph"><div class="cd-ph-row"><h1>You’ve withdrawn</h1><div class="cd-ph-r"><span class="tag gray">Withdrawn today</span></div></div><p class="cd-meta">You’re out of the running for Account Executive, Mid-Market. Dana has been told. You don’t need to do anything else.</p></div>
+<div class="cd-body">
+<div class="cd-main">
+<section class="card">
+  <div class="ch"><h2>What happens now</h2></div>
+  <div class="rows">
+    <div class="row"><span class="dot d"></span><div class="tx"><b>Northwind’s tracker says Withdrawn</b><small>Done. No score and no notes went with it.</small></div><span class="end">Today</span></div>
+    <div class="row"><span class="dot"></span><div class="tx"><b>Your recording is deleted</b><small>Nobody at Northwind can open it in the meantime.</small></div><span class="end">Within 30 days</span></div>
+    <div class="row"><span class="dot"></span><div class="tx"><b>Your interview link stops working</b><small>If you change your mind, write to Dana and ask for a new invite.</small></div><span class="end">Today</span></div>
+  </div>
+</section>
+<section class="card">
+  <div class="ch"><h2>Yours to keep</h2></div>
+  <div class="rows">
+    <div class="row"><div class="tx"><b>Your practice notes</b><small>Northwind never saw them. Use them for other interviews too.</small></div><a class="btn" href="lookback.html">Open notes</a></div>
+  </div>
+</section>
+</div>
+</div>
+</div>
+
+<p class="cd-foot">Interview run with PM for Northwind Routing. Recordings are kept 12 months, then deleted — or within 30 days if you withdraw.</p>
+</main>
+<script src="ui.js"></script><script src="proto.js"></script><script src="cd-exit.js"></script>
+</body></html>

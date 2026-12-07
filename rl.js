@@ -22,11 +22,11 @@
   /* Accommodation requests on Req 114 */
   /* Shape for Home and overview: {dev:{ok,min}|null, mia:{who,when}|null}. Stored as PMStore.acc(). */
   RL.needs=function(){var a=PMStore.acc();
-    return {dev:a.dev?{ok:a.dev.state==='approved',min:a.dev.min||'10'}:null,mia:a.mia?{who:a.mia.who,when:a.mia.date+' · '+a.mia.time}:null};};
+    return {dev:a.dev?{ok:a.dev.state==='approved',min:a.dev.min||'12'}:null,mia:a.mia?{who:a.mia.who,when:a.mia.date+' · '+a.mia.time}:null};};
   RL.openNeeds=function(){return PMStore.openNeeds();};
   function setNeed(k,v){
     if(!v){PMStore.setAcc(k,null);return;}
-    if(k==='dev')PMStore.setAcc('dev',v.ok?{state:'approved',min:String(v.min||'10')}:{state:'declined',reason:v.reason||''});
+    if(k==='dev')PMStore.setAcc('dev',v.ok?{state:'approved',min:String(v.min||'12')}:{state:'declined',reason:v.reason||''});
     if(k==='mia'){var p=String(v.when).split(' · ');PMStore.setAcc('mia',{state:'assigned',who:v.who,date:p[0],time:p[1]||''});}
   }
   RL.setNeed=setNeed;

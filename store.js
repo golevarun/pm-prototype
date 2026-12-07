@@ -11,7 +11,7 @@
      PMStore.reset()                 clear all demo data
    Shared state helpers (all built on get/set)
      decisions() / decide(id, 'adv'|'dec', reason) / undecide(id) / decisionMeta() / decided(ids)
-     acc() / setAcc('dev'|'mia', value|null) / openNeeds()
+     acc() / setAcc(key, value|null) / openNeeds()   key is 'dev' or 'mia'; see the block below
      role(req) / setRole(req, key, value) / newRoles() / addRole(r) / isLive(req)
      au(id) / setAu(id, patch)
      invited(req) / invitedCount(req) / addInvites(req, names) / pool(req)
@@ -63,9 +63,13 @@
     return o;}
 
   /* ---------- accommodation requests on Req 114 ----------
-     dev: null | {state:'approved', min:'12'} | {state:'declined', reason}
-     mia: null | {state:'assigned', who:'Dana Whitfield', date:'Fri, Nov 20', time:'11:00 am'} */
-  function acc(){var a=get('acc',{})||{};return {dev:a.dev||null,mia:a.mia||null};}
+     Only the two requests Home and the role overview show live here. Requests on other roles
+     are answered through cx.js and kept with that candidate's row; the four kinds a candidate
+     can ask for (extra time, captions, a text version, a person) are listed in cx.js ACC.
+     Any key may hold: null | {state:'approved', min:'12'} | {state:'declined', reason}
+                            | {state:'assigned', who:'Dana Whitfield', date:'Fri, Nov 20', time:'11:00 am'}
+     dev asked for extra time; mia asked for a person. */
+  function acc(){var a=get('acc',{})||{};a.dev=a.dev||null;a.mia=a.mia||null;return a;}
   function setAcc(k,v){update('acc',function(a){a=a||{};if(v)a[k]=v;else delete a[k];return a;},{});}
   function openNeeds(){var a=acc();return (a.dev?0:1)+(a.mia?0:1);}
 

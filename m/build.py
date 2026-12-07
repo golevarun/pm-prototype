@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes the phone screens in m/ (everything except index.html, m.css, m.js and ios.css).
 Edit the copy and markup here, then run `python3 m/build.py` and `node ds/check.mjs`."""
+import json
 import os
 OUT = os.path.dirname(os.path.abspath(__file__))
 
@@ -18,7 +19,9 @@ def head(title, ios=False, extra=''):
 
 def page(name, title, body, script='', ios=False, cls='', extra_head=''):
     html = head(title, ios, extra_head) + f'<body class="{cls}">' + body + '<script src="m.js?v=11241637"></script>' + (f'<script>{script}</script>' if script else '') + '</body></html>\n'
-    open(os.path.join(OUT, name), 'w').write(html)
+    # Explicit UTF-8: the pages declare it, and Python would otherwise use the platform's
+    # default encoding, which on Windows is cp1252 and mangles “ ” ’ · → in the copy.
+    open(os.path.join(OUT, name), 'w', encoding='utf-8', newline='\n').write(html)
 
 # ---------- icons ----------
 def ic(path, cls='i', vb='0 0 20 20'):
@@ -49,6 +52,18 @@ I = {
  'note': ic('<path d="M5 3.5h7l3 3v10H5z"/><path d="M12 3.5v3h3M7.5 10h5M7.5 13h5"/>', 'i sm'),
 }
 OK = '<span class="ok">' + I['check'] + '</span>'
+
+# The "Prototype" label-plus-buttons strip, the same affordance the desktop call pages and
+# outcome-email.html use, sized for a phone. Pass it to page(extra_head=...) on any screen
+# that uses `protos(...)`.
+PROTO_CSS = ('<style>.protos{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:4px 2px;'
+             'font-size:var(--fs-sm);line-height:18px;color:var(--mute)}'
+             '.protos>span{font-weight:var(--fw-medium)}</style>')
+def protos(*items):
+    """items are (id, label) pairs; the page's own script wires each button by id."""
+    return ('<div class="protos"><span>Prototype</span>'
+            + ''.join(f'<button class="btn sm" id="{i}" type="button">{l}</button>' for i, l in items)
+            + '</div>')
 
 def cbar(step, label):
     segs = ''.join('<i class="%s"></i>' % ('d' if k < step else ('n' if k == step else '')) for k in range(4))
@@ -130,15 +145,155 @@ page('ask.html', 'Ask for something different', body=(
  '<div class="kv"><span>Who answers</span><b>Dana Whitfield, recruiter</b></div>'
  '<div class="kv"><span>By when</span><b>Wed, Nov 4. You’ll get an email.</b></div>'
  '<div class="kv"><span>Meanwhile</span><b>Practice is open. Your scored call waits until Dana answers.</b></div></section>'
+ # Only a candidate who actually asked for a text version is offered one, and only after Dana
+ # has answered. The prototype button below stands in for her reply.
+ + protos(('txgo', 'Dana approves the text version')).replace('<div class="protos"', '<div class="protos" id="txp" hidden') +
+ '<section class="card" id="txcard" hidden><div class="ch"><h2>Your typed interview</h2><span class="meta">Dana approved it</span></div>'
+ '<div class="cb ink2"><p>You’ll do the same interview by typing instead of speaking. Same buyer, same situation, same three skills, one attempt.</p></div>'
+ '<a class="row" href="text-call.html"><div class="tx"><b>Open your typed interview</b><small>No clock. Most take 15 to 20 minutes.</small></div>' + I['chev'] + '</a></section>'
  '</div>'
  '</main>'
  '<div class="bbar" data-when="form"><button class="btn pri block" id="send">Send to Dana</button><a class="btn ghost block" href="notice.html">Back to the notice</a></div>'
  '<div class="bbar" data-when="sent"><a class="btn pri block" href="notice.html">Back to the notice</a></div>'),
+ extra_head=PROTO_CSS,
  script="""var bx=[].slice.call(document.querySelectorAll('input[name=a]')),send=document.getElementById('send');
 function u(){var n=bx.filter(function(b){return b.checked});bx.forEach(function(b){b.closest('.ck').classList.toggle('on',b.checked)});send.disabled=!n.length;return n;}
 bx.forEach(function(b){b.onchange=u});u();
 send.onclick=function(){var n=u().map(function(b){return b.value});M.set('ask',n);document.getElementById('what').textContent=n.join(', ');M.state('sent');};
-M.onState(function(s){if(s==='sent'){var n=M.get('ask',['Live captions']);document.getElementById('what').textContent=n.join(', ');}});""")
+var txp=document.getElementById('txp'),txcard=document.getElementById('txcard');
+function tx(){var n=M.get('ask',['Live captions']),asked=n.indexOf('A text version')>=0,ok=asked&&M.get('text-ok');
+ txcard.hidden=!ok;txp.hidden=!asked||!!ok;}
+document.getElementById('txgo').onclick=function(){M.set('text-ok',1);tx();M.toast('Dana approved it. Your typed interview is open.');};
+M.onState(function(s){if(s==='sent'){var n=M.get('ask',['Live captions']);document.getElementById('what').textContent=n.join(', ');tx();}});""")
+
+# ---------- the typed interview ----------
+# Offered to a candidate who asked for "a text version of the call" and had it approved.
+# It is the SAME test as the voice call: same buyer, same situation, same medium difficulty,
+# same three skills, one attempt. Jordan's turns are the voice call's turns (see TR below) and
+# Sam's three scored moments are word for word the same, so the two can be read side by side.
+# There is no countdown: typing is slower than speaking, so a seven-minute clock would quietly
+# make this a harder test. The clock counts UP and the interview ends when Jordan is done.
+# The elapsed times below are what a typed exchange actually takes — 15:40 in all.
+TEXT_LINES = json.dumps([
+ [12,'Jordan','Jordan Ellis. I’ve got your message, go ahead.'],
+ [48,'You','Thanks, Jordan. I’m Sam with Northwind Routing. Is now a good time to go back and forth?'],
+ [70,'Jordan','Now’s fine. I’m between depots, so keep them short.'],
+ [115,'You','Fair. I saw you’re running about 120 vans out of two depots. How are you planning routes today?'],
+ [140,'Jordan','A spreadsheet and two dispatchers who’ve been here longer than me.'],
+ [185,'You','And when a route goes wrong, who hears about it first?'],
+ [198,'Jordan','Me. Usually from a customer.'],
+ [220,'Jordan','Before you go further — we tried a routing tool last year. It didn’t stick. So I’m skeptical.'],
+ [265,'You','That’s useful to know. How long did you run it?'],
+ [280,'Jordan','About four months. Then the drivers stopped using it.'],
+ [335,'You','I’d like to understand what you need before I say anything about what we do. Is that okay?'],
+ [355,'Jordan','Okay. You have my attention for a few minutes.'],
+ [410,'You','Before I tell you about us, what went wrong with the one you tried?','Discovery'],
+ [430,'Jordan','Honestly? It didn’t listen to the drivers. They know which roads flood.'],
+ [485,'You','So if a driver could flag a road and the routes changed that day, would they trust it?'],
+ [500,'Jordan','Maybe. If it actually listened to them.'],
+ [545,'You','How often does flooding change a route in a normal month?'],
+ [565,'Jordan','In spring, every week. We lose half a day each time.'],
+ [590,'Jordan','Every vendor says their system is smart. The last one said that too.'],
+ [645,'You','I hear that. What would you need to see to believe this one is different?'],
+ [660,'Jordan','Drivers using it after the first month. That’s it.'],
+ [750,'You','Then let’s start there. Your drivers flag the roads they know, and the routes update the same day. You told me that’s where the last tool lost them, so that’s what we’d prove first.','Handling doubt'],
+ [775,'Jordan','That I could take to my team. I’m not signing anything this week, though.'],
+ [820,'You','Understood. Who else would need to see it work?'],
+ [835,'Jordan','Our ops manager, Kim. She runs the depots day to day.'],
+ [855,'Jordan','Send me something and I’ll pass it on.'],
+ [920,'You','I’d rather show Kim directly. Could we do 30 minutes with her on Tuesday at 10?','Getting a next step'],
+ [940,'Jordan','Tuesday at 10 works. Put it on my calendar and copy her.'],
+])
+TEXT_CSS = ('<style>'
+ '.tth{display:flex;flex-direction:column;gap:10px}'
+ '.tm{max-width:88%;align-self:flex-start;border-radius:var(--r-lg);padding:10px 12px;background:var(--surface);line-height:22px}'
+ '.tm.you{align-self:flex-end;background:var(--primary);color:var(--on-primary)}'
+ '.tm small{display:flex;gap:8px;font-size:var(--fs-sm);line-height:16px;color:var(--mute);margin-bottom:2px}'
+ '.tm.you small{color:var(--track)}'
+ '.tm .mo{margin-left:auto;font-weight:var(--fw-strong);color:var(--warn-text)}'
+ '.tm.you .mo{color:var(--warn-bg)}'
+ '.twr{display:flex;align-items:center;gap:6px;padding:0 4px;color:var(--mute);font-size:var(--fs-sm);line-height:18px}'
+ '.twr i{width:5px;height:5px;border-radius:50%;background:var(--info);animation:t-b 1.2s ease-in-out infinite}'
+ '.twr i:nth-child(2){animation-delay:.2s}.twr i:nth-child(3){animation-delay:.4s;margin-right:4px}'
+ '@keyframes t-b{0%,100%{opacity:.25}50%{opacity:1}}'
+ '.tbx{display:flex;gap:8px;align-items:flex-end}'
+ '.tbx .ta{flex:1;min-height:52px;min-width:0}'
+ '.tel{display:flex;align-items:baseline;gap:8px;padding:0 2px}'
+ '.tel b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:var(--fs-xl);line-height:26px}'
+ '</style>')
+
+page('text-call.html', 'Typed interview', body=(
+ CTOP + cbar(2, 'Step 3 of 4 · Scored call') +
+ '<main class="pg has-bar" style="padding-bottom:180px">'
+ # ----- before -----
+ '<div data-when="before"><div class="ph"><div class="tags"><span class="tag dark">Scored</span><span class="tag">One attempt</span><span class="tag beige">By typing</span></div>'
+ '<h1>Your typed interview</h1><p>Jordan writes, you write back. Dana approved this instead of the spoken call.</p></div></div>'
+ '<section class="card" data-when="before"><div class="ch"><h2>Same test, in typing</h2><span class="meta">Why it’s the same</span></div><div class="cb ink2">'
+ '<p>Jordan Ellis runs the same situation at the same difficulty, and PM scores the same three skills: discovery, handling doubt and getting a next step. One attempt, like everyone else in this role.</p>'
+ '<p>There’s no countdown. Typing is slower than speaking, so a seven-minute clock would make this a harder test. It ends when Jordan’s situation is done.</p></div></section>'
+ '<section class="card" data-when="before"><div class="ch"><h2>Never scored</h2></div><div class="cb">'
+ '<div class="tags"><span class="tag">How fast you type</span><span class="tag">Spelling and typos</span><span class="tag">Your grammar</span><span class="tag">How long you take to reply</span><span class="tag">Practice calls</span></div>'
+ '<p class="small ink2" style="margin-top:10px">Write the way you’d talk. You can edit a message before you send it, and only what you send counts.</p></div></section>'
+ '<section class="card" data-when="before"><div class="ch"><h2>What to know</h2></div>'
+ '<div class="kv"><span>Time</span><b>No limit. Most take 15 to 20 minutes.</b></div>'
+ '<div class="kv"><span>Attempts</span><b>One, the same as the spoken call</b></div>'
+ '<div class="kv"><span>If you lose signal</span><b>Every message is saved. Open your link again and pick up where you left off.</b></div>'
+ '<div class="kv"><span>Your transcript</span><b>Kept 12 months, then deleted</b></div></section>'
+ # ----- live and done -----
+ '<div class="tel" data-when="live done"><span class="av blue">JE</span><div style="flex:1;min-width:0"><b class="small" style="display:block;font-weight:var(--fw-strong)">Jordan Ellis</b>'
+ '<span class="small muted">Head of operations · 120 vans · medium</span></div><b id="el">00:00</b><span class="small muted">elapsed</span></div>'
+ '<div data-when="done" class="ban good">' + OK + '<div><b>Your typed interview is in</b>'
+ '<span id="endw">Jordan got to a next step, so there’s nothing left to answer.</span></div></div>'
+ '<div class="tth" id="th" data-when="live done" aria-live="polite"></div>'
+ '</main>'
+ '<div class="bbar" data-when="before"><button class="btn pri block" id="go">Start typed interview</button>'
+ '<p class="hint">Nothing is timed. Take as long as you need to think.</p></div>'
+ '<div class="bbar" data-when="live">'
+ '<div class="tbx"><textarea class="ta" id="say" rows="2" placeholder="Write to Jordan"></textarea>'
+ '<button class="btn pri" id="send">Send</button></div>'
+ + protos(('psend', 'Send Sam’s answer'), ('pskip', 'Skip to the end')) +
+ '<button class="btn ghost block" data-sheet="endsh">End interview</button></div>'
+ '<div class="bbar" data-when="done"><a class="btn pri block" href="done.html">Finish and see what happens next</a></div>'
+ '<div class="sheet" id="endsh" role="dialog" aria-label="End the typed interview"><div class="grab"></div><div class="sh"><h2>End your typed interview?</h2></div>'
+ '<div class="sb"><p class="ink2">You have one attempt. If you end now, Northwind gets the exchange as it is. Jordan hasn’t finished his situation, so there’s more to answer.</p></div>'
+ '<div class="sf"><button class="btn danger block" id="endnow">End and submit</button><button class="btn block" data-sheet="endsh">Keep writing</button></div></div><div class="scrim"></div>'),
+ extra_head=PROTO_CSS + TEXT_CSS,
+ script="""var L=%s,k=0,t=0,tick=null,live=false,wait=null;
+var th=document.getElementById('th'),el=document.getElementById('el'),say=document.getElementById('say'),send=document.getElementById('send');
+function mm(n){n=Math.max(0,Math.round(n));return (n<600?'0':'')+Math.floor(n/60)+':'+(n%%60<10?'0':'')+n%%60}
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function add(l){var d=document.createElement('div');d.className='tm'+(l[1]==='You'?' you':'');
+ d.innerHTML='<small><span>'+l[1]+'</span><span>'+mm(l[0])+'</span>'+(l[3]?'<span class="mo">'+l[3]+'</span>':'')+'</small>'+esc(l[2]);
+ th.appendChild(d);M.view.scrollTop=M.view.scrollHeight;}
+function at(n){if(n>t){t=n;el.textContent=mm(t);}}
+function run(){clearInterval(tick);tick=setInterval(function(){if(!live)return;var n=L[k]?L[k][0]:t;if(t<n){t+=1;el.textContent=mm(t);}},1000/6);}
+function waiting(on){if(wait){wait.remove();wait=null;}if(!on)return;
+ wait=document.createElement('div');wait.className='twr';wait.innerHTML='<i></i><i></i><i></i>Jordan is writing. You can keep typing while you wait.';
+ th.appendChild(wait);M.view.scrollTop=M.view.scrollHeight;}
+function jordan(){if(!live)return;if(!L[k]||L[k][1]!=='Jordan'){ask();return;}
+ waiting(true);setTimeout(function(){if(!live)return;waiting(false);
+  while(L[k]&&L[k][1]==='Jordan'){at(L[k][0]);add(L[k]);k++;}
+  if(!L[k]){finish(true);return;}ask();},1300);}
+/* The reader is Sam, so Sam's next line is put in the box. Send it, edit it or write your own. */
+function ask(){if(!L[k])return;say.value=L[k][2];say.disabled=false;send.disabled=false;}
+function fire(){if(!live||!L[k]||L[k][1]!=='You')return;var v=say.value.trim();if(!v)return;
+ at(L[k][0]);add([L[k][0],'You',v,L[k][3]]);k++;say.value='';say.disabled=true;send.disabled=true;jordan();}
+send.onclick=fire;document.getElementById('psend').onclick=fire;
+say.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();fire();}});
+document.getElementById('pskip').onclick=function(){if(!live)return;waiting(false);while(L[k]){at(L[k][0]);add(L[k]);k++;}finish(true);};
+document.getElementById('go').onclick=function(){M.state('live')};
+document.getElementById('endnow').onclick=function(){M.sheet('endsh',false);finish(false);};
+function finish(natural){live=false;clearInterval(tick);waiting(false);
+ M.set('typed',mm(t));M.set('typed-early',natural?0:1);
+ document.getElementById('endw').textContent=natural
+  ?'Jordan got to a next step, so there’s nothing left to answer. Northwind gets the whole exchange, '+mm(t)+' of typing.'
+  :'You ended it before Jordan was done. Northwind gets the exchange as it is, '+mm(t)+' of typing.';
+ M.state('done');M.toast(natural?'Jordan is done. Your interview is complete.':'Your interview was submitted at '+mm(t)+'.');}
+M.onState(function(s){
+ if(s==='before'){live=false;clearInterval(tick);k=0;t=0;th.innerHTML='';el.textContent='00:00';}
+ if(s==='live'){if(!th.children.length){live=true;say.disabled=true;send.disabled=true;run();M.toast('Your typed interview has started. There’s no clock.');jordan();}}
+ if(s==='done'){if(!th.children.length){while(L[k]){at(L[k][0]);add(L[k]);k++;}}}
+});""" % TEXT_LINES)
 
 page('buyer.html', 'Meet your buyer', body=(
  CTOP + cbar(1, 'Step 2 of 4 · Practice') +
@@ -210,7 +365,6 @@ TR = [
  ('06:55','Sam',"I'd rather show Kim directly. Could we do 30 minutes with her on Tuesday at 10?",'Getting a next step'),
  ('07:00','Jordan',"Tuesday at 10 works. Put it on my calendar and copy her."),
 ]
-import json
 TRJS = json.dumps([[a, b, c.replace("'", '’')] + list(rest) for (a, b, c, *rest) in TR])
 
 PRACTICE_LINES = json.dumps([
@@ -425,6 +579,8 @@ page('home.html', 'Home', body=(
  '<div class="ph"><h1>Good afternoon, Marcus</h1><p id="sum">3 calls to rate and 2 decisions to make.</p></div>'
  '<section class="card"><div class="ch"><h2>Calls to rate</h2><span class="meta" id="nr">3</span></div><div id="torate"></div></section>'
  '<section class="card"><div class="ch"><h2>Decisions to make</h2><span class="meta" id="nd">2</span></div><div id="todec"></div></section>'
+ # A call PM couldn't score. There is nothing to rate, so it sits outside "Calls to rate".
+ '<a class="card row" href="review.html?s=failed" style="border-top:1px solid var(--line)"><div class="tx"><b>Tomas Vrba’s call couldn’t be scored</b><small>Nothing to rate. His link is open again.</small></div>' + I['chev'] + '</a>'
  '<a class="card row" href="shortlist.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Shortlist</b><small>9 recommended of 39 who finished</small></div>' + I['chev'] + '</a>'
  '<div class="ban info">' + I['laptop'] + '<div>Interview setup, invites and the candidates table are on a laptop. On your phone you can rate and decide.</div></div>'
  '</main>'),
@@ -454,6 +610,7 @@ page('shortlist.html', 'Shortlist', body=(
  '<div class="ph"><h1>Shortlist</h1><p>9 recommended of 39 who finished. Rate a call to see PM’s score for it.</p></div>'
  '<div class="eyebrow" id="h1">Rate first · 3</div><section class="card" id="a"></section>'
  '<div class="eyebrow" id="h2" style="margin-top:8px">Rated · 6</div><section class="card" id="b"></section>'
+ '<a class="card row" href="compare.html" style="margin-top:8px"><div class="tx"><b>Compare two calls</b><small id="cmps">Needs two calls you’ve rated</small></div>' + I['chev'] + '</a>'
  '<p class="foot">Ranked by the weighted midpoint of each skill range. Unrated calls are listed by name, so their order doesn’t hint at the score.</p>'
  '</main>'),
  script="""var SL=%s,R=M.get('rate-sam'),D=M.get('dec');
@@ -466,12 +623,113 @@ var b=SL.map(function(c,k){return c.concat([k+1])}).filter(function(c){return un
 document.getElementById('a').innerHTML=a.map(function(c){return '<a class="row" href="'+(c[0]==='sam'?'review.html':'#')+'"'+(c[0]==='sam'?'':' data-note="In this prototype, Sam Rivera’s call is the one you can open."')+'><span class="av">'+ini(c[1])+'</span><div class="tx"><b>'+c[1]+'</b><small>Finished '+c[4]+'</small></div><span class="blind">Not rated</span></a>'}).join('')||'<div class="cb muted" style="padding-top:14px">You’ve rated every call.</div>';
 document.getElementById('b').innerHTML=b.map(function(c){var tag=c[0]==='sam'&&D?'<span class="tag '+(D==='adv'?'green':'')+'" style="margin-left:6px;height:20px;font-size:var(--fs-sm)">'+(D==='adv'?'Final round':'Declined')+'</span>':'';
  return '<a class="row" href="'+(c[0]==='sam'?'review.html?s=rated':'#')+'"'+(c[0]==='sam'?'':' data-note="In this prototype, Sam Rivera’s call is the one you can open."')+'><span class="num">'+c[5]+'</span><div class="tx"><b>'+c[1]+tag+'</b><small>'+c[2]+'</small></div><div style="width:96px;flex:none;text-align:right"><span class="rg">'+f(c[3][0])+'–'+f(c[3][1])+'</span><span class="rbar" style="display:block;margin-top:6px"><i style="'+pos(c[3])+'"></i></span></div></a>'}).join('');
-document.getElementById('h1').textContent='Rate first · '+a.length;document.getElementById('h2').textContent='Rated · '+b.length;""" % json.dumps([[a, b, c, list(d), e] for (a, b, c, d, e) in SL]))
+document.getElementById('h1').textContent='Rate first · '+a.length;document.getElementById('h2').textContent='Rated · '+b.length;
+document.getElementById('cmps').textContent=(R&&M.get('rate-priya'))?'Sam Rivera and Priya Nair, side by side':'Needs two calls you’ve rated';""" % json.dumps([[a, b, c, list(d), e] for (a, b, c, d, e) in SL]))
+
+# ---------- compare two rated calls ----------
+# The phone version of the desktop compare.html. Gated: comparing is only honest between two
+# calls Marcus has already rated himself, otherwise PM's ranges would colour a rating he hasn't
+# made yet. Weights and Sam's ranges match review.html; Priya's rank 2 holds against them.
+CMP = json.dumps([
+ {'id':'sam','name':'Sam Rivera','ini':'SR','rank':1,'date':'Nov 17','rated':'Yes','ov':[7.0,8.0],
+  'sk':[[7.5,8.5],[6.5,7.5],[7.0,8.0]],
+  'mo':{'Discovery':['03:12','Asked what went wrong with the last tool before saying anything about the product.'],
+        'Getting a next step':['06:55','Asked for 30 minutes with the ops manager on Tuesday at 10, and got it.']}},
+ {'id':'priya','name':'Priya Nair','ini':'PN','rank':2,'date':'Nov 16','rated':'Lean yes','ov':[6.5,8.0],
+  'sk':[[6.0,7.5],[6.5,7.5],[7.5,8.5]],
+  'mo':{'Discovery':['02:48','Asked about volumes, then moved to what the product does before the problem was clear.'],
+        'Getting a next step':['06:20','Named the day, the time and who else should be in the room, unprompted.']}},
+])
+page('compare.html', 'Compare', body=(
+ MTOP('shortlist.html', 'Compare', 'Account Executive, Mid-Market', bell=False) +
+ '<main class="pg">'
+ # ----- gated: fewer than two rated -----
+ '<div data-when="gated"><div class="ph"><h1>Compare two calls</h1><p>Side by side, with the moments behind each range.</p></div></div>'
+ '<div data-when="gated" class="ban info">' + I['lock'] + '<div><b>Rate two calls first</b>'
+ 'Comparing shows PM’s ranges for both. Seeing them before you’ve rated a call would colour your own read of it, so compare opens once you’ve rated two.</div></div>'
+ '<section class="card" data-when="gated"><div class="ch"><h2>Where you are</h2><span class="meta" id="gn">1 of 2</span></div><div id="grows"></div></section>'
+ '<div data-when="gated">' + protos(('prate', 'Rate the calls you haven’t')) + '</div>'
+ # ----- ready -----
+ '<div data-when="ready"><div class="ph"><div class="tags"><span class="tag beige" id="ovt">Ranges overlap</span></div>'
+ '<h1 id="h1">Sam and Priya</h1><p>Both talked to Jordan Ellis at medium difficulty. You rated both before seeing these.</p></div></div>'
+ '<section class="card" data-when="ready" id="heads"></section>'
+ '<section class="card" data-when="ready"><div class="ch"><h2>Skill ranges</h2><span class="meta" id="leg"></span></div><div id="sks"></div>'
+ '<div class="cb"><div class="small muted" style="display:flex;justify-content:space-between"><span>4</span><span>6</span><span>8</span><span>10</span></div></div></section>'
+ '<section class="card" data-when="ready"><div class="ch"><h2>Where they differ most</h2><span class="meta">Play both before you decide</span></div><div id="moms"></div></section>'
+ '<div data-when="ready" class="ban info">' + I['info'] + '<div id="tie"></div></div>'
+ '</main>'
+ '<div class="bbar" data-when="gated"><a class="btn pri block" href="shortlist.html">Back to shortlist</a></div>'
+ '<div class="bbar" data-when="ready"><div class="btns"><a class="btn" href="shortlist.html">Shortlist</a><a class="btn pri" href="review.html?s=rated">Open Sam’s call</a></div>'
+ '<p class="hint">A person decides. PM never advances or declines anyone.</p></div>'),
+ extra_head=PROTO_CSS + ('<style>'
+  '.cmp-h{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line)}'
+  '.cmp-h:first-child{border-top:0}'
+  '.cmp-k{width:10px;height:10px;border-radius:var(--r-pill);flex:none}'
+  '.cmp-h .tx{flex:1;min-width:0}'
+  '.cmp-h .tx b{display:block;font-weight:var(--fw-medium);line-height:20px}'
+  '.cmp-h .tx small{display:block;font-size:var(--fs-md);color:var(--mute);line-height:18px}'
+  '.cmp-sk{padding:10px 16px;border-top:1px solid var(--line)}'
+  '.cmp-sk>b{display:block;font-weight:var(--fw-medium)}'
+  '.cmp-sk>small{display:block;font-size:var(--fs-md);color:var(--mute);line-height:18px}'
+  '.cmp-r{display:flex;align-items:center;gap:8px;margin-top:8px}'
+  '.cmp-r .cmp-k{margin-right:2px}'
+  '.cmp-pt{display:block;height:3px;border-radius:var(--r-xs);background:var(--chip);margin-top:8px;overflow:hidden}'
+  '.cmp-pt i{display:block;height:100%;width:0;background:var(--ink)}'
+  '</style>'),
+ script="""var C=%s,W=[40,35,25],SK=['Discovery','Handling doubt','Getting a next step'],KEY=['var(--ink)','var(--info)'];
+function f(n){return n.toFixed(1)}
+function rg(r){return f(r[0])+'–'+f(r[1])}
+function pos(r){return 'left:'+((r[0]-4)/6*100).toFixed(1)+'%%;width:'+((r[1]-r[0])/6*100).toFixed(1)+'%%'}
+function sec(s){var p=s.split(':');return +p[0]*60+ +p[1]}
+function mm(n){n=Math.round(n);return (n<600?'0':'')+Math.floor(n/60)+':'+(n%%60<10?'0':'')+n%%60}
+function ov(a,b){return a[0]<=b[1]&&b[0]<=a[1]}
+function fn(c){return c.name.split(' ')[0]}
+var RL={no:'No',lno:'Lean no',lyes:'Lean yes',yes:'Yes'};
+/* gated: which of the two Marcus has rated */
+function gate(){var r=[M.get('rate-sam'),M.get('rate-priya')],n=r.filter(Boolean).length;
+ document.getElementById('gn').textContent=n+' of 2';
+ document.getElementById('grows').innerHTML=C.map(function(c,j){var v=r[j];
+  return '<a class="row" href="'+(c.id==='sam'?'review.html':'#')+'"'+(c.id==='sam'?'':' data-note="In this prototype, Sam Rivera’s call is the one you can open."')+'><span class="av">'+c.ini+'</span><div class="tx"><b>'+c.name+'</b><small>Finished '+c.date+'</small></div>'+
+   (v?'<span class="end">You said '+RL[v]+'</span>':'<span class="blind">Not rated</span>')+'</a>';}).join('');
+ return n>=2;}
+document.getElementById('prate').onclick=function(){if(!M.get('rate-sam'))M.set('rate-sam','yes');if(!M.get('rate-priya'))M.set('rate-priya','lyes');
+ M.toast('Both calls rated. Compare is open.');M.state('ready');};
+function ready(){
+ var a=C[0],b=C[1],o=ov(a.ov,b.ov);
+ if(M.get('rate-sam'))a.rated=RL[M.get('rate-sam')];if(M.get('rate-priya'))b.rated=RL[M.get('rate-priya')];
+ document.getElementById('h1').textContent=fn(a)+' and '+fn(b);
+ var t=document.getElementById('ovt');t.textContent=o?'Ranges overlap':'Ranges don’t overlap';t.className='tag '+(o?'beige':'');
+ document.getElementById('leg').innerHTML=C.map(function(c,j){return '<span style="display:inline-flex;align-items:center;gap:4px;margin-left:8px"><i class="cmp-k" style="background:'+KEY[j]+'"></i>'+fn(c)+'</span>';}).join('');
+ document.getElementById('heads').innerHTML=C.map(function(c,j){
+  return '<div class="cmp-h"><i class="cmp-k" style="background:'+KEY[j]+'"></i><span class="av'+(j===0?' blue':'')+'">'+c.ini+'</span>'+
+   '<div class="tx"><b>'+c.name+'</b><small>Rank '+c.rank+' · '+c.date+' · you said '+c.rated+'</small></div>'+
+   '<div style="text-align:right;flex:none"><span class="rg">'+rg(c.ov)+'</span><span class="rbar" style="display:block;width:84px;margin-top:6px"><i style="'+pos(c.ov)+';background:'+KEY[j]+'"></i></span></div></div>';}).join('');
+ document.getElementById('sks').innerHTML=[['Overall','Weighted',[a.ov,b.ov]]].concat(SK.map(function(s,k){return [s,'Weight '+W[k]+'%%',[a.sk[k],b.sk[k]]];})).map(function(x){
+  return '<div class="cmp-sk"><b>'+x[0]+'</b><small>'+x[1]+'</small>'+
+   x[2].map(function(r,j){return '<div class="cmp-r"><i class="cmp-k" style="background:'+KEY[j]+'"></i><span class="rbar"><i style="'+pos(r)+';background:'+KEY[j]+'"></i></span><span class="rg">'+rg(r)+'</span></div>';}).join('')+'</div>';}).join('');
+ /* the two skills where the midpoints are furthest apart */
+ var diff=[0,1,2].map(function(k){return [k,Math.abs((a.sk[k][0]+a.sk[k][1])-(b.sk[k][0]+b.sk[k][1]))];})
+  .sort(function(x,y){return y[1]-x[1];}).slice(0,2).map(function(x){return x[0];}).sort();
+ var rows=[];diff.forEach(function(k){C.forEach(function(c,j){var m=c.mo[SK[k]];if(m)rows.push([j,c,SK[k],m]);});});
+ document.getElementById('moms').innerHTML=rows.map(function(x,i){
+  return '<button class="row" data-i="'+i+'" data-t="'+sec(x[3][0])+'" style="align-items:flex-start"><i class="cmp-k" style="background:'+KEY[x[0]]+';margin-top:6px"></i>'+
+   '<span class="tx"><b>'+fn(x[1])+' · '+x[2]+'</b><small>'+x[3][1]+'</small><span class="cmp-pt"><i></i></span><small class="lab">'+x[3][0]+' to '+mm(sec(x[3][0])+20)+'</small></span></button>';}).join('');
+ document.querySelectorAll('#moms .row').forEach(function(bt){bt.onclick=function(){play(bt);};});
+ document.getElementById('tie').innerHTML='<b>Same buyer, same difficulty</b>Every candidate in this role gets the same buyer mix, and each draw is logged. '+
+  (o?'When the overall ranges overlap this much, the order between them is close to a tie.':'Their overall ranges don’t overlap, so the order is clearer. A person still decides.');}
+var pl=null,pt=null;
+function play(bt){
+ if(pl){clearInterval(pt);pl.querySelector('.cmp-pt i').style.width='0';if(pl===bt){pl=null;return;}}
+ pl=bt;var t0=+bt.getAttribute('data-t'),bar=bt.querySelector('.cmp-pt i'),lab=bt.querySelector('.lab'),n=0;
+ pt=setInterval(function(){n++;bar.style.width=(n/20*100)+'%%';lab.textContent='Playing '+mm(t0+n)+' · '+mm(t0)+' to '+mm(t0+20);
+  if(n>=20){clearInterval(pt);pl=null;lab.textContent='Played '+mm(t0)+' to '+mm(t0+20);}},1000);}
+M.onState(function(s){if(s==='ready')ready();else gate();});
+if(gate()&&!new URLSearchParams(location.search).has('s'))setTimeout(function(){M.state('ready')},0);""" % CMP)
 
 WAVE = [55,63,38,75,86,44,36,33,27,76,95,62,32,53,91,93,71,60,47,38,58,52,28,58,59,49,46,64,62,72,36,68,74,89,56,47,56,85,60,36,95,63,25,62,98,64,90,49,77,79]
 page('review.html', 'Sam Rivera’s call', body=(
  MTOP('shortlist.html', 'Sam Rivera', 'Nov 17, 9:05 am · 7 min with Jordan Ellis', bell=False) +
- '<div style="position:sticky;top:var(--stick,56px);z-index:15;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px" id="player">'
+ '<div data-when="blind rated" style="position:sticky;top:var(--stick,56px);z-index:15;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px" id="player">'
  '<button class="rb" id="pb" style="width:44px;height:44px;flex:none" aria-label="Play">' + I['play'] + '</button>'
  '<div style="flex:1;min-width:0"><div id="wave" style="display:flex;align-items:center;gap:2px;height:28px;position:relative;cursor:pointer"></div></div>'
  '<span class="mono small" id="pt" style="flex:none;width:44px;text-align:right">00:00</span>'
@@ -480,8 +738,24 @@ page('review.html', 'Sam Rivera’s call', body=(
  '<div data-when="blind" class="ban warn">' + I['info'] + '<div><b>Rate before you see PM’s score</b>So your rating is your own. PM’s ranges and moments show after you save.</div></div>'
  '<section class="card" data-when="rated" id="reveal"></section>'
  '<section class="card" data-when="rated"><div class="ch"><h2>Moments behind the scores</h2></div><div id="moms"></div></section>'
- '<section class="card"><div class="ch"><h2>Transcript</h2><span class="meta">Tap a line to play from there</span></div><div id="tr"></div></section>'
+ '<section class="card" data-when="blind rated"><div class="ch"><h2>Transcript</h2><span class="meta">Tap a line to play from there</span></div><div id="tr"></div></section>'
+ # ----- failed: PM couldn't score the call. There is nothing to rate, so the screen doesn't
+ # pretend otherwise: no player, no rating bar, no ranges. Matches call-review.html's nosc state.
+ '<div data-when="failed" class="ban warn">' + I['alert'] + '<div><b>PM couldn’t score this call</b>'
+ 'The buyer’s audio cut out after three minutes. The call ended at 03:28 of seven, so there isn’t enough of it to score. Nothing Tomas did caused this.</div></div>'
+ '<section class="card" data-when="failed"><div class="ch"><h2>Why it couldn’t be scored</h2><span class="meta">2 of 3 apply</span></div>'
+ '<div class="row" style="align-items:flex-start"><span class="num" style="background:var(--warn-bg);color:var(--warn-text)">!</span><div class="tx"><b>No audio from one side</b><small>Applies. The buyer’s audio stopped at 03:02 and didn’t come back.</small></div></div>'
+ '<div class="row" style="align-items:flex-start"><span class="num" style="background:var(--warn-bg);color:var(--warn-text)">!</span><div class="tx"><b>Shorter than four minutes</b><small>Applies. It ran 3 min 28 s of seven. A skill needs a few minutes of back and forth.</small></div></div>'
+ '<div class="row" style="align-items:flex-start">' + OK + '<div class="tx"><b>Dropped more than once</b><small>Doesn’t apply. Tomas’s connection held. The problem was on the buyer’s side.</small></div></div>'
+ '<div class="cb"><p class="small muted">These three are the only reasons PM stops a call without a score. Any one of them reopens the candidate’s link.</p></div></section>'
+ '<section class="card" data-when="failed"><div class="ch"><h2>What happens next</h2><span class="meta">Nothing for you to do</span></div>'
+ '<div class="row" style="align-items:flex-start">' + OK + '<div class="tx"><b>His link is open again</b><small>One more call, 7 minutes, the same buyer and the same three skills. This one isn’t kept as his attempt.</small></div></div>'
+ '<div class="row" style="align-items:flex-start">' + OK + '<div class="tx"><b>Nothing came to you</b><small>No score, no range, no shortlist entry. There’s nothing here to rate.</small></div></div>'
+ '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>Dana writes to Tomas</b><small>She tells him the fault was on our side and gives him the new window.</small></div></div></section>'
+ '<section class="card" data-when="failed"><div class="ch"><h2>The three minutes that recorded</h2><span class="meta">No buyer after 03:02</span></div><div id="ftr"></div></section>'
  '</main>'
+ '<div class="bbar" data-when="failed"><a class="btn pri block" href="home.html">Back to home</a>'
+ '<p class="hint">His link is open again. There’s no rating to give.</p></div>'
  '<div class="bbar" data-when="blind"><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="small">Your rating</b><button class="link small" data-sheet="notesh" style="font-weight:var(--fw-regular)" id="notel">Add a note</button></div>'
  '<div class="seg" id="rate">' + ''.join(f'<button type="button" data-r="{k}" aria-pressed="false">{v}</button>' for k, v in [('no','No'),('lno','Lean no'),('lyes','Lean yes'),('yes','Yes')]) + '</div>'
  '<button class="btn pri block" id="save" disabled>Save rating and see PM’s score</button></div>'
@@ -521,7 +795,35 @@ function reveal(){var r=M.get('rate-sam')||'yes',agree=r==='yes'||r==='lyes';
  document.getElementById('moms').innerHTML=MO.map(function(m){return '<button class="row" data-t="'+sec(m[0])+'" style="align-items:flex-start"><span class="mono small" style="width:40px;flex:none;padding-top:1px">'+m[0]+'</span><span class="tx"><b>'+m[1]+'</b><small>'+m[2]+'</small></span>"""+I['play'].replace('"','\\"')+"""</button>'}).join('');
  document.querySelectorAll('#moms .row').forEach(function(b){b.onclick=function(){t=+b.getAttribute('data-t');play(true)}});
  var dec=M.get('dec');document.getElementById('dline').textContent=dec?'You '+(dec==='adv'?'advanced':'declined')+' Sam. Change it from the decision screen.':'Dana writes to Sam after you decide.';}
-M.onState(function(s){if(s==='rated'){if(!M.get('rate-sam'))M.set('rate-sam','yes');reveal();}else{pick=null;rb.forEach(function(x){x.classList.remove('on')});save.disabled=true;}drawTr();});
+/* The call PM couldn't score. Tomas Vrba's, not Sam's, so it can't disturb Sam's rating. */
+/* The same lines and timings as the desktop review of this call (call-review.html, nosc). */
+var FTR=[['00:05','Jordan','Jordan Ellis. Go ahead.'],
+ ['00:09','Tomas','Thanks for making the time, Jordan. I’m Tomas with Northwind Routing. Have I got seven minutes?'],
+ ['00:17','Jordan','Seven. Not eight.'],
+ ['00:22','Tomas','Fair enough. You run about 120 vans out of two depots. Who plans the routes each morning?'],
+ ['00:33','Jordan','Two dispatchers and a spreadsheet.'],
+ ['00:41','Tomas','And when a route goes wrong, how do you hear about it?'],
+ ['00:47','Jordan','A customer calls me. Usually before the driver does.'],
+ ['01:02','Tomas','That’s the part I’d want to understand. What does one of those days cost you?'],
+ ['01:14','Jordan','Half a day of a van, sometimes more. In spring it’s every week.'],
+ ['01:30','Tomas','Every week. Is that the flooding?'],
+ ['01:38','Jordan','Flooding, mostly. The drivers know which roads go first.'],
+ ['01:52','Tomas','So the drivers have the information and the plan doesn’t. Who would have to trust a new tool for it to stick?'],
+ ['02:06','Jordan','The drivers. We tried a tool last year and they stopped using it.'],
+ ['02:20','Tomas','What did it get wrong for them?'],
+ ['02:28','Jordan','It never asked them anything. It just sent routes.'],
+ ['02:44','Tomas','Thanks, that’s useful. Before I say anything about us — if a driver could flag a road and the plan changed that day, would that'],
+ ['gap','The buyer’s audio stops here at 03:02. PM waited, then ended the call at 03:28.'],
+ ['03:16','Tomas','Jordan? I can’t hear you. I’ll hold on.']];
+function drawF(){var h=document.querySelector('.abar .who');h.querySelector('b').textContent='Tomas Vrba';
+ h.querySelector('small').textContent='Nov 16 · 3 min of 7 with Jordan Ellis';
+ document.title='Tomas Vrba’s call · PM on a phone';
+ document.getElementById('ftr').innerHTML=FTR.map(function(l){
+  if(l[0]==='gap')return '<div class="row" style="align-items:flex-start;background:var(--warn-bg-soft)"><span class="mono small muted" style="width:40px;flex:none;padding-top:1px">03:02</span><span class="tx"><b class="small" style="font-weight:var(--fw-strong)">No buyer audio</b><span class="small ink2" style="display:block;margin-top:2px">'+l[1]+'</span></span></div>';
+  return '<div class="row" style="align-items:flex-start;min-height:0;padding:10px 16px"><span class="mono small muted" style="width:40px;flex:none;padding-top:1px">'+l[0]+'</span><span class="tx"><b class="small" style="font-weight:var(--fw-strong)">'+(l[1]==='Jordan'?'Jordan (AI buyer)':'Tomas')+'</b><span class="small ink2" style="display:block;margin-top:2px">'+l[2]+'</span></span></div>';}).join('');}
+M.onState(function(s){
+ if(s==='failed'){on=false;clearInterval(tm);drawF();return;}
+ if(s==='rated'){if(!M.get('rate-sam'))M.set('rate-sam','yes');reveal();}else{pick=null;rb.forEach(function(x){x.classList.remove('on')});save.disabled=true;}drawTr();});
 if(M.get('rate-sam')&&!new URLSearchParams(location.search).has('s'))setTimeout(function(){M.state('rated')},0);""") % (TRJS.replace('"Discovery"', '"Discovery"'), json.dumps(WAVE), json.dumps(I['pause']), json.dumps(I['play'])))
 
 page('decide.html', 'Decide', body=(

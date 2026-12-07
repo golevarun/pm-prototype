@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>This page isn’t here · PM</title>
+<!-- GitHub Pages serves this one file for every missing path, at any depth: /pm-prototype/nope
+     and /pm-prototype/m/nope both land here. Relative links would then resolve against the
+     wrong folder, and bare absolute ones against the domain root rather than the project site.
+     So set a <base> from the URL first, and keep every link below relative to it. This runs
+     before the stylesheets, so they resolve against it too, and it works for a local copy as
+     well, where the folder holding this file is also called pm-prototype. -->
+<script>(function(){var p=location.pathname,i=p.indexOf('/pm-prototype/'),b=document.createElement('base');
+b.href=i>=0?p.slice(0,i+'/pm-prototype/'.length):'/';document.head.appendChild(b);})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet"><link rel="stylesheet" href="cand.css"><!-- Design tokens: shared with the PM app. Local copy first, live copy from the app second. -->
+<link rel="stylesheet" href="ds/tokens.css"><link rel="stylesheet" href="https://pm-app-one-kappa.vercel.app/ds/tokens.css">
+</head><body>
+<!-- Reachable from any of the three sides of the prototype, so it names no company,
+     no role and no person. -->
+<header class="ctop"><div class="co"><span class="lg">P</span><div><b>PM</b><small>Clickable prototype</small></div></div></header>
+<main class="cd-frame">
+<div class="cd-ph"><div class="cd-ph-row"><h1>This page isn’t here</h1></div>
+<p class="cd-meta">The address may be mistyped, or it may be a screen that doesn’t exist in the prototype. Nothing is broken on your side.</p></div>
+<div class="cd-body">
+<div class="cd-main">
+<section class="card">
+  <div class="ch"><h2>Start somewhere real</h2><span class="meta">The three sides of the product</span></div>
+  <div class="rows">
+    <div class="row"><div class="tx"><b>Hiring side</b><small>Dana’s home: roles, candidates, the requests waiting on her and the shortlist she sends on.</small></div><a class="btn sm" href="index.html">Open</a></div>
+    <div class="row"><div class="tx"><b>Candidate side</b><small>What a candidate sees, from the notice through practice to the scored call.</small></div><a class="btn sm" href="consent.html">Open</a></div>
+    <div class="row"><div class="tx"><b>Buyer side</b><small>The AI buyers themselves: who they are, the scenarios they run and the fairness checks on them.</small></div><a class="btn sm" href="buyers.html">Open</a></div>
+  </div>
+</section>
+<section class="card">
+  <div class="ch"><h2>On a phone</h2></div>
+  <div class="rows">
+    <div class="row"><div class="tx"><b>Hiring manager and candidate, on mobile</b><small>Rating calls, comparing two of them, and taking the interview from a phone.</small></div><a class="btn sm" href="m/index.html">Open</a></div>
+  </div>
+</section>
+</div>
+</div>
+<p class="cd-foot">Clickable prototype for PM. Nothing here sends an email or makes a call.</p>
+</main>
+</body></html>

@@ -265,6 +265,7 @@ td.act{text-align:right}
 .ov-wrap{max-width:1160px;margin:0 auto;padding:16px 24px 72px;display:flex;flex-direction:column;gap:12px}
 .ov-chsub{font-size:var(--fs-sm);color:var(--mute);line-height:24px}
 .ov-funnel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--line)}
+.ov-funnel.rl-f5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .ov-fs{padding:12px 16px 14px;border-left:1px solid var(--line);min-width:0}
 .ov-fs:first-child{border-left:0}
 .ov-fs small{display:block;font-size:var(--fs-sm);color:var(--mute);line-height:16px}
@@ -485,11 +486,52 @@ td.act{text-align:right}
 <script>
 (function(){
   var $=function(id){return document.getElementById(id);};
-  $('rlCopy').onclick=function(){RL.copyLink('northwind-ae');};
-  $('rlInvite').onclick=function(){RL.inviteModal({t:RL.ROLES['114'].t,req:'114'});};
+  var E=RL.esc;
+
+  /* Req 114 closed from its Settings tab. The tag, the meta line, the funnel, the next action,
+     the automation card and the locked interview all match Req 101 in rl-role.js, and the audit
+     export is the one role-settings.html writes. It reads the shared store, so a reload keeps it
+     and PMStore.reset() puts the page back to Live. */
+  var CLOSED=(PMStore.role('114')||{}).closed||null;
+  var DLI='<svg class="i" viewBox="0 0 16 16"><path d="M8 2.5v8M5 7.5l3 3 3-3M3 12.5h10"/></svg>';
+  var NM={sam:'Sam Rivera',priya:'Priya Nair',ama:'Ama Owusu',rhea:'Rhea Das',nia:'Nia Brooks',ben:'Ben Carter',theo:'Theo Grant',carmen:'Carmen Ruiz',ian:'Ian Walsh'};
+  function audit(){
+    var day=CLOSED,DM=PMStore.decisionMeta();
+    var rows=['candidate_id,candidate,role,req,notice_version,consent_logged,buyer,difficulty,call_length,skills_scored,shortlist,decision,decided_by'];
+    PMStore.REC9.forEach(function(id,i){var m=DM[id];
+      rows.push(['C-114-'+('00'+(i+1)).slice(-3),'"'+(NM[id]||id)+'"','"Account Executive, Mid-Market"','114','Workspace notice v1','yes','Jordan Ellis','medium','7 minutes','"Discovery; Handling doubt; Getting a next step"','recommended',m?(m.d==='adv'?'Advanced':'Declined'):'',m?'Marcus Lee':''].join(','));});
+    if(PMStore.role('114').declinedRest)rows.push('"C-114-010 to C-114-039","30 finished, not recommended","Account Executive, Mid-Market",114,Workspace notice v1,yes,"Jordan Ellis; Rosa Lin; Tom Becker",medium,7 minutes,"Discovery; Handling doubt; Getting a next step","not recommended",Declined,"Dana Whitfield"');
+    rows.push('');rows.push('"Role closed '+day+', 2026. Recordings, transcripts and scores kept 12 months, until '+day+', 2027."');
+    UI.download('audit-log-req-114.csv',rows.join('\n'));
+  }
+  if(CLOSED){
+    var row=document.querySelector('.ph-row'),tg0=row.querySelector('.tag');
+    tg0.className='tag gray';tg0.textContent='Closed '+CLOSED;
+    row.querySelector('.ph-acts').innerHTML='<span class="meta">Published Oct 27 · closed '+E(CLOSED)+' · 0 hired</span>'+
+      '<button class="btn" data-js id="rlClAudit">'+DLI+'Export audit log</button>';
+    UI.wire('#rlClAudit',audit);
+    /* Nobody is waiting for a scored call any more, so that column goes. */
+    var fnl=document.querySelector('.ov-funnel');
+    [].slice.call(fnl.children).forEach(function(c){if(c.querySelector('small').textContent==='In notice period')c.remove();});
+    fnl.classList.add('rl-f5');
+    /* Needs you becomes the next action, the way Req 101 shows it. */
+    $('ov-nd-h').closest('.card').innerHTML='<div class="ch"><h2 id="ov-nd-h">Next action</h2></div><div class="ov-list">'+
+      '<div class="ov-li"><div class="ov-who"><b>Export the audit log for the annual bias audit</b><small>NYC Local Law 144 asks for an annual independent audit. The export has every candidate’s notice, consent, buyer, difficulty and decision.</small></div>'+
+      '<button class="btn sm" data-js id="rlNxAudit">Export audit log</button></div></div>';
+    UI.wire('#rlNxAudit',audit);
+    $('ov-iv-h').closest('.ch').querySelector('.r').innerHTML='<span class="meta">Locked when the role closed</span>';
+    /* No week is still running. */
+    var nw=document.querySelector('.ov-wk.ov-now');if(nw)nw.classList.remove('ov-now');
+    var td=document.querySelector('.ov-xl em');if(td)td.remove();
+  }else{
+    $('rlCopy').onclick=function(){RL.copyLink('northwind-ae');};
+    $('rlInvite').onclick=function(){RL.inviteModal({t:RL.ROLES['114'].t,req:'114'});};
+  }
+
   var OK='<span class="rl-ok"><svg viewBox="0 0 16 16"><path d="m4 8.5 2.5 2.5L12 5.5"/></svg></span>';
-  var dev=$('rlNeedDev'),mia=$('rlNeedMia'),dH=dev.innerHTML,mH=mia.innerHTML;
-  function render(){var n=RL.needs();
+  var dev=$('rlNeedDev'),mia=$('rlNeedMia'),dH=dev&&dev.innerHTML,mH=mia&&mia.innerHTML;
+  function render(){if(!dev||!mia){counts();return;}
+    var n=RL.needs();
     dev.innerHTML=n.dev?OK+'<div class="ov-who"><b>Dev Kapoor</b><small>'+(n.dev.ok?'Extra time approved: '+n.dev.min+' minutes':'Extra time declined')+' · just now</small></div><button class="btn sm ghost" data-js data-u="dev">Undo</button>':dH;
     mia.innerHTML=n.mia?OK+'<div class="ov-who"><b>Mia Brandt</b><small>'+RL.esc(n.mia.who)+' interviews her '+RL.esc(n.mia.when)+'</small></div><button class="btn sm ghost" data-js data-u="mia">Undo</button>':mH;
     $('rlNeedN').textContent=RL.openNeeds();
@@ -506,6 +548,23 @@ td.act{text-align:right}
     var inv=PMStore.invitedCount('114'),open=RL.openNeeds(),k=2-open,enr=212+inv,D=PMStore.decided();
     var fs=document.querySelectorAll('.ov-fs');
     function set(i,v,w,meta){fs[i].querySelector('b').textContent=v;fs[i].querySelector('.ov-bar i').style.width=w;if(meta!=null)fs[i].querySelector('.meta').textContent=meta;}
+    if(CLOSED){
+      /* Closed, five columns. The notice-period candidates fold back into "the other", so of the
+         212+inv enrolled: 39 finished, 62 withdrew, and the remaining 111+inv had an open invite
+         stopped — 51+inv invited, 34 with reminders stopped, 23 in the notice period, 2 who had
+         asked for an accommodation and 1 who was in a scored call. 39+62+111 = 212. */
+      set(0,enr,'100%');
+      set(1,90,(90/enr*100).toFixed(1)+'%',Math.round(90/enr*100)+'% of enrolled');
+      set(2,39,(39/enr*100).toFixed(1)+'%',Math.round(39/enr*100)+'% of enrolled');
+      set(3,9,(9/enr*100).toFixed(1)+'%');
+      set(4,D.adv,(D.adv/enr*100).toFixed(1)+'%','0 hired');
+      document.querySelector('.ov-fnote').textContent='Practice is optional, so some candidates finish without starting it. The other '+(173+inv)+' enrolled: '+(111+inv)+' had open invites stopped when the role closed, 62 withdrew.';
+      var AC=PMStore.au('inv'),ca=document.querySelector('.ov-auto');
+      ca.querySelector('b').textContent=AC.name||'Invite after phone screen';
+      ca.querySelector('small').textContent='Stopped '+CLOSED;
+      var t2=ca.querySelector('.tag');t2.className='tag gray';t2.textContent='Off';
+      return;
+    }
     set(0,enr,'100%');
     set(1,90,(90/enr*100).toFixed(1)+'%',Math.round(90/enr*100)+'% of enrolled');
     set(2,23+k,((23+k)/enr*100).toFixed(1)+'%');
@@ -519,7 +578,10 @@ td.act{text-align:right}
     var tg=card.querySelector('.tag');tg.className='tag '+(st==='Active'?'green':st==='Paused'?'beige':'gray');tg.textContent=st;
   }
   render();
-  PMStore.on(function(){render();});
+  PMStore.on(function(){
+    /* closed or reopened in another tab, or the demo was reset: rebuild the page */
+    if((((PMStore.role('114')||{}).closed)||null)!==CLOSED){location.reload();return;}
+    render();});
   function nav(el,href){el.classList.add('rl-click');el.addEventListener('click',function(e){if(e.target.closest('a,button'))return;location.href=href;});}
   document.querySelectorAll('.ov-fs').forEach(function(f){nav(f,f.querySelector('small').textContent==='Recommended'||f.querySelector('small').textContent==='Advanced'?'shortlist.html':'candidates.html');});
   document.querySelectorAll('.ov-auto').forEach(function(a){nav(a,'automation.html');});

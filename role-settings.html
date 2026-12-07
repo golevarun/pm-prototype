@@ -312,6 +312,17 @@ td.act{text-align:right}
 .rs-block .i{color:var(--warn);margin-top:2px}
 .rs-block b{color:var(--ink)}
 .rs-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+/* closing the role: the things that have to be done first, and the read-only screen after */
+.rs-gate{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:var(--r-md);border:1px solid var(--line);margin:0 0 8px}
+.rs-gate:last-child{margin-bottom:0}
+.rs-gate>div{flex:1;min-width:0}
+.rs-gate b{display:block;font-weight:var(--fw-medium);color:var(--ink)}
+.rs-gate small{display:block;color:var(--mute);font-size:var(--fs-sm);line-height:16px}
+.rs-gate .btn{flex:none;align-self:center}
+.rs-gate.rs-gopen{background:var(--warn-bg-soft);border-color:var(--warn-line)}
+.rs-gi{width:16px;height:16px;border-radius:50%;flex:none;margin-top:2px;display:grid;place-items:center;font-size:var(--fs-xs);font-weight:var(--fw-strong);line-height:1;background:var(--warn);color:var(--on-primary)}
+.rs-gi.rs-gii{background:var(--ink)}
+.rs-wrap .banner{margin-bottom:0}
 </style>
 <!-- Design tokens: shared with the PM app. Local copy first, live copy from the app second. -->
 <link rel="stylesheet" href="ds/tokens.css"><link rel="stylesheet" href="https://pm-app-one-kappa.vercel.app/ds/tokens.css">
@@ -487,7 +498,7 @@ td.act{text-align:right}
           </div>
         </section>
 
-        <section class="card rs-danger" aria-labelledby="rs-close-h">
+        <section class="card rs-danger" id="rsCloseCard" aria-labelledby="rs-close-h">
           <div class="ch"><div><h2 id="rs-close-h">Close role</h2><p>Open invites stop. Every candidate who finished gets a decision before the role closes.</p><p class="rs-st">39 finished · 0 decided</p></div>
             <div class="r"><button class="btn rs-red" data-js onclick="rsOpen()">Close role</button></div></div>
         </section>
@@ -504,18 +515,16 @@ td.act{text-align:right}
     <div class="rs-scrim" id="rsDlg" role="dialog" aria-modal="true" aria-labelledby="rs-dlg-h" hidden>
       <div class="rs-dlg">
         <h2 id="rs-dlg-h">Close Account Executive, Mid-Market?</h2>
-        <p>Closing this role does three things:</p>
+        <p>Closing this role does four things:</p>
         <ul>
           <li>Stops the 51 open invites and turns off <b>Invite after phone screen</b>.</li>
           <li>Emails the 23 candidates in the notice period and the 34 with reminders stopped that the role has closed.</li>
-          <li>Keeps recordings and the audit log for 12 months.</li>
+          <li>Locks interview setup and these settings. Nobody can change the buyers, skills or notice after this.</li>
+          <li>Keeps recordings and the audit log for 12 months, until Nov 17, 2027.</li>
         </ul>
-        <div class="rs-block"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5M8 10.8v.2"/></svg><div><b>39 finished candidates need a decision first.</b><br>9 are on the shortlist. Kai Morgan is in a scored call now and will need one too.</div></div>
-        <div class="rs-acts">
-          <button class="btn" data-js onclick="rsClose()">Cancel</button>
-          <button class="btn" data-go="shortlist.html">Open shortlist</button>
-          <button class="btn rs-red" disabled title="Record a decision for every finished candidate first">Close role</button>
-        </div>
+        <div id="rsDlgBlock"></div>
+        <p id="rsDlgNote" style="color:var(--mute);font-size:var(--fs-sm)">Closing can’t be undone in PM. Req 114 stays where it is in the applicant tracker, and Jess Park keeps auditor access to the record.</p>
+        <div class="rs-acts" id="rsDlgActs"></div>
       </div>
     </div>
   </div>
@@ -610,6 +619,100 @@ td.act{text-align:right}
           row.querySelector('.rs-who small').textContent=(k==='adv'?'Sent when a candidate is advanced. ':'Sent when a candidate is declined. ')+'Edited by you just now.';
           UI.toast('Saved the '+(k==='adv'?'advance':'decline')+' email.');}}]});});
   });
+})();
+</script>
+<script>
+/* Closing Req 114. The closed date goes in the shared store under the role, so the other
+   Req 114 screens can read it: RL.roleState('114','closed') / PMStore.role('114').closed. */
+(function(){
+  var E=RL.esc,D=document,$=function(i){return D.getElementById(i);};
+  var REST=30,DAY='Nov 17';
+  var OKI='<span class="ok"><svg viewBox="0 0 10 10"><path d="M2 5.2 4 7.2 8 3"/></svg></span>';
+  var DLI='<svg class="i" viewBox="0 0 16 16"><path d="M8 2.5v8M5 7.5l3 3 3-3M3 12.5h10"/></svg>';
+  var INFO='<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 7.2v3.3M8 5.3v.1"/></svg>';
+  var NM={sam:'Sam Rivera',priya:'Priya Nair',ama:'Ama Owusu',rhea:'Rhea Das',nia:'Nia Brooks',ben:'Ben Carter',theo:'Theo Grant',carmen:'Carmen Ruiz',ian:'Ian Walsh'};
+
+  function closedOn(){return RL.roleState('114','closed',null);}
+  function restDone(){return !!RL.roleState('114','declinedRest',false);}
+  function slDone(){var d=PMStore.decided();return d.adv+d.dec;}
+  function decidedCount(){return slDone()+(restDone()?REST:0);}
+  function ready(){return slDone()===9&&restDone();}
+
+  function gateRow(done,title,small,btn,info){
+    return '<div class="rs-gate'+(done||info?'':' rs-gopen')+'">'+
+      (done?OKI:'<span class="rs-gi'+(info?' rs-gii':'')+'">'+(info?'i':'!')+'</span>')+
+      '<div><b>'+title+'</b><small>'+small+'</small></div>'+(btn||'')+'</div>';
+  }
+  function paintDialog(){
+    var n=slDone(),rest=restDone();
+    $('rsDlgBlock').innerHTML=
+      gateRow(n===9,'9 on the shortlist · '+n+' decided',
+        n===9?'Every recommended candidate has an advance or a decline from Marcus Lee.':'Marcus Lee advances or declines each one. PM can’t make the decision.',
+        n===9?'':'<button class="btn" data-go="shortlist.html">Open shortlist</button>')+
+      gateRow(rest,'30 finished and not recommended · '+(rest?'declined':'no decision'),
+        rest?'Declined by you. The emails went out from Dana Whitfield.':'They each need a decision too. The decline email you set up goes out from Dana.',
+        rest?'':'<button class="btn" data-js id="rsRest">Decline all 30</button>')+
+      gateRow(0,'Kai Morgan is in a scored call now','His call finishes and is scored either way. Record his decision before you close, or his record stays without one.','',1);
+    if($('rsRest'))UI.wire('#rsRest',declineRest);
+    $('rsDlgActs').innerHTML='<button class="btn" data-js id="rsCancel">Cancel</button>'+
+      (ready()?'<button class="btn rs-red" data-js id="rsDoClose">Close role</button>'
+             :'<button class="btn rs-red" disabled title="Record a decision for every finished candidate first">Close role</button>');
+    UI.wire('#rsCancel',function(){rsClose();});
+    if($('rsDoClose'))UI.wire('#rsDoClose',doClose);
+  }
+  function declineRest(){
+    UI.confirm('Decline the 30 who weren’t recommended?',
+      'Each one gets the decline email you set up, from Dana Whitfield, and moves to Not moving forward in the applicant tracker. Their call summary stays available on request. This is your decision, recorded under your name — PM can’t make it.',
+      'Decline 30 candidates',function(){RL.setRoleState('114','declinedRest',true);UI.toast('Declined 30 candidates. The emails go out from Dana.');paintDialog();paintCard();},true);
+  }
+  function doClose(){
+    RL.setRoleState('114','closed',DAY);
+    PMStore.setAu('inv',{status:'Archived'});
+    rsClose();
+    UI.toast('Closed Account Executive, Mid-Market. 51 open invites stopped and 57 candidates were told.');
+    renderClosed();
+  }
+  function audit(){
+    var day=closedOn()||DAY,DM=PMStore.decisionMeta();
+    var rows=['candidate_id,candidate,role,req,notice_version,consent_logged,buyer,difficulty,call_length,skills_scored,shortlist,decision,decided_by'];
+    PMStore.REC9.forEach(function(id,i){var m=DM[id];
+      rows.push(['C-114-'+('00'+(i+1)).slice(-3),'"'+(NM[id]||id)+'"','"Account Executive, Mid-Market"','114','Workspace notice v1','yes','Jordan Ellis','medium','7 minutes',
+        '"Discovery; Handling doubt; Getting a next step"','recommended',m?(m.d==='adv'?'Advanced':'Declined'):'',m?'Marcus Lee':''].join(','));});
+    if(restDone())rows.push('"C-114-010 to C-114-039","30 finished, not recommended","Account Executive, Mid-Market",114,Workspace notice v1,yes,"Jordan Ellis; Rosa Lin; Tom Becker",medium,7 minutes,"Discovery; Handling doubt; Getting a next step","not recommended",Declined,"Dana Whitfield"');
+    rows.push('');rows.push('"Role closed '+day+', 2026. Recordings, transcripts and scores kept 12 months, until '+day+', 2027."');
+    UI.download('audit-log-req-114.csv',rows.join('\n'));
+  }
+  /* the card on the page: live count, and the closed version of it */
+  function paintCard(){
+    var st=D.querySelector('#rs-close-h')&&D.querySelector('#rs-close-h').parentNode.querySelector('.rs-st');
+    if(st)st.textContent='39 finished · '+decidedCount()+' decided';
+  }
+  function renderClosed(){
+    var day=closedOn();if(!day)return;
+    var row=D.querySelector('.ph-row'),tag=row.querySelector('.tag');
+    tag.className='tag gray';tag.textContent='Closed '+day;
+    row.querySelector('.ph-acts').innerHTML='<span class="meta">Published Oct 27 · closed '+E(day)+' · 0 hired</span>'+
+      '<button class="btn" data-js id="rsAudit">'+DLI+'Export audit log</button>';
+    UI.wire('#rsAudit',audit);
+    var wrap=D.querySelector('.rs-wrap');
+    if(!$('rsClosedBan')){var b=D.createElement('div');b.className='banner';b.id='rsClosedBan';
+      b.innerHTML=INFO+'<p><b>This role closed on '+E(day)+'.</b> Open invites stopped and <b>Invite after phone screen</b> was archived. Interview setup and these settings are read-only. Recordings and the audit log are kept until '+E(day)+', 2027.</p>';
+      wrap.insertBefore(b,wrap.firstChild);}
+    D.querySelectorAll('.rs-wrap select, .rs-wrap input').forEach(function(el){el.disabled=true;});
+    var add=UI.byText('Add person')[0];if(add)add.remove();
+    var card=$('rsCloseCard');
+    card.className='card';
+    card.innerHTML='<div class="ch"><div><h2 id="rs-close-h">Audit record</h2><p>What PM keeps for Req 114 now that the role is closed.</p></div>'+
+      '<div class="r"><button class="btn sm" data-js id="rsAudit2">'+DLI+'Export audit log</button></div></div>'+
+      '<div class="cb"><p class="help" style="margin:0">The export has every candidate’s notice version, consent, buyer, difficulty and decision. PM doesn’t do the bias audit NYC Local Law 144 asks for; it keeps the record for whoever does. Recordings, transcripts and scores are kept 12 months, until '+E(day)+', 2027.</p></div>';
+    UI.wire('#rsAudit2',audit);
+    $('rsSave').classList.remove('on');
+  }
+
+  var baseOpen=window.rsOpen;
+  window.rsOpen=function(){if(closedOn())return;paintDialog();baseOpen();};
+  paintCard();PMStore.on(paintCard);
+  if(closedOn())renderClosed();
 })();
 </script>
 </body>

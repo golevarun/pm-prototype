@@ -26,7 +26,7 @@ var ROLES={
  '117':{name:'SDR, Inbound',short:'SDR, Inbound',href:'roles.html',hm:'Alex Romero'},
  '109':{name:'Account Executive, Enterprise',short:'AE, Enterprise',href:'roles.html',hm:'Marcus Lee'}
 };
-var ST={needs:['Needs you','warn'],inv:['Invited','wait'],notice:['Notice period','wait'],call:['In scored call','live'],fin:['Finished','done'],stop:['Reminders stopped','stop'],wd:['Withdrew','stop']};
+var ST={needs:['Needs you','warn'],inv:['Invited','wait'],notice:['Notice period','wait'],call:['In scored call','live'],fin:['Finished','done'],nosc:['Couldn\'t be scored','warn'],stop:['Reminders stopped','stop'],wd:['Withdrew','stop']};
 var LOCL={chi:'Chicago area',rem:'Remote, US',oth:'Other US'};
 
 /* ---------- Shortlist data for Req 114 (ranked) ---------- */
@@ -80,11 +80,14 @@ var GEN_TARGET={'114':{needs:2,inv:51,notice:23,call:1,fin:39,stop:34,wd:62},'11
 var PR_TARGET={'114':90,'117':43,'109':20};
 var LOC_TARGET={'114':{chi:96,rem:116},'117':{chi:30,rem:44,oth:22},'109':{chi:13,rem:16,oth:15}};
 
-function P(name,req,st,o){var p={id:o.id||slug(name),name:name,email:o.email,req:req,st:st,stx:o.stx||ST[st][0],cls:o.cls||ST[st][1],pr:o.pr,call:o.call,lt:o.lt,lastTxt:o.lastTxt,invD:o.invD,conD:o.conD,finD:o.finD,loc:o.loc,acc:o.acc||[],rem:o.rem||0,named:1};return p;}
+function P(name,req,st,o){var p={id:o.id||slug(name),name:name,email:o.email,req:req,st:st,stx:o.stx||ST[st][0],cls:o.cls||ST[st][1],pr:o.pr,call:o.call,lt:o.lt,lastTxt:o.lastTxt,invD:o.invD,conD:o.conD,finD:o.finD,loc:o.loc,acc:o.acc||[],rem:o.rem||0,why:o.why,named:1};return p;}
 function named(){return [
  P('Dev Kapoor','114','needs',{email:'dev.kapoor@gmail.com',stx:'Asked for extra time',pr:'y',call:'Opens Nov 30',lt:lt(0,520),invD:8,conD:1,loc:'chi',acc:[{type:'time',text:'Extra time on the scored call (12 minutes instead of 7)',state:'pending',when:'Today, 8:40 am'}]}),
  P('Mia Brandt','114','needs',{email:'mia.brandt@outlook.com',stx:'Asked for a human interviewer',pr:'y',call:'Opens Nov 30',lt:lt(1,840),invD:9,conD:2,loc:'rem',acc:[{type:'human',text:'A person to interview her instead of the AI buyer',state:'pending',when:'Yesterday, 2:00 pm'}]}),
+ P('Aziz Rahim','117','needs',{email:'aziz.rahim@gmail.com',stx:'Asked for captions',pr:'y',call:'Opens Nov 28',lt:lt(0,480),invD:11,conD:3,loc:'rem',acc:[{type:'captions',text:'Captions on every call, practice and scored',state:'pending',when:'Today, 9:20 am'}]}),
+ P('Bea Lindgren','117','needs',{email:'bea.lindgren@hey.com',stx:'Asked for a text version',pr:'n',call:'Opens Nov 29',lt:lt(2,930),invD:12,conD:5,loc:'chi',acc:[{type:'text',text:'A text version of the call',state:'pending',when:'Nov 15, 3:30 pm'}]}),
  P('Kai Morgan','114','call',{email:'kai.m@proton.me',pr:'y',call:'Started 10:05 am',lt:0,lastTxt:'Now',invD:16,conD:14,loc:'chi'}),
+ P('Tomas Vrba','114','nosc',{email:'tomas.vrba@gmail.com',pr:'y',call:'Nov 16 · 3 min',lt:lt(1,588),invD:17,conD:15,finD:1,loc:'chi',why:'The buyer\'s audio cut out after three minutes'}),
  P('Lena Ortiz','117','fin',{email:'lena.ortiz@gmail.com',pr:'y',call:'Nov 17 · 7 min',lt:lt(0,602),invD:18,conD:16,finD:0,loc:'rem'}),
  P('Sam Rivera','114','fin',{id:'sam',email:'sam.rivera@gmail.com',pr:'y',call:'Nov 17 · 7 min',lt:lt(0,552),invD:15,conD:15,finD:0,loc:'chi'}),
  P('Ama Owusu','114','fin',{id:'ama',email:'ama.owusu@gmail.com',pr:'y',call:'Nov 17 · 7 min',lt:lt(0,535),invD:17,conD:16,finD:0,loc:'rem'}),
@@ -161,6 +164,23 @@ function stageOf(p,dec){
 }
 /* Dev's and Mia's requests are shared with Home and the role overview through PMStore.acc() */
 var ACCK={'dev-kapoor':'dev','mia-brandt':'mia'};
+/* The four things a candidate can ask for, in one place so every answer reads the same way.
+   Kept pronoun-free on purpose: these strings run for any candidate on any role. */
+var ACC={
+ time:{ok:'Extra time approved',no:'Extra time declined',
+  okNote:function(fn){return 'Approved. '+fn+' gets 12 minutes for the scored call and an email from Dana.';},
+  why:'the call is 7 minutes for everyone in this role. We can offer captions or a text version instead.'},
+ captions:{ok:'Captions approved',no:'Captions declined',
+  okNote:function(fn){return 'Approved. '+fn+' gets captions on every call, practice and scored, and an email from Dana.';},
+  why:'captions aren\'t ready on this role yet. We can offer extra time or a text version instead.'},
+ text:{ok:'Text version approved',no:'Text version declined',
+  okNote:function(fn){return 'Approved. '+fn+' does the call by typing instead of speaking, and gets an email from Dana with the new link.';},
+  why:'this is a speaking role and the call is the work sample. We can offer extra time or a person to interview you instead.'},
+ human:{ok:'Request approved',no:'Request declined',
+  okNote:function(fn){return 'Approved. '+fn+' gets an email from Dana.';},
+  why:'nobody on the team is free inside the notice period. We can offer extra time or a text version instead.'}
+};
+function accOf(a){return ACC[a&&a.type]||ACC.time;}
 function applyAcc(p,A){
  var k=ACCK[p.id];if(!k)return;var v=A[k];if(!v)return;
  var a=(p.acc||[]).map(function(x){return Object.assign({},x);}),pend=a[0];if(!pend)return;
@@ -220,30 +240,74 @@ function invite(req,onDone){
  step1();
 }
 
+/* Closing a role is the point at which it stops reaching candidates, so the actions that
+   reach them stop with it. The candidates table spans three roles, so this is per row. */
+function roleClosed(req){return !!(PMStore.role(req)||{}).closed;}
+
 /* ---------- accommodation actions ---------- */
 function interviewers(){var m=PMStore.members(),l=[['Dana Whitfield','recruiter'],['Marcus Lee','hiring manager']].filter(function(x){return m.removed.indexOf(x[0])<0;});
  m.added.forEach(function(x){if(x.r==='Recruiter'||x.r==='Hiring manager')l.push([x.n,x.r.toLowerCase()]);});return l;}
+/* The assign modal, used both to arrange a human interviewer and to change one already arranged. */
+function assignModal(p,a,req,K,done){
+ var fn=p.name.split(' ')[0],DT=['Thu, Nov 19','Fri, Nov 20','Mon, Nov 23'],TM=['10:00 am','1:30 pm','3:00 pm'];
+ var had=req?String(req.detail||''):'',sel=function(l,v){return l.map(function(x){return '<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>';}).join('');};
+ var curD=DT.filter(function(d){return had.indexOf(d)>=0;})[0]||'Fri, Nov 20',curT=TM.filter(function(t){return had.indexOf(t)>=0;})[0]||TM[0];
+ UI.modal({title:(req?'Change the call for ':'Assign an interviewer for ')+fn,
+  body:'<p>'+(req?esc(fn)+' has a call with '+esc(had)+'. The new time replaces it.':esc(fn)+' asked for a person to interview instead of the AI buyer. The interviewer uses the same scenario and the same three skills.')+'</p>'+
+   '<label for="cxIv">Interviewer</label><select id="cxIv">'+interviewers().map(function(x){return '<option'+(had.indexOf(x[0])===0?' selected':'')+'>'+esc(x[0])+', '+esc(x[1])+'</option>';}).join('')+'</select>'+
+   '<label for="cxId">Date</label><select id="cxId">'+sel(DT,curD)+'</select>'+
+   '<label for="cxIt">Time</label><select id="cxIt">'+sel(TM,curT)+'</select>'+
+   (req?'<p class="cx-mnote">'+esc(fn)+' gets an email with the new time. The old one is cancelled.</p>':''),
+  actions:[{label:'Cancel'},{label:req?'Save the new time':'Assign and send invite',primary:true,onClick:function(m){
+   var who=m.querySelector('#cxIv').value.split(',')[0],first=who.split(' ')[0],
+       d=m.querySelector('#cxId').value,t=m.querySelector('#cxIt').value,short=d.split(', ')[1];
+   var msg=(req?'Changed. ':'Assigned. ')+fn+' gets an '+(req?'email':'invite')+' for a call with '+first+' on '+short+' at '+t+'.';
+   if(K){PMStore.setAcc(K,{state:'assigned',who:who,date:d,time:t});note(msg);done&&done();return;}
+   var r=req||a.filter(function(x){return x.state==='pending';})[0];if(!r)return;
+   r.state='assigned';r.by='Dana · just now';r.detail=who+', '+d+' at '+t;
+   save(p.id,{st:'notice',stx:'Human interviewer: '+first+', '+short,cls:'done',call:'With '+first+' · '+short,acc:a,lt:0,lastTxt:'Just now'});
+   note(msg);done&&done();}}]});
+}
 function accAct(p,act,done){
- var fn=p.name.split(' ')[0],a=(p.acc||[]).map(function(x){return Object.assign({},x);}),pend=a.filter(function(x){return x.state==='pending';})[0];
+ var fn=p.name.split(' ')[0],a=(p.acc||[]).map(function(x){return Object.assign({},x);}),
+     pend=a.filter(function(x){return x.state==='pending';})[0],
+     asg=a.filter(function(x){return x.state==='assigned';})[0],
+     K=ACCK[p.id];
+ if(act==='reassign'){if(asg)assignModal(p,a,asg,K,done);return;}
+ if(act==='unassign'){
+  if(!asg)return;
+  UI.modal({title:'Cancel the call for '+fn+'?',body:'<p>'+esc(asg.detail||asg.text)+'.</p><p>The request goes back to waiting on you, and '+esc(fn)+' gets an email saying the time is cancelled.</p>',
+   actions:[{label:'Keep it'},{label:'Cancel the call',danger:true,onClick:function(){
+    var msg='Cancelled. '+fn+'\'s request is waiting on you again.';
+    if(K){PMStore.setAcc(K,null);note(msg);done&&done();return;}
+    asg.state='pending';delete asg.by;delete asg.detail;
+    save(p.id,{st:'needs',stx:'Asked for a human interviewer',cls:'warn',acc:a,call:'Opens Nov 30',lt:0,lastTxt:'Just now'});
+    note(msg);done&&done();}}]});
+  return;
+ }
  if(!pend)return;
- var K=ACCK[p.id];
- if(act==='approve'&&K){PMStore.setAcc(K,{state:'approved',min:'12'});note('Approved. '+fn+' gets 12 minutes for the scored call and an email from Dana.');done&&done();return;}
- if(act==='approve'){pend.state='approved';pend.by='Dana · just now';save(p.id,{st:'notice',stx:pend.type==='time'?'Extra time approved':'Request approved',cls:'done',acc:a,lt:0,lastTxt:'Just now'});note('Approved. '+fn+' gets 12 minutes for the scored call and an email from Dana.');done&&done();}
+ var kind=accOf(pend);
+ if(act==='approve'){
+  if(K){PMStore.setAcc(K,{state:'approved',min:'12'});note(kind.okNote(fn));done&&done();return;}
+  pend.state='approved';pend.by='Dana · just now';
+  save(p.id,{st:'notice',stx:kind.ok,cls:'done',acc:a,lt:0,lastTxt:'Just now'});
+  note(kind.okNote(fn));done&&done();
+ }
  else if(act==='decline'){
-  UI.modal({title:'Decline '+fn+'\'s request?',body:'<p>'+esc(pend.text)+'.</p><label for="cxRs">Reason for '+fn+'</label><textarea id="cxRs" placeholder="For example: the call length is the same for everyone in this role. We can offer captions or a text version instead."></textarea><p class="cx-mnote">Dana\'s email to '+fn+' includes this reason. Hiring managers don\'t see the request or the reason.</p>',
-   actions:[{label:'Cancel'},{label:'Decline request',danger:true,onClick:function(m){var t=m.querySelector('textarea');if(!t.value.trim()){t.style.borderColor='var(--danger)';t.focus();return false;}if(K){PMStore.setAcc(K,{state:'declined',reason:t.value.trim()});note('Declined. Dana\'s email to '+fn+' includes your reason.');done&&done();return;}pend.state='declined';pend.by='Dana · just now';pend.reason=t.value.trim();save(p.id,{st:'notice',stx:'Extra time declined',cls:'wait',acc:a,lt:0,lastTxt:'Just now'});note('Declined. Dana\'s email to '+fn+' includes your reason.');done&&done();}}]});
+  UI.modal({title:'Decline '+fn+'\'s request?',body:'<p>'+esc(pend.text)+'.</p><label for="cxRs">Reason for '+fn+'</label><textarea id="cxRs" placeholder="For example: '+esc(kind.why)+'"></textarea><p class="cx-mnote">Dana\'s email to '+fn+' includes this reason. Hiring managers don\'t see the request or the reason.</p>',
+   actions:[{label:'Cancel'},{label:'Decline request',danger:true,onClick:function(m){var t=m.querySelector('textarea');if(!t.value.trim()){t.style.borderColor='var(--danger)';t.focus();return false;}
+    if(K){PMStore.setAcc(K,{state:'declined',reason:t.value.trim()});note('Declined. Dana\'s email to '+fn+' includes your reason.');done&&done();return;}
+    pend.state='declined';pend.by='Dana · just now';pend.reason=t.value.trim();
+    save(p.id,{st:'notice',stx:kind.no,cls:'wait',acc:a,lt:0,lastTxt:'Just now'});
+    note('Declined. Dana\'s email to '+fn+' includes your reason.');done&&done();}}]});
  }
- else if(act==='assign'){
-  UI.modal({title:'Assign an interviewer for '+fn,body:'<p>'+fn+' asked for a person to interview her instead of the AI buyer. The interviewer uses the same scenario and the same three skills.</p><label for="cxIv">Interviewer</label><select id="cxIv">'+interviewers().map(function(x){return '<option>'+esc(x[0])+', '+esc(x[1])+'</option>';}).join('')+'</select><label for="cxId">Date</label><select id="cxId"><option>Thu, Nov 19</option><option selected>Fri, Nov 20</option><option>Mon, Nov 23</option></select><label for="cxIt">Time</label><select id="cxIt"><option>10:00 am</option><option>1:30 pm</option><option>3:00 pm</option></select>',
-   actions:[{label:'Cancel'},{label:'Assign and send invite',primary:true,onClick:function(m){var who=m.querySelector('#cxIv').value.split(',')[0],first=who.split(' ')[0],d=m.querySelector('#cxId').value,t=m.querySelector('#cxIt').value,short=d.split(', ')[1];
-    if(K){PMStore.setAcc(K,{state:'assigned',who:who,date:d,time:t});note('Assigned. '+fn+' gets an invite for a call with '+first+' on '+short+' at '+t+'.');done&&done();return;}
-    pend.state='assigned';pend.by='Dana · just now';pend.detail=who+', '+d+' at '+t;save(p.id,{st:'notice',stx:'Human interviewer: '+first+', '+short,cls:'done',call:'With '+first+' · '+short,acc:a,lt:0,lastTxt:'Just now'});note('Assigned. '+fn+' gets an invite for a call with '+first+' on '+short+' at '+t+'.');done&&done();}}]});
- }
+ else if(act==='assign')assignModal(p,a,null,K,done);
 }
 
 /* ---------- drawer ---------- */
 function openCall(p){
  if(p.id==='sam')return {go:'call-review.html',label:'Open call review'};
+ if(p.st==='nosc')return {go:'call-review.html?cand='+p.id,label:'Open call review'};
  if(p.req==='114'&&p.st==='fin')return {go:'shortlist.html#'+p.id,label:'Open on shortlist'};
  return null;
 }
@@ -259,23 +323,29 @@ function timeline(p){
  if(p.st==='fin')t.push([dl(p.finD),'Finished the scored call','7 min with '+(p.req==='114'?'Jordan Ellis':'an AI buyer')+', medium']);
  if(p.st==='fin'&&p.stageNow!=='Phone screen')t.push([dl(p.finD),'Moved to '+(p.stageNow==='Review'?'Review':p.stageNow),'In your applicant tracker']);
  if(p.review)t.push(['Today','Added to shortlist review','For '+ROLES[p.req].hm]);
+ if(p.st==='nosc'){t.push([dl(p.finD),'Took the scored call',p.call+' with '+(p.req==='114'?'Jordan Ellis':'an AI buyer')+', medium']);
+  t.push([dl(p.finD),'PM couldn\'t score the call',(p.why||'The call ended too early to score')+' · link reopened']);}
  if(p.st==='wd')t.push([lastLbl(p),'Withdrew','From the applicant tracker']);
  if(p.lastTxt==='Just now'&&p.remToday)t.push(['Today','Reminder sent by Dana','Sent just now']);
  if(p.fresh)t=[['Today','Invited to PM by Dana','Notice email and candidate notice sent']];
  return t;
 }
 function drawer(p,refresh){
- var R=ROLES[p.req],oc=openCall(p),pend=(p.acc||[]).filter(function(a){return a.state==='pending';})[0];
+ var R=ROLES[p.req],oc=openCall(p),pend=(p.acc||[]).filter(function(a){return a.state==='pending';})[0],shut=roleClosed(p.req);
  var call;
  if(p.st==='fin')call='<p>Finished '+esc(p.call.replace(' · 7 min',''))+' · 7 min, medium difficulty.</p>'+(oc?'<button class="btn sm" data-go="'+oc.go+'">'+oc.label+'</button>':'<p class="cx-mnote">Ranges for Req '+p.req+' show on its shortlist, shared with '+R.hm+'.</p><a class="btn sm" href="calls.html">Open in Calls</a>');
  else if(p.st==='call')call='<p><span class="st live"><i></i>In a scored call now</span> Started 10:05 am with Jordan Ellis.</p><p class="cx-mnote">Nobody can listen in while the call runs. The review is ready a few minutes after it ends.</p><a class="btn sm" href="calls.html">Open in Calls</a>';
+ else if(p.st==='nosc')call='<p>Took the call '+esc(p.call)+'. PM couldn\'t score it.</p><p class="cx-mnote">'+esc(p.why||'The call ended too early to score')+'. Nothing '+esc(p.name.split(' ')[0])+' did wrong, so the link is open for one more call.</p><button class="btn sm" data-go="call-review.html?cand='+esc(p.id)+'">Open call review</button>';
  else if(p.st==='wd')call='<p>No scored call. '+esc(p.name.split(' ')[0])+' withdrew.</p>';
  else call='<p>'+esc(p.call)+'.</p>';
  var acc=(p.acc||[]).length?(p.acc||[]).map(function(a){var s=a.state==='pending'?'<span class="tag beige">Waiting on you</span>':a.state==='declined'?'<span class="tag gray">Declined</span>':'<span class="tag green">'+(a.state==='assigned'?'Arranged':'Approved')+'</span>';
-   return '<div class="cx-accq"><div><b>'+esc(a.text)+'</b><small>Asked '+esc(a.when)+(a.detail?' · '+esc(a.detail):'')+'</small></div>'+s+'</div>'+(a.state==='pending'?'<div class="cx-acc-a">'+(a.type==='human'?'<button class="btn sm yellow" data-js data-da="assign">Assign interviewer</button>':'<button class="btn sm" data-js data-da="decline">Decline</button><button class="btn sm yellow" data-js data-da="approve">Approve</button>')+'</div>':'');}).join(''):'<p class="dim">No requests.</p>';
+   var act=shut?'':a.state==='pending'?(a.type==='human'?'<button class="btn sm yellow" data-js data-da="assign">Assign interviewer</button>':'<button class="btn sm" data-js data-da="decline">Decline</button><button class="btn sm yellow" data-js data-da="approve">Approve</button>')
+    :a.state==='assigned'?'<button class="btn sm" data-js data-da="unassign">Cancel the call</button><button class="btn sm" data-js data-da="reassign">Change the time</button>':'';
+   return '<div class="cx-accq"><div><b>'+esc(a.text)+'</b><small>Asked '+esc(a.when)+(a.detail?' · '+esc(a.detail):'')+'</small></div>'+s+'</div>'+(act?'<div class="cx-acc-a">'+act+'</div>':'');}).join(''):'<p class="dim">No requests.</p>';
+ if(shut&&(p.acc||[]).length)acc+='<p class="cx-mnote">Req '+esc(p.req)+' is closed, so there is nothing left to answer. What was already decided stays on the record.</p>';
  var tl=timeline(p).map(function(e){return '<li><i></i><div><b>'+esc(e[1])+'</b><small>'+esc(e[0])+' · '+esc(e[2])+'</small></div></li>';}).join('');
  var acts=[{label:'Close'}];
- if(p.st==='inv'||p.st==='stop')acts.unshift({label:'Send reminder',onClick:function(){remind([p]);refresh&&refresh();}});
+ if((p.st==='inv'||p.st==='stop')&&!shut)acts.unshift({label:'Send reminder',onClick:function(){remind([p]);refresh&&refresh();}});
  var dr=UI.drawer({title:p.name,width:460,body:
   '<div class="cx-dh"><span class="pav">'+ini(p.name)+'</span><div><b>'+esc(p.name)+'</b><small>'+esc(p.email)+'</small></div><span class="st '+p.cls+'" style="margin-left:auto"><i></i>'+esc(p.stx)+'</span></div>'+
   '<dl class="cx-dl"><div><dt>Role</dt><dd><a href="'+R.href+'">'+esc(R.name)+'</a> · Req '+p.req+'</dd></div><div><dt>Stage in applicant tracker</dt><dd>'+esc(p.stageNow)+'</dd></div><div><dt>Location</dt><dd>'+LOCL[p.loc]+'</dd></div><div><dt>Invited</dt><dd>'+(p.fresh?'Today':dl(p.invD))+'</dd></div><div><dt>Practice</dt><dd>'+(p.pr==='y'?'Started':'Not started')+'</dd></div><div><dt>Last activity</dt><dd>'+lastLbl(p)+'</dd></div></dl>'+
@@ -288,10 +358,11 @@ function drawer(p,refresh){
  return dr;
 }
 function remind(list){
- var ok=list.filter(function(p){return p.st==='inv'||p.st==='stop';}),skip=list.length-ok.length;
+ var shut=list.filter(function(p){return roleClosed(p.req);}).length;
+ var ok=list.filter(function(p){return !roleClosed(p.req)&&(p.st==='inv'||p.st==='stop');}),skip=list.length-ok.length-shut;
  ok.forEach(function(p){var n=(p.rem||0)+1;save(p.id,{rem:n,stx:p.st==='inv'?'Invited · reminder '+n+' sent':'Reminders stopped · Dana sent one today',lt:0,lastTxt:'Just now',remToday:1});});
- if(!ok.length){note('Nobody to remind. Reminders go only to candidates who haven\'t agreed to the notice yet.');return 0;}
- note('Sent a reminder to '+ok.length+' candidate'+(ok.length>1?'s':'')+'.'+(skip?' Skipped '+skip+' who already agreed or finished.':''));
+ if(!ok.length){note(shut?'Nothing sent. A closed role doesn\'t send reminders.':'Nobody to remind. Reminders go only to candidates who haven\'t agreed to the notice yet.');return 0;}
+ note('Sent a reminder to '+ok.length+' candidate'+(ok.length>1?'s':'')+'.'+(skip?' Skipped '+skip+' who already agreed or finished.':'')+(shut?' Skipped '+shut+' on a closed role.':''));
  return ok.length;
 }
 function csvRow(a){return a.map(function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}
@@ -312,7 +383,7 @@ var IC={
 };
 var GROUPS={
  req:{label:'Role',opts:[['114','Req 114','AE, Mid-Market'],['117','Req 117','SDR, Inbound'],['109','Req 109','AE, Enterprise']],get:function(p){return p.req;}},
- st:{label:'PM status',opts:[['needs','Needs you'],['inv','Invited'],['notice','Notice period'],['call','In scored call'],['fin','Finished'],['stop','Reminders stopped'],['wd','Withdrew']],get:function(p){return p.st;}},
+ st:{label:'PM status',opts:[['needs','Needs you'],['inv','Invited'],['notice','Notice period'],['call','In scored call'],['fin','Finished'],['nosc','Couldn\'t be scored'],['stop','Reminders stopped'],['wd','Withdrew']],get:function(p){return p.st;}},
  stage:{label:'Stage in applicant tracker',opts:[['Phone screen','Phone screen'],['Review','Review'],['Final round','Final round'],['Not moving forward','Not moving forward'],['Withdrawn','Withdrawn']],get:function(p){return p.stageNow;}},
  pr:{label:'Practice',opts:[['y','Started'],['n','Not started']],get:function(p){return p.pr;}},
  inv:{label:'Invited on',opts:[['7','Last 7 days'],['30','8 to 30 days ago'],['old','Earlier']],get:function(p){return p.invD<=7?'7':p.invD<=30?'30':'old';}},

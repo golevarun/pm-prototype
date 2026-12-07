@@ -341,6 +341,25 @@ td.act{text-align:right}
 .cr-track.au-drag .cr-head{transition:none}
 .cr-spd{min-width:40px;justify-content:center;font-variant-numeric:tabular-nums}
 .cr-play:focus-visible{border-radius:50%}
+
+/* the two other states of this screen: a call PM couldn't score, and a scored call with a check that needs review */
+.cr-flag{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:10px 12px;border-radius:var(--r-lg);background:var(--warn-bg-soft);border:1px solid var(--warn-line);color:var(--ink2)}
+.cr-flag .i{margin-top:2px;color:var(--warn)}
+.cr-flag b{color:var(--ink)}
+.cr-flag p{margin:2px 0 0}
+.cr-wi{width:16px;height:16px;border-radius:50%;background:var(--warn);color:var(--on-primary);font-size:var(--fs-xs);font-weight:var(--fw-strong);display:grid;place-items:center;line-height:1;flex:none}
+.cr-cks{border:1px solid var(--line);border-radius:var(--r-md)}
+.cr-ck{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-top:1px solid var(--line)}
+.cr-ck:first-child{border-top:0}
+.cr-ck.cr-ckw{background:var(--warn-bg-soft)}
+.cr-ck>div{min-width:0}
+.cr-ck b{font-weight:var(--fw-medium)}
+.cr-wave i.cr-dead{background:var(--warn-line)}
+.cr-wave i.cr-dead.p{background:var(--warn)}
+.cr-gapmk{position:absolute;top:0;bottom:0;background:var(--warn-bg);border-left:1px dashed var(--warn);border-right:1px dashed var(--warn);pointer-events:none}
+.cr-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cr-sk-w{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:8px 10px;border-radius:var(--r-md);background:var(--warn-bg-soft);color:var(--ink2);font-size:var(--fs-sm);line-height:18px}
+.cr-sk-w .cr-wi{margin-top:1px}
 </style>
 
 <!-- Design tokens: shared with the PM app. Local copy first, live copy from the app second. -->
@@ -490,6 +509,344 @@ td.act{text-align:right}
 
 <script src="store.js"></script><script src="ui.js"></script><script src="proto.js"></script>
 <script src="au-shim.js"></script>
-<script src="au-review.js"></script>
+<script>
+/* Three states of this screen. The markup above is the first one.
+     default                             Sam Rivera's scored call
+     ?state=nosc     or ?cand=tomas      a call PM couldn't score (Tomas Vrba, Req 114)
+     ?state=flagged  or ?cand=carmen     a scored call with a check that needs review (Carmen Ruiz, Req 114)
+   ?call=11 is the link Calls copies for Carmen's row, which already shows "Dropped and reconnected". */
+(function(){
+  var q=new URLSearchParams(location.search),s=(q.get('state')||'').toLowerCase(),who=(q.get('cand')||'').toLowerCase(),cid=q.get('call');
+  if(/tomas|vrba/.test(who))s='nosc';
+  if(/carmen|ruiz/.test(who)||cid==='11')s='flagged';
+  if(s!=='nosc'&&s!=='flagged')return;
+  window.CR_V=s;
+  var D=document,E=UI.esc;
+  var CHEV='<svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg>';
+  var BACK='<svg class="i" viewBox="0 0 16 16"><path d="M9.5 4 5.5 8l4 4"/></svg>';
+  var DLI='<svg class="i" viewBox="0 0 16 16"><path d="M8 2.5v8M5 7.5l3 3 3-3M3 12.5h10"/></svg>';
+  var INFO='<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 7.2v3.3M8 5.3v.1"/></svg>';
+  var WARNI='<svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5M8 10.8v.2"/></svg>';
+  var OK='<span class="ok"><svg viewBox="0 0 10 10"><path d="M2 5.2 4 7.2 8 3"/></svg></span>';
+  var BANG='<span class="cr-wi">!</span>';
+  var NOTSCORED='<div class="cr-note">'+INFO+'<span>Voice, accent, pauses and face are never scored. Practice calls are never shown here.</span></div>';
+
+  function fmt(t){t=Math.max(0,Math.round(t));return ('0'+Math.floor(t/60)).slice(-2)+':'+('0'+t%60).slice(-2);}
+  function pc(a,b){return (a/b*100).toFixed(2)+'%';}
+  /* fixed heights, so the picture is the same on every visit */
+  function wave(len,gap){
+    var n=140,seed=9,out='',i,t,dead,j;
+    function r(){seed=(seed*9301+49297)%233280;return seed/233280;}
+    for(i=0;i<n;i++){t=i/n*len;dead=!!(gap&&t>=gap[0]&&t<gap[1]);j=r()<0.5;
+      out+='<i class="'+(dead?'cr-dead':(j?'j':''))+'" style="height:'+(dead?5:22+Math.round(r()*74))+'%"></i>';}
+    return out;
+  }
+  function scale(len){var out='',t;for(t=0;t<=len;t+=60)out+='<span style="left:'+pc(t,len)+'">'+Math.floor(t/60)+':00</span>';
+    if(len%60)out+='<span style="left:100%">'+fmt(len)+'</span>';return out;}
+  function leg(name,gapLbl,mom){
+    return '<span><i style="background:var(--ink)"></i>'+E(name)+'</span><span><i style="background:var(--info)"></i>Jordan (AI buyer)</span>'+
+      (mom?'<span><i style="background:var(--primary);border:1px solid var(--ink)"></i>Scored moment</span>':'')+
+      (gapLbl?'<span><i style="background:var(--warn)"></i>'+E(gapLbl)+'</span>':'');
+  }
+  function playerCard(title,sub,len,moments,gap,legend){
+    return '<section class="cr-card cr-player" aria-label="Call recording">'+
+      '<div class="cr-ptop">'+
+        '<button class="cr-play" id="cr-play" data-js aria-label="Play"><svg viewBox="0 0 16 16" id="cr-pi"><path d="M5 3.5v9l7-4.5z"/></svg></button>'+
+        '<div><b>'+E(title)+'</b><span class="meta">'+E(sub)+'</span></div>'+
+        '<span class="cr-time"><span id="cr-now">00:00</span> / '+fmt(len)+'</span>'+
+        '<button class="btn sm cr-spd" id="cr-spd" data-js aria-label="Playback speed">1x</button>'+
+        '<button class="btn sm" id="cr-dl" data-js>'+DLI+'Download</button>'+
+      '</div>'+
+      '<div class="cr-track" id="cr-track"><div class="cr-wave" id="cr-wave">'+wave(len,gap)+'</div>'+
+        (gap?'<span class="cr-gapmk" style="left:'+pc(gap[0],len)+';width:'+pc(gap[1]-gap[0],len)+'"></span>':'')+
+        moments.map(function(m,i){return '<button class="cr-mk" data-js data-seek="'+m[0]+'" style="left:'+pc(m[0],len)+'" aria-label="'+E(m[1])+' at '+fmt(m[0])+'">'+(i+1)+'</button>';}).join('')+
+        '<span class="cr-head" id="cr-head" style="left:0%"></span></div>'+
+      '<div class="cr-scale">'+scale(len)+'</div>'+
+      '<div class="cr-leg">'+legend+'</div></section>';
+  }
+  /* lines: [seconds, speaker, text, isCandidate, momentLabel] or ['gap', text] */
+  function transcript(right,lines){
+    var n=lines.filter(function(l){return l[0]!=='gap';}).length;
+    return '<section class="cr-card" aria-label="Transcript">'+
+      '<div class="cr-th"><b>Transcript</b><span class="tag gray">'+n+' lines</span><span class="meta">'+E(right)+'</span></div>'+
+      '<div class="cr-lines" id="cr-lines">'+lines.map(function(l){
+        if(l[0]==='gap')return '<div class="cr-gap">'+E(l[1])+'</div>';
+        return '<div class="cr-ln'+(l[3]?' cr-c':'')+(l[4]?' cr-m':'')+'" data-t="'+l[0]+'">'+
+          '<button class="cr-ts" data-js data-seek="'+l[0]+'" aria-label="Play from '+fmt(l[0])+'">'+fmt(l[0])+'</button>'+
+          '<span class="cr-sp">'+E(l[1])+'</span><p>'+E(l[2])+(l[4]?'<br><span class="tag blue cr-skt">'+E(l[4])+' moment</span>':'')+'</p></div>';
+      }).join('')+'</div></section>';
+  }
+  function facts(rows){return '<div><div class="cr-sl">Call facts</div><dl class="cr-facts">'+
+    rows.map(function(r){return '<div><dt>'+E(r[0])+'</dt><dd>'+E(r[1])+'</dd></div>';}).join('')+'</dl></div>';}
+  function checks(rows){return '<div class="cr-cks">'+rows.map(function(r){
+    return '<div class="cr-ck'+(r[0]==='warn'?' cr-ckw':'')+'">'+(r[0]==='warn'?BANG:r[0]==='info'?'<span class="cr-wi" style="background:var(--ink)">i</span>':OK)+
+      '<div><b>'+E(r[1])+'</b><div class="cr-sub">'+E(r[2])+'</div>'+(r[3]||'')+'</div></div>';}).join('')+'</div>';}
+
+  /* ---------- the player ---------- */
+  function player(len,moments){
+    var head=D.getElementById('cr-head'),now=D.getElementById('cr-now'),track=D.getElementById('cr-track'),
+        bars=D.querySelectorAll('#cr-wave i'),col=D.getElementById('cr-left'),pb=D.getElementById('cr-play'),
+        pi=D.getElementById('cr-pi'),spd=D.getElementById('cr-spd');
+    var lines=[].slice.call(D.querySelectorAll('.cr-ln[data-t]')),cur=0,tm=null,rate=1,last=null,follow=true;
+    var PLAY='<path d="M5 3.5v9l7-4.5z"/>',PAUSE='<rect x="4" y="3.5" width="2.6" height="9"/><rect x="9.4" y="3.5" width="2.6" height="9"/>';
+    function lineAt(t){var b=lines[0],i;for(i=0;i<lines.length;i++)if(+lines[i].dataset.t<=t)b=lines[i];return b;}
+    function momAt(t){var m=-1,i;for(i=0;i<moments.length;i++)if(t>=moments[i][0]&&t<moments[i][0]+15)m=i;return m;}
+    function go(l){var off=l.getBoundingClientRect().top-col.getBoundingClientRect().top+col.scrollTop-D.querySelector('.cr-player').offsetHeight-40;
+      col.scrollTo({top:Math.max(0,off),behavior:'smooth'});}
+    function paint(t,scroll){
+      cur=Math.max(0,Math.min(len,t));head.style.left=(cur/len*100)+'%';now.textContent=fmt(cur);
+      var n=Math.round(cur/len*bars.length),i;for(i=0;i<bars.length;i++)bars[i].classList.toggle('p',i<n);
+      var l=lines.length?lineAt(cur):null;
+      if(l&&l!==last){if(last)last.classList.remove('on');l.classList.add('on');last=l;if(scroll)go(l);}
+      var mi=momAt(cur);
+      D.querySelectorAll('.cr-mo').forEach(function(e,i){e.classList.toggle('on',i===mi);});
+      D.querySelectorAll('.cr-mk').forEach(function(e,i){e.classList.toggle('on',i===mi);});
+      track.setAttribute('aria-valuenow',Math.round(cur));track.setAttribute('aria-valuetext',fmt(cur)+' of '+fmt(len));
+    }
+    function stop(){if(!tm)return;clearInterval(tm);tm=null;pi.innerHTML=PLAY;pb.setAttribute('aria-label','Play');}
+    function start(){if(tm)return;if(cur>=len)cur=0;pi.innerHTML=PAUSE;pb.setAttribute('aria-label','Pause');
+      tm=setInterval(function(){var t=cur+0.25;if(t>=len){paint(len,follow);stop();return;}paint(t,follow);},250/rate);}
+    pb.addEventListener('click',function(){if(tm)stop();else start();});
+    D.addEventListener('click',function(e){var el=e.target.closest('[data-seek]');if(!el)return;e.preventDefault();paint(+el.dataset.seek,false);if(last)go(last);});
+    track.setAttribute('role','slider');track.setAttribute('tabindex','0');track.setAttribute('aria-label','Call position');
+    track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(len));
+    function at(x){var r=track.getBoundingClientRect();return Math.round(Math.max(0,Math.min(1,(x-r.left)/r.width))*len);}
+    var drag=false;
+    track.addEventListener('mousedown',function(e){if(e.target.closest('[data-seek]'))return;drag=true;track.classList.add('au-drag');paint(at(e.clientX),false);e.preventDefault();});
+    D.addEventListener('mousemove',function(e){if(drag)paint(at(e.clientX),false);});
+    D.addEventListener('mouseup',function(){if(!drag)return;drag=false;track.classList.remove('au-drag');if(last)go(last);});
+    track.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'){paint(cur+5,false);e.preventDefault();}
+      if(e.key==='ArrowLeft'){paint(cur-5,false);e.preventDefault();}
+      if(e.key==='Home'){paint(0,false);e.preventDefault();}
+      if(e.key==='End'){paint(len,false);e.preventDefault();}});
+    D.addEventListener('keydown',function(e){
+      if(e.target.closest('input,textarea,select,[contenteditable]')||e.metaKey||e.ctrlKey)return;
+      if(e.key===' '&&!e.target.closest('button,a,[role=slider]')){e.preventDefault();pb.click();}});
+    UI.wire(spd,function(){UI.menu(spd,[{header:'Playback speed'}].concat([0.75,1,1.25,1.5,2].map(function(r){
+      return {label:r+'x',check:r===rate,onClick:function(){rate=r;spd.textContent=r+'x';if(tm){clearInterval(tm);tm=null;start();}UI.toast('Playing at '+r+'x.');}};})));});
+    col.addEventListener('wheel',function(){follow=false;clearTimeout(col._t);col._t=setTimeout(function(){follow=true;},4000);},{passive:true});
+    paint(0,false);
+  }
+  function wireDownload(name,header){
+    UI.wire('#cr-dl',function(){
+      var out=header.slice();
+      D.querySelectorAll('.cr-lines > *').forEach(function(l){
+        if(l.classList.contains('cr-gap')){out.push('[ '+l.textContent.trim()+' ]');return;}
+        var p=l.querySelector('p').cloneNode(true),tag=p.querySelector('.cr-skt'),mom=tag?tag.textContent:'';if(tag)tag.remove();
+        out.push('['+l.querySelector('.cr-ts').textContent+'] '+l.querySelector('.cr-sp').textContent+': '+p.textContent.trim()+(mom?'  <- '+mom:''));});
+      UI.download(name,out.join('\n'),'text/plain');
+    });
+  }
+  /* reopening the link: the one action after a call PM couldn't score */
+  function offerAnother(first,why,kept){
+    UI.modal({title:'Open another call for '+first,body:
+      '<p>This sets the window for a second call and tells '+first+' why there is one.</p>'+
+      '<label for="crWin">New call window</label><select id="crWin"><option>Opens tomorrow, closes Nov 25</option><option>Opens Nov 19, closes Nov 27</option><option>Opens Nov 23, closes Dec 1</option></select>'+
+      '<p style="margin-top:10px;color:var(--mute);font-size:var(--fs-sm)">The email from Dana says '+why+' and that nothing '+first+' did caused it. '+kept+' The buyer and difficulty are drawn again, the same way as for everyone else in Req 114.</p>',
+      actions:[{label:'Cancel'},{label:'Open the call',primary:true,onClick:function(m){
+        var w=m.querySelector('#crWin').value.toLowerCase();
+        UI.toast(first+'’s second call '+w+'. Dana’s email is on its way.');}}]});
+  }
+
+  /* ---------------- state: PM couldn't score the call ---------------- */
+  function nosc(){
+    var LEN=208,GAP=[182,208];
+    D.title='Tomas Vrba · couldn’t be scored · PM';
+    D.querySelector('.ph').innerHTML=
+      '<div class="crumb"><a href="roles.html">Roles</a>'+CHEV+'<a href="overview.html">Req 114</a>'+CHEV+'<a href="candidates.html">Candidates</a>'+CHEV+'<span>Tomas Vrba</span></div>'+
+      '<div class="ph-row" style="margin-top:2px"><h1>Tomas Vrba · couldn’t be scored</h1>'+
+      '<span class="tag beige">Couldn’t be scored</span><span class="tag gray">Not on the shortlist</span>'+
+      '<div class="ph-acts"><button class="btn" data-go="candidates.html">'+BACK+'Back to candidates</button>'+
+      '<button class="btn yellow" data-js id="crAgain">Open another call for Tomas</button></div></div>';
+
+    var lines=[
+      [5,'Jordan','Jordan Ellis. Go ahead.',0],
+      [9,'Tomas','Thanks for making the time, Jordan. I’m Tomas with Northwind Routing. Have I got seven minutes?',1],
+      [17,'Jordan','Seven. Not eight.',0],
+      [22,'Tomas','Fair enough. You run about 120 vans out of two depots. Who plans the routes each morning?',1],
+      [33,'Jordan','Two dispatchers and a spreadsheet.',0],
+      [41,'Tomas','And when a route goes wrong, how do you hear about it?',1],
+      [47,'Jordan','A customer calls me. Usually before the driver does.',0],
+      [62,'Tomas','That’s the part I’d want to understand. What does one of those days cost you?',1],
+      [74,'Jordan','Half a day of a van, sometimes more. In spring it’s every week.',0],
+      [90,'Tomas','Every week. Is that the flooding?',1],
+      [98,'Jordan','Flooding, mostly. The drivers know which roads go first.',0],
+      [112,'Tomas','So the drivers have the information and the plan doesn’t. Who would have to trust a new tool for it to stick?',1],
+      [126,'Jordan','The drivers. We tried a tool last year and they stopped using it.',0],
+      [140,'Tomas','What did it get wrong for them?',1],
+      [148,'Jordan','It never asked them anything. It just sent routes.',0],
+      [164,'Tomas','Thanks, that’s useful. Before I say anything about us — if a driver could flag a road and the plan changed that day, would that',1],
+      ['gap','The buyer’s audio stops here at 03:02. PM waited, then ended the call at 03:28.'],
+      [196,'Tomas','Jordan? I can’t hear you. I’ll hold on.',1]
+    ];
+    D.querySelector('.cr-body').innerHTML=
+      '<div class="cr-left" id="cr-left">'+
+        '<div class="cr-flag">'+WARNI+'<div><b>PM couldn’t score this call.</b>'+
+        '<p>The buyer’s audio cut out after three minutes. The call ended at 03:28 of seven minutes, so there is nothing to score. Nothing Tomas did caused this, and his link is open again.</p></div></div>'+
+        playerCard('Call with Jordan Ellis','Nov 16 · 3 min of 7 · medium',LEN,[],GAP,leg('Tomas','No buyer audio',0))+
+        '<section class="cr-card" aria-label="Why it couldn’t be scored">'+
+          '<div class="cr-th"><b>Why it couldn’t be scored</b><span class="tag beige">2 of 3 apply</span><span class="meta">PM can score a call only when the whole conversation is there</span></div>'+
+          '<div style="padding:12px 14px 14px">'+checks([
+            ['warn','No audio from one side','Applies. The buyer’s audio stopped at 03:02 and did not come back. Everything after that is Tomas talking to silence.'],
+            ['warn','Shorter than four minutes','Applies. The call ran 3 min 28 s of seven. A skill needs a few minutes of back and forth before PM has anything to go on.'],
+            ['ok','Dropped more than once','Doesn’t apply. Tomas’s connection held the whole way. The problem was on the buyer’s side.']
+          ])+
+          '<p class="help">These three are the only reasons PM stops a call without a score. Any one of them reopens the candidate’s link.</p></div></section>'+
+        transcript('The three minutes that recorded. Nothing after 03:02 has the buyer in it.',lines)+
+      '</div>'+
+      '<aside class="cr-right" aria-label="What happens next">'+
+        '<div><div class="cr-sl">Scores</div><div class="cr-big"><b>None</b></div>'+
+          '<div class="cr-sub" style="margin-top:6px">PM scores Discovery, Handling doubt and Getting a next step from what both people said. With the buyer gone from 03:02 there isn’t enough of the call to score any of them. No partial score was made and none is kept.</div></div>'+
+        '<div><div class="cr-sl">What happens next</div>'+checks([
+            ['ok','His link is open again','PM reopened it when it couldn’t score the call. This one doesn’t count as his attempt.'],
+            ['info','He hasn’t been told yet','Opening another call emails Tomas the new window and says the fault was on our side.'],
+            ['ok','Nothing went to the hiring team','No score, no shortlist entry. Marcus Lee sees nothing for Tomas.']
+          ])+
+          '<div class="cr-acts"><button class="btn yellow" data-js id="crAgain2">Open another call for Tomas</button></div></div>'+
+        facts([['Date','Nov 16'],['Length','3 min 28 s of 7 min'],['Buyer','Jordan Ellis, Head of operations'],['Difficulty','Medium'],
+               ['Stopped at','03:28, no buyer audio from 03:02'],['Consent','Recorded Nov 2'],['Notice version','1']])+
+        NOTSCORED+
+      '</aside>';
+
+    player(LEN,[]);
+    wireDownload('tomas-vrba-unscored-call-transcript.txt',[
+      'Tomas Vrba · scored call with Jordan Ellis (AI buyer)','Account Executive, Mid-Market · Req 114',
+      'Nov 16 · 3 min 28 s of 7 min · medium difficulty',
+      'No score. The buyer’s audio cut out after three minutes, so PM couldn’t score the call.',
+      'Tomas’s link is open for another call. This one is not kept as an attempt.','']);
+    function act(){offerAnother('Tomas','the buyer’s audio cut out','The call he took is not kept as an attempt and no score was made from it.');}
+    UI.wire('#crAgain',act);UI.wire('#crAgain2',act);
+  }
+
+  /* ---------------- state: a scored call with a check that needs review ---------------- */
+  function flagged(){
+    var LEN=420,GAP=[302,362],MOM=[[100,'Discovery'],[265,'Handling doubt'],[400,'Getting a next step']];
+    D.title='Carmen Ruiz · scored call · PM';
+    D.querySelector('.ph').innerHTML=
+      '<div class="crumb"><a href="roles.html">Roles</a>'+CHEV+'<a href="overview.html">Req 114</a>'+CHEV+'<a href="shortlist.html">Shortlist</a>'+CHEV+'<span>Carmen Ruiz</span></div>'+
+      '<div class="ph-row" style="margin-top:2px"><h1>Carmen Ruiz · scored call</h1>'+
+      '<span class="tag beige" id="crTag">Needs review</span><span class="tag gray">Rank 8 of 39</span>'+
+      '<div class="ph-acts"><button class="btn" data-go="shortlist.html">'+BACK+'Back to shortlist</button>'+
+      '<button class="btn" data-js id="crSec">Ask for a second review</button>'+
+      '<button class="btn yellow" data-js id="crClear">Clear the flag</button></div></div>';
+
+    var lines=[
+      [6,'Jordan','Jordan Ellis.',0],
+      [10,'Carmen','Hi Jordan, Carmen from Northwind Routing. Is this still a good time?',1],
+      [16,'Jordan','It’s the time I gave you, so yes.',0],
+      [24,'Carmen','Then I’ll be quick. Two depots, 120 vans. How do the routes get set each day?',1],
+      [36,'Jordan','Spreadsheet. Two dispatchers who know the patch.',0],
+      [52,'Carmen','And the drivers — do they get a say in the route they’re given?',1],
+      [62,'Jordan','Not really. They drive what comes out.',0],
+      [100,'Carmen','What do your drivers say about the routes they get now?',1,'Discovery'],
+      [112,'Jordan','That we don’t listen. They know which roads flood and nobody asks.',0],
+      [130,'Carmen','That’s fair. How often does a road like that change the day?',1],
+      [140,'Jordan','Every week in spring. We lose half a day each time.',0],
+      [168,'Jordan','We tried a tool last year, by the way. The drivers dropped it after four months.',0],
+      [182,'Carmen','Understood. Our routing engine takes a driver flag and reruns the plan the same day.',1],
+      [196,'Jordan','That’s what the last one promised.',0],
+      [265,'Carmen','Our pricing is per van per month, so it scales with you rather than up front.',1,'Handling doubt'],
+      [282,'Jordan','I asked about the drivers and you told me the price.',0],
+      [296,'Carmen','You’re right. Let me go back to the drivers.',1],
+      ['gap','Carmen’s connection dropped here at 05:02 and came back at 06:02. That minute is not recorded and not transcribed.'],
+      [362,'Carmen','Sorry about that, I’m back. Did you hear the part about the depot pilot?',1],
+      [370,'Jordan','Some of it. Enough.',0],
+      [400,'Carmen','I’ll put a summary together and send it over.',1,'Getting a next step'],
+      [410,'Jordan','Do that.',0],
+      [416,'Carmen','Thanks for your time, Jordan.',1]
+    ];
+    var gapNote='<div class="cr-sk-w">'+BANG+'<span>The gap sits in the Getting a next step evidence. Carmen’s moment there is at 06:40, after the gap, and what led to it isn’t recorded. Discovery and Handling doubt are both before 05:02.</span></div>';
+    D.querySelector('.cr-body').innerHTML=
+      '<div class="cr-left" id="cr-left">'+
+        '<div class="cr-flag" id="crBan">'+WARNI+'<div><b>Needs review: one minute of this call isn’t on the recording.</b>'+
+        '<p>Carmen’s connection dropped at 05:02 and came back at 06:02. The call still ran its seven minutes, so she wasn’t cut short, and her range stands — but someone should listen before the debrief.</p></div></div>'+
+        playerCard('Scored call with Jordan Ellis','Nov 11, 9:20–9:27 am · 7 min · medium',LEN,MOM,GAP,leg('Carmen','Not recorded',1))+
+        '<section class="cr-card" aria-label="Checks on this call">'+
+          '<div class="cr-th"><b>Checks on this call</b><span class="tag beige" id="crChkTag">1 needs review</span><span class="meta">PM runs these on every finished call before the score is used</span></div>'+
+          '<div style="padding:12px 14px 14px"><div id="crChks">'+checks([
+            ['warn','The whole call is on the recording','1 minute missing, from 05:02 to 06:02. Carmen’s connection dropped and came back. PM kept scoring the six minutes it has.',gapNote],
+            ['ok','Notice and consent before the call','Notice v1 shown Oct 27, consent recorded Oct 27.'],
+            ['ok','Buyer and difficulty drawn in code','Jordan Ellis, medium — the same mix every candidate in Req 114 gets.'],
+            ['ok','Range width under 2.0 points','1.5 points wide. A wider range is flagged for a listen too.']
+          ])+'</div>'+
+          '<div class="cr-acts" id="crActs">'+
+            '<button class="btn" data-js id="crSec2">Ask for a second review</button>'+
+            '<button class="btn" data-js id="crAgain3">Offer Carmen another call</button>'+
+            '<button class="btn yellow" data-js id="crClear2">Clear the flag</button></div>'+
+          '<p class="help">Clearing the flag records that a person listened. It doesn’t change the range. Only a person advances or declines anyone.</p></div></section>'+
+        transcript('Highlighted lines are the moments behind the scores. The gap has no transcript.',lines)+
+      '</div>'+
+      '<aside class="cr-right" aria-label="Scores">'+
+        '<div><div class="cr-sl">Overall range<span class="r">Rank 8 of 39</span></div>'+
+          '<div class="cr-big"><b>5.0–6.5</b><span>out of 10</span></div>'+
+          '<div class="cr-axis"><span class="ln"></span><span class="band" style="left:16.7%;width:25%"></span>'+
+          '<span class="tk" style="left:0%">4</span><span class="tk" style="left:33.3%">6</span><span class="tk" style="left:66.7%">8</span><span class="tk" style="left:100%">10</span></div>'+
+          '<div class="cr-sub" style="margin-top:6px">Ranked by the weighted midpoint of each skill range. The flag doesn’t change the rank.</div></div>'+
+        '<div><div class="cr-sl">Skills</div><div class="cr-skl">'+
+          [['Discovery','Weight 40% · 1 moment',33.3,16.7,'6.0–7.0','Finds the real problem before pitching anything.',0],
+           ['Handling doubt','Weight 35% · 1 moment',8.3,25,'4.5–6.0','Stays with a concern until the buyer says it’s answered.',0],
+           ['Getting a next step','Weight 25% · 1 moment',8.3,25,'4.5–6.0','Asks for a specific, dated next step and gets an answer.',1]
+          ].map(function(k){return '<div class="cr-skr"><div class="cr-skh"><div><b>'+k[0]+'</b><div class="cr-sub">'+k[1]+'</div></div>'+
+            '<span class="cr-rb"><i style="left:'+k[2]+'%;width:'+k[3]+'%"></i></span><em>'+k[4]+'</em></div>'+
+            '<div class="cr-def">'+k[5]+'</div>'+(k[6]?'<div class="cr-sk-w">'+BANG+'<span>The minute that isn’t recorded falls in this skill.</span></div>':'')+'</div>';}).join('')+
+          '</div></div>'+
+        '<div><div class="cr-sl">Moments behind the scores<span class="r">3</span></div><div class="cr-moms" id="cr-moms">'+
+          [[100,'Discovery','Asked what the drivers think of the routes they get now.','What do your drivers say about the routes they get now?'],
+           [265,'Handling doubt','Moved to pricing before answering Jordan’s concern.',''],
+           [400,'Getting a next step','Ended the call without a next step.','']
+          ].map(function(m){return '<button class="cr-mo" data-js data-seek="'+m[0]+'"><div class="cr-moh"><b>'+fmt(m[0])+'</b>'+m[1]+
+            '<span class="cr-go">Go to line'+CHEV+'</span></div><p>'+E(m[2])+'</p>'+(m[3]?'<q>'+E(m[3])+'</q>':'')+'</button>';}).join('')+
+          '</div></div>'+
+        facts([['Date','Nov 11, 9:20–9:27 am'],['Buyer','Jordan Ellis, Head of operations'],['Difficulty','Medium'],
+               ['Recording','6 min of 7 · gap 05:02–06:02'],['Consent','Recorded Oct 27'],['Notice version','1']])+
+        NOTSCORED+
+      '</aside>';
+
+    player(LEN,MOM);
+    wireDownload('carmen-ruiz-scored-call-transcript.txt',[
+      'Carmen Ruiz · scored call with Jordan Ellis (AI buyer)','Account Executive, Mid-Market · Req 114',
+      'Nov 11, 9:20–9:27 am · 7 min · medium difficulty',
+      'Overall range 5.0–6.5. Discovery 6.0–7.0, Handling doubt 4.5–6.0, Getting a next step 4.5–6.0.',
+      'Needs review: the recording has a gap from 05:02 to 06:02.',
+      'Voice, accent, pauses and face are never scored. A person makes the hiring decision.','']);
+
+    function second(){
+      UI.modal({title:'Ask for a second review',body:
+        '<p>A second person listens to Carmen’s call, including the two minutes around the gap, and checks the moments behind the scores. Her range stays as it is until they finish.</p>'+
+        '<label for="crRv">Reviewer</label><select id="crRv"><option>Marcus Lee · Hiring manager</option><option>Alex Romero · Head of sales</option><option>Dana Whitfield · Recruiter</option></select>'+
+        '<label for="crRn">Note (optional)</label><textarea id="crRn" placeholder="For example: the next step is the part the gap sits in"></textarea>',
+        actions:[{label:'Cancel'},{label:'Send request',primary:true,onClick:function(m){
+          var w=m.querySelector('#crRv').value.split(' · ')[0];
+          UI.toast('Asked '+w+' to review Carmen’s call. The flag stays until it’s cleared.');}}]});
+    }
+    function clear(){
+      UI.modal({title:'Clear the flag on Carmen Ruiz’s call',body:
+        '<p>Say that a person listened and the six recorded minutes are enough to leave the range as it is.</p>'+
+        '<label for="crCn">What you heard</label><textarea id="crCn" placeholder="For example: she picks the concern back up at 06:02 and the next step is on the recording"></textarea>'+
+        '<p style="margin-top:10px;color:var(--mute);font-size:var(--fs-sm)">This goes in the audit log with your name and the time. It doesn’t change the range, the rank or anything Carmen sees. If the gap cost her the call, offer her another one instead.</p>',
+        actions:[{label:'Cancel'},{label:'Offer another call',onClick:function(){setTimeout(again,0);}},{label:'Clear the flag',primary:true,onClick:function(){
+          var b=D.getElementById('crBan');
+          b.className='cr-note';b.style.marginTop='16px';b.innerHTML=INFO+'<span><b>Flag cleared by Dana Whitfield just now.</b> A person listened to the call and left the range as it is. The gap from 05:02 to 06:02 stays on the record.</span>';
+          D.getElementById('crTag').className='tag gray';D.getElementById('crTag').textContent='Reviewed';
+          D.getElementById('crChkTag').className='tag green';D.getElementById('crChkTag').textContent='Reviewed';
+          D.getElementById('crActs').innerHTML='<button class="btn" data-js data-go="shortlist.html">Open the shortlist</button>';
+          var w=D.querySelector('.cr-ck.cr-ckw');if(w)w.classList.remove('cr-ckw');
+          D.getElementById('crClear').remove();
+          UI.toast('Cleared the flag on Carmen’s call. It’s in the audit log under your name.');}}]});
+    }
+    function again(){offerAnother('Carmen','a minute of her call wasn’t recorded','The call she took keeps its range until she finishes the second one, and then only the second one counts.');}
+    UI.wire('#crSec',second);UI.wire('#crSec2',second);
+    UI.wire('#crClear',clear);UI.wire('#crClear2',clear);
+    UI.wire('#crAgain3',again);
+  }
+
+  if(s==='nosc')nosc();else flagged();
+})();
+</script>
+<script>
+/* The scored call's player only; the other two states bring their own. */
+if(!window.CR_V){var e=document.createElement('script');e.src='au-review.js';e.async=false;document.body.appendChild(e);}
+</script>
 </body>
 </html>
