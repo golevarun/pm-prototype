@@ -52,7 +52,7 @@ svg.i.sm{width:16px;height:16px}
 /* flex-basis auto, not 0: inside the desktop device frame .m-view is the scroller and .pg is a
    flex item, so a zero basis let the box stay shorter than its own content and the bottom
    gutter landed inside the overflow instead of after it — the last card sat under the bar. */
-.pg{flex:1 0 auto;padding:16px 12px 24px;display:flex;flex-direction:column;gap:10px;animation:mv-from-r var(--dur-enter) var(--ease-out)}
+.pg{flex:1 0 auto;padding:16px 12px 24px;display:flex;flex-direction:column;gap:12px;animation:mv-from-r var(--dur-enter) var(--ease-out)}
 .pg.has-bar{padding-bottom:var(--gut,132px)}
 .ph{padding:4px 4px 6px}
 .ph h1{font-size:var(--fs-xl);line-height:26px;letter-spacing:-.015em;font-weight:var(--fw-strong)}
@@ -71,11 +71,16 @@ svg.i.sm{width:16px;height:16px}
 .card .ch h2{font-size:var(--fs-lg);line-height:20px;color:var(--ink);font-weight:var(--fw-strong);letter-spacing:-.01em}
 .card .ch .meta{margin-left:auto;font-size:var(--fs-sm);color:var(--faint);font-weight:var(--fw-regular)}
 .cb{padding:0 16px 14px}
+.cb:first-child{padding-top:13px}
 .cb p+p{margin-top:10px}
 .cb.ink2,.cb .ink2{color:var(--ink2)}
 .row{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 16px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
 .row:first-child{border-top:0}
 .ch+.row,.ch+.rows .row:first-child,.ch+.kv{border-top:0}
+.sh2{display:flex;align-items:baseline;gap:8px;padding:2px 6px 0;margin-bottom:-5px}
+.sh2 h2{margin:0;font-size:var(--fs-lg);line-height:20px;color:var(--ink);font-weight:var(--fw-strong);letter-spacing:-.01em}
+.sh2 .meta{margin-left:auto;font-size:var(--fs-sm);line-height:16px;color:var(--faint);font-weight:var(--fw-regular);text-align:right}
+.card>.row:first-child,.card>:first-child>.row:first-child,.card>.kv:first-child{border-top:0}
 .row .tx{flex:1;min-width:0}
 .row .tx b{display:block;font-weight:var(--fw-medium);line-height:18px}
 .row .tx small{display:block;font-size:var(--fs-sm);color:var(--mute);line-height:16px;margin-top:1px}

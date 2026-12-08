@@ -47,8 +47,18 @@ def head(title, ios=False, extra=''):
             f'<link rel="stylesheet" href="m.css?v={VER}">' + (f'<link rel="stylesheet" href="ios.css?v={VER}">' if ios else '') + extra +
             '</head>')
 
+_CH = re.compile(r'<section class="card"([^>]*)><div class="ch">(.*?)</div>')
+def _deblob(b):
+    def r(mo):
+        attrs, h = mo.group(1), mo.group(2)
+        if 'hidden' in attrs:
+            return mo.group(0)
+        dw = re.search(r' data-when="[^"]*"', attrs)
+        return '<div class="sh2"%s>%s</div><section class="card"%s>' % (dw.group(0) if dw else '', h, attrs)
+    return _CH.sub(r, b)
+
 def page(name, title, body, script='', ios=False, cls='', extra_head=''):
-    html = head(title, ios, extra_head) + f'<body class="{cls}">' + body + f'<script src="m.js?v={VER}"></script>' + (f'<script>{script}</script>' if script else '') + '</body></html>\n'
+    html = head(title, ios, extra_head) + f'<body class="{cls}">' + _deblob(body) + f'<script src="m.js?v={VER}"></script>' + (f'<script>{script}</script>' if script else '') + '</body></html>\n'
     # Explicit UTF-8: the pages declare it, and Python would otherwise use the platform's
     # default encoding, which on Windows is cp1252 and mangles “ ” ’ · → in the copy.
     open(os.path.join(OUT, name), 'w', encoding='utf-8', newline='\n').write(html)
@@ -529,11 +539,12 @@ M.onState(function(s){stop();
 page('done.html', 'Your scored call is complete', body=(
  CTOP + cbar(4, 'Done') +
  '<main class="pg">'
- '<div class="ph"><span class="ok" style="width:40px;height:40px;margin-bottom:12px"><svg viewBox="0 0 12 12" style="width:20px;height:20px"><path d="m2.5 6.3 2.2 2.2L9.5 3.7"/></svg></span><h1>Your scored call is complete</h1><p>Recorded and sent to Northwind’s hiring team. Dana writes to you by Tue, Nov 24.</p></div>'
+ '<div class="ph"><h1>That’s everything, Sam</h1><p>Recorded and sent to Northwind’s hiring team.</p></div>'
+ '<div class="stat green"><span class="lb">Dana writes to you by</span><span class="n">Nov 24</span><span class="sub">With the decision and your call notes</span></div>'
  '<section class="card"><div class="ch"><h2>What happens next</h2></div>'
  '<div class="row" style="align-items:flex-start">' + OK + '<div class="tx"><b>Scored call finished</b><small>Today, 9:12 am · 7 minutes with Jordan Ellis</small></div></div>'
  '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>A person reviews your call</b><small>Marcus Lee listens and decides. This week.</small></div></div>'
- '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>Dana writes to you</b><small>The decision and your call notes. By Tue, Nov 24.</small></div></div></section>'
+ '</section>'
  '<a class="card row" href="notes.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Your practice notes</b><small>Yours to keep. Northwind never sees them.</small></div>' + I['chev'] + '</a>'
  # outcome.html is the candidate's last screen and no page linked to it: it could only be reached
  # with the tour arrow or index.html?all. In the story it is six days away, so it is offered as
@@ -613,13 +624,17 @@ page('join.html', 'Join the role', body=(
 page('home.html', 'Home', body=(
  MTOP() +
  '<main class="pg">'
- '<div class="ph"><h1>Good afternoon, Marcus</h1><p id="sum">3 calls to rate and 2 decisions to make.</p></div>'
- '<section class="card"><div class="ch"><h2>Calls to rate</h2><span class="meta" id="nr">3</span></div><div id="torate"></div></section>'
- '<section class="card"><div class="ch"><h2>Decisions to make</h2><span class="meta" id="nd">2</span></div><div id="todec"></div></section>'
+ '<div class="ph"><h1>Good afternoon, Marcus</h1></div>'
+ '<div class="duo">'
+ '<a class="stat blue" href="review.html"><span class="lb">Calls to rate</span><span class="n" id="sn1">3</span><span class="sub" id="sb1">Newest 9:12 am</span></a>'
+ '<a class="stat beige" href="review.html?s=rated"><span class="lb">Decisions</span><span class="n" id="sn2">2</span><span class="sub">Oldest Nov 12</span></a>'
+ '</div>'
+ '<section class="card"><div class="ch"><h2>Calls to rate</h2></div><div id="torate"></div></section>'
+ '<section class="card"><div class="ch"><h2>Decisions to make</h2></div><div id="todec"></div></section>'
  # A call PM couldn't score. There is nothing to rate, so it sits outside "Calls to rate".
  '<a class="card row" href="review.html?s=failed" style="border-top:1px solid var(--line)"><div class="tx"><b>Tomas Vrba’s call couldn’t be scored</b><small>Nothing to rate. His link is open again.</small></div>' + I['chev'] + '</a>'
  '<a class="card row" href="shortlist.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Shortlist</b><small>9 recommended of 39 who finished</small></div>' + I['chev'] + '</a>'
- '<div class="ban info">' + I['laptop'] + '<div>Interview setup, invites and the candidates table are on a laptop. On your phone you can rate and decide.</div></div>'
+ '<p class="foot">Interview setup, invites and the candidates table are on a laptop. On your phone you rate and decide.</p>'
  '</main>'),
  script="""var R=M.get('rate-sam'),D=M.get('dec');
 var torate=[['sam','Sam Rivera','Finished today, 9:12 am'],['ama','Ama Owusu','Finished today, 8:55 am'],['priya','Priya Nair','Finished yesterday, 3:27 pm']].filter(function(x){return !(x[0]==='sam'&&R)});
@@ -627,8 +642,8 @@ var todec=[['ben','Ben Carter','You said Lean yes · Nov 12'],['theo','Theo Gran
 function row(x,href){return '<a class="row" href="'+href+'"'+(x[0]==='sam'?'':' data-note="In this prototype, Sam Rivera’s call is the one you can open."')+'><span class="av">'+x[1].split(' ').map(function(w){return w[0]}).join('')+'</span><div class="tx"><b>'+x[1]+'</b><small>'+x[2]+'</small></div>"""+I['chev'].replace('"','\\"')+"""</a>';}
 document.getElementById('torate').innerHTML=torate.length?torate.map(function(x){return row(x,x[0]==='sam'?'review.html':'#')}).join(''):'<div class="cb muted">Nothing to rate.</div>';
 document.getElementById('todec').innerHTML=todec.map(function(x){return row(x,x[0]==='sam'?'review.html?s=rated':'#')}).join('');
-document.getElementById('nr').textContent=torate.length;document.getElementById('nd').textContent=todec.length;
-document.getElementById('sum').textContent=torate.length+' call'+(torate.length===1?'':'s')+' to rate and '+todec.length+' decision'+(todec.length===1?'':'s')+' to make.';""")
+document.getElementById('sn1').textContent=torate.length;document.getElementById('sn2').textContent=todec.length;
+document.getElementById('sb1').textContent=torate.length?'Newest '+torate[0][2].replace('Finished today, ','').replace('Finished yesterday, ',''):'All rated';""")
 
 SL = [
  ('sam','Sam Rivera','Strongest at discovery',(7.0,8.0),'Nov 17'),
@@ -941,46 +956,6 @@ else{a.setAttribute('href','../home.html?desktop=1');a.textContent='Open the des
 # ----------------------------------------------------------------------
 # Editorial-direction drafts (compare against home.html and done.html).
 # Not in m.js SCREENS, so they carry no tour strip. Delete once decided.
-page('draft-home.html', 'Home (editorial draft)', body=(
- MTOP() +
- '<main class="pg">'
- '<div class="ph"><h1>Good afternoon, Marcus</h1></div>'
- '<div class="duo">'
- '<a class="stat blue" href="review.html"><span class="lb">Calls to rate</span><span class="n">3</span><span class="sub">Newest 9:12 am</span></a>'
- '<a class="stat beige" href="review.html?s=rated"><span class="lb">Decisions</span><span class="n">2</span><span class="sub">Oldest Nov 12</span></a>'
- '</div>'
- '<section class="card"><div class="ch"><h2>Calls to rate</h2></div>'
- '<a class="row" href="review.html"><span class="av">SR</span><div class="tx"><b>Sam Rivera</b><small>Finished today, 9:12 am</small></div>' + I['chev'] + '</a>'
- '<a class="row" href="#" data-note="In this prototype, Sam Rivera\u2019s call is the one you can open."><span class="av">AO</span><div class="tx"><b>Ama Owusu</b><small>Finished today, 8:55 am</small></div>' + I['chev'] + '</a>'
- '<a class="row" href="#" data-note="In this prototype, Sam Rivera\u2019s call is the one you can open."><span class="av">PN</span><div class="tx"><b>Priya Nair</b><small>Finished yesterday, 3:27 pm</small></div>' + I['chev'] + '</a></section>'
- '<section class="card"><div class="ch"><h2>Decisions to make</h2></div>'
- '<a class="row" href="#" data-note="In this prototype, Sam Rivera\u2019s call is the one you can open."><span class="av">BC</span><div class="tx"><b>Ben Carter</b><small>You said Lean yes \u00b7 Nov 12</small></div>' + I['chev'] + '</a>'
- '<a class="row" href="#" data-note="In this prototype, Sam Rivera\u2019s call is the one you can open."><span class="av">TG</span><div class="tx"><b>Theo Grant</b><small>You said Lean no \u00b7 Nov 12</small></div>' + I['chev'] + '</a></section>'
- '<a class="card row" href="review.html?s=failed" style="border-top:1px solid var(--line)"><div class="tx"><b>Tomas Vrba\u2019s call couldn\u2019t be scored</b><small>Nothing to rate. His link is open again.</small></div>' + I['chev'] + '</a>'
- '<a class="card row" href="shortlist.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Shortlist</b><small>9 recommended of 39 who finished</small></div>' + I['chev'] + '</a>'
- '<p class="foot">Interview setup, invites and the candidates table are on a laptop.</p>'
- '</main>'))
-
-page('draft-done.html', 'Your scored call is complete (editorial draft)', body=(
- CTOP + cbar(4, 'Done') +
- '<main class="pg">'
- '<div class="ph"><h1>That\u2019s everything, Sam</h1><p>Recorded and sent to Northwind\u2019s hiring team.</p></div>'
- '<div class="stat green"><span class="lb">Dana writes to you by</span><span class="n">Nov 24</span><span class="sub">With the decision and your call notes</span></div>'
- '<section class="card"><div class="ch"><h2>What happens next</h2></div>'
- '<div class="row" style="align-items:flex-start">' + OK + '<div class="tx"><b>Scored call finished</b><small>Today, 9:12 am \u00b7 7 minutes with Jordan Ellis</small></div></div>'
- '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>A person reviews your call</b><small>Marcus Lee listens and decides. This week.</small></div></div>'
- '</section>'
- '<a class="card row" href="notes.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Your practice notes</b><small>Yours to keep. Northwind never sees them.</small></div>' + I['chev'] + '</a>'
- '<a class="card row" href="outcome.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Prototype: skip ahead to Dana\u2019s reply</b><small>What Sam gets on Mon, Nov 23.</small></div>' + I['chev'] + '</a>'
- '<section class="card"><div class="ch"><h2>One question</h2><span class="meta">Goes to PM, never to Northwind</span></div><div class="cb">'
- '<p class="ink2">How fair did this interview feel?</p>'
- '<div class="seg" style="grid-template-columns:repeat(5,1fr);margin-top:10px" id="fair">' + ''.join('<button type="button" aria-pressed="false">%d</button>' % n for n in range(1, 6)) + '</div>'
- '<div style="display:flex;justify-content:space-between;margin-top:6px" class="small muted"><span>Not fair</span><span>Very fair</span></div>'
- '<p class="small" id="fairok" hidden style="margin-top:10px;color:var(--success-text)">Thanks. That goes to PM only.</p></div></section>'
- '<p class="foot">Your recording is kept 12 months, then deleted. Only the hiring team at Northwind hears it.</p>'
- '</main>'),
- script="""document.querySelectorAll('#fair button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#fair button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});document.getElementById('fairok').hidden=false;};});""")
-
 # index.html is hand-written, not generated here, but it loads m.css too. It was left on a
 # stamp from months earlier, so the phone tour's front door served stale CSS while every
 # generated screen beside it was current. Restamp it from the same VER.
