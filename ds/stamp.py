@@ -19,8 +19,12 @@ import hashlib, glob, io, os, re, sys
 ASSET = re.compile(r'(<(?:script\s+src|link\s+rel="stylesheet"\s+href)=")([a-z0-9][a-z0-9.\-]*\.(?:js|css))(?:\?v=[0-9a-f]+)?(")')
 
 def digest(path):
-    with open(path, 'rb') as fh:
-        return hashlib.md5(fh.read()).hexdigest()[:8]
+    # Normalise line endings before hashing. git autocrlf rewrites them on checkout, so
+    # hashing raw bytes gave one stamp on Windows and another for the bytes GitHub Pages
+    # actually serves, and a fresh one again after every merge.
+    with open(path, "rb") as fh:
+        body = fh.read().replace(bytes([13, 10]), bytes([10]))
+    return hashlib.md5(body).hexdigest()[:8]
 
 def run(check=False):
     cache, changed, stale = {}, [], []
