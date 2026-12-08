@@ -36,7 +36,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.35;str
 .steps .cd-step.cd-locked{cursor:not-allowed;color:var(--faint)}
 .steps .cd-step.cd-locked:hover{background:var(--sub);color:var(--mute)}
 .steps .cd-lk{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;margin-left:-2px}
-.ctop .help{justify-self:end;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--field);color:var(--ink);font-size:var(--fs-md);text-decoration:none}
+.ctop .help{grid-column:3;justify-self:end;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--field);color:var(--ink);font-size:var(--fs-md);text-decoration:none}
 .ctop .help:hover{background:var(--hover-solid)}
 
 /* ---------- frame, header, body grid ---------- */
@@ -233,3 +233,14 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.35;str
 .cd-fbr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .cd-thx{margin-top:12px;padding:10px 12px;border-radius:var(--r-md);background:var(--green);color:var(--greenT);font-size:var(--fs-sm);line-height:18px}
 .cd-thx .cd-textbtn{color:var(--greenT);margin-top:4px}
+
+/* Every other candidate page is sent to m/ below 810px, but 404.html and invalid.html load no
+   proto.js, so they are the two that actually render at this width: a broken or expired invite
+   opened on a phone. Without this they were laid out 1200px wide in a 375px viewport. */
+@media (max-width:810px){
+  body{min-width:0}
+  .cd-frame{padding:16px 16px 40px}
+  .cd-body{grid-template-columns:minmax(0,1fr)}
+  .cd-body.cd-callb{height:auto}
+  .cd-ph h1{white-space:normal}
+}

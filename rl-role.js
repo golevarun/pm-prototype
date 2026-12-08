@@ -33,7 +33,19 @@
   var R=D[req];
   if(!R){var nr=RL.newRoles().filter(function(x){return x.req===req;})[0];
     if(nr){R={t:nr.t,st:'draft',loc:nr.loc||'',pub:null,hm:nr.hm||'Not set',hmIni:(nr.hm||'?').split(' ').map(function(w){return w[0]}).join(''),hmRole:'Hiring manager',next:'Finish interview setup and publish',buyers:[],skills:[],len:'7 minutes',diff:'Medium',auto:'Not set up'};}
-    else{req='117';R=D['117'];}}
+    else{
+      /* An unknown req used to render Req 117 in silence, so the address bar and the page named
+         different roles and nothing said which one you were looking at. */
+      var m=document.querySelector('.main');
+      if(m)m.innerHTML='<div class="ph"><div class="crumb"><a href="roles.html">Roles</a></div>'+
+        '<div class="ph-row"><h1>No role with req '+UI.esc(req)+'</h1></div></div>'+
+        '<div class="wrap"><section class="card"><div class="cb">'+
+        '<p>Either the number is wrong or the role was removed. Open the roles list to find it.</p>'+
+        '<a class="btn" href="roles.html" style="margin-top:12px;display:inline-block">All roles</a>'+
+        '</div></section></div>';
+      document.title='Role not found · PM';
+      return;
+    }}
   /* published from interview setup in this demo */
   if(R.st==='draft'&&PMStore.isLive(req)){R=Object.assign({},R,{st:'live',pub:'Nov 17',enr:0,prac:0,notice:0,fin:0,rec:0,adv:0,invited:0,stopped:0,withdrew:0,today:0,weeks:[['Nov 16',0]],next:'Invite candidates from the applicant tracker',auto:req==='120'?'Invite SDR Outbound applicants':'Invite after phone screen'});}
   /* invites sent from PM in this demo */

@@ -43,13 +43,13 @@
       'On a phone, Home shows only what Marcus can do there: calls to rate and decisions to make.'],
     ['shortlist.html','Hiring manager','Marcus sees the shortlist','Tue, Nov 17','12:32',
       'Cards in place of the desktop table. Calls he hasn’t rated come first, by name, with PM’s score hidden, so the order doesn’t give the score away.'],
-    ['review.html','Hiring manager','Marcus listens and rates Sam’s call','Tue, Nov 17','12:33',
-      'The player stays pinned while the transcript scrolls. He rates before he sees PM’s score. Saving the rating shows the ranges and the moments behind them.',
+    ['review.html','Hiring manager','Marcus works through a call','Tue, Nov 17','12:33',
+      'The player stays pinned while the transcript scrolls. He rates before he sees PM’s score. Saving the rating shows the ranges and the moments behind them. The third state is a different call, one PM could not score.',
       [['blind','Before rating'],['rated','After rating'],['failed','Couldn’t be scored']]],
     ['compare.html','Hiring manager','Marcus compares two calls','Tue, Nov 17','12:38',
       'Two rated calls side by side, with the moments where they differ most. It stays shut until he has rated two, so PM’s ranges can’t colour a rating he hasn’t made.',
       [['gated','One rated'],['ready','Two rated']]],
-    ['decide.html','Hiring manager','Marcus advances Sam','Tue, Nov 17','12:41',
+    ['decide.html','Hiring manager','Marcus records the decision','Tue, Nov 17','12:41',
       'One sheet names the decision and who made it. A decline needs a reason, which only the hiring team sees. Dana sends the message to Sam.',
       [['adv','Advance'],['dec','Decline']]]
   ];

@@ -191,4 +191,30 @@
     [0,1,2].forEach(function(i){kvs[i].children[1].textContent=vals[i];});done();UI.toast('Saved sending settings. New invites and reminders use them.');
   });
   function done(){var b=q('#bySendEdit');b.textContent='Edit';b.classList.remove('yellow');var c=q('#bySendCancel');if(c)c.remove();}
+
+  /* ---------- section nav ---------- */
+  /* The sections sit inside #stScroll, so a plain #hash moves nothing: the browser has no reason
+     to scroll an inner container. "Integrations" in the sidebar foot of every other page links
+     here with #integrations, and it used to land on Team with nothing to show it had worked. */
+  (function(){
+    var scroller=q('#stScroll'),links=[].slice.call(qa('[data-st]'));
+    if(!scroller||!links.length)return;
+    function mark(id){links.forEach(function(a){
+      var on=a.getAttribute('data-st')===id;
+      a.classList.toggle('on',on);
+      if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');
+    });}
+    function show(id,smooth){
+      var sec=id&&document.getElementById(id);
+      if(!sec)return false;
+      scroller.scrollTo({top:Math.max(0,sec.offsetTop-12),behavior:smooth?'smooth':'auto'});
+      mark(id);return true;
+    }
+    links.forEach(function(a){a.addEventListener('click',function(e){
+      var id=a.getAttribute('data-st');
+      if(show(id,true)){e.preventDefault();history.replaceState(null,'','#'+id);}
+    });});
+    addEventListener('hashchange',function(){show((location.hash||'').slice(1),true);});
+    if(!show((location.hash||'').slice(1),false))mark('team');
+  })();
 })();

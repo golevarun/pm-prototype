@@ -482,6 +482,7 @@ page('scored.html', 'Scored call', body=(
  '<div class="cb2"><button class="rb" id="mute" aria-label="Mute" aria-pressed="false">' + I['mic'] + '</button><span id="mutel">Mute</span></div>'
  '<div class="cb2"><button class="rb end" data-sheet="endsh" aria-label="End call">' + I['phone'] + '</button>End</div>'
  '<div class="cb2"><button class="rb on" id="cc" aria-label="Captions" aria-pressed="true">' + I['cc'] + '</button>Captions</div></div>'
+ '<div class="bbar" data-when="dropped"><a class="btn ghost block" href="done.html">End the call and see what happens next</a></div>'
  '<div class="bbar" data-when="last"><a class="btn pri block" href="done.html">Finish</a></div>'
  '<div class="sheet" id="endsh" role="dialog" aria-label="End the scored call"><div class="grab"></div><div class="sh"><h2>End the scored call?</h2></div>'
  '<div class="sb"><p class="ink2">You can’t call again. Jordan has time for about <b id="left">3 minutes</b> more.</p></div>'
@@ -508,6 +509,10 @@ page('done.html', 'You’re done', body=(
  '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>A person reviews your call</b><small>Marcus Lee, the hiring manager, listens and makes the decision. This week.</small></div></div>'
  '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>Dana writes to you</b><small>With the decision and notes from your call. By Tue, Nov 24.</small></div></div></section>'
  '<a class="card row" href="notes.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Your practice notes</b><small>Yours to keep. Northwind never sees them.</small></div>' + I['chev'] + '</a>'
+ # outcome.html is the candidate's last screen and no page linked to it: it could only be reached
+ # with the tour arrow or index.html?all. In the story it is six days away, so it is offered as
+ # what it is - skipping ahead.
+ '<a class="card row" href="outcome.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Prototype: skip ahead to Dana’s reply</b><small>What Sam gets on Mon, Nov 23.</small></div>' + I['chev'] + '</a>'
  '<section class="card"><div class="ch"><h2>One question</h2><span class="meta">Goes to PM, never to Northwind</span></div><div class="cb">'
  '<p class="ink2">How fair did this interview feel?</p>'
  '<div class="seg" style="grid-template-columns:repeat(5,1fr);margin-top:10px" id="fair">' + ''.join(f'<button type="button" aria-pressed="false">{n}</button>' for n in range(1, 6)) + '</div>'
@@ -646,7 +651,8 @@ CMP = json.dumps([
 ])
 page('compare.html', 'Compare', body=(
  MTOP('shortlist.html', 'Compare', 'Account Executive, Mid-Market', bell=False) +
- '<main class="pg">'
+ # has-bar: there is a fixed .bbar below, and without the gutter the closing banner sat behind it.
+ '<main class="pg has-bar">'
  # ----- gated: fewer than two rated -----
  '<div data-when="gated"><div class="ph"><h1>Compare two calls</h1><p>Side by side, with the moments behind each range.</p></div></div>'
  '<div data-when="gated" class="ban info">' + I['lock'] + '<div><b>Rate two calls first</b>'
@@ -735,7 +741,7 @@ page('review.html', 'Sam Rivera’s call', body=(
  MTOP('shortlist.html', 'Sam Rivera', 'Nov 17, 9:05 am · 7 min with Jordan Ellis', bell=False) +
  '<div data-when="blind rated" style="position:sticky;top:var(--stick,56px);z-index:15;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px" id="player">'
  '<button class="rb" id="pb" style="width:44px;height:44px;flex:none" aria-label="Play">' + I['play'] + '</button>'
- '<div style="flex:1;min-width:0"><div id="wave" style="display:flex;align-items:center;gap:2px;height:28px;position:relative;cursor:pointer"></div></div>'
+ '<div style="flex:1;min-width:0"><div id="wave" role="slider" tabindex="0" aria-label="Seek the recording" aria-valuemin="0" style="display:flex;align-items:center;gap:2px;height:28px;position:relative;cursor:pointer"></div></div>'
  '<span class="mono small" id="pt" style="flex:none;width:44px;text-align:right">00:00</span>'
  '<button class="btn sm" id="sp" style="flex:none;min-width:48px" aria-label="Playback speed">1×</button></div>'
  '<main class="pg" style="padding-bottom:260px" id="pgm">'
@@ -760,7 +766,7 @@ page('review.html', 'Sam Rivera’s call', body=(
  '</main>'
  '<div class="bbar" data-when="failed"><a class="btn pri block" href="home.html">Back to home</a>'
  '<p class="hint">His link is open again. There’s no rating to give.</p></div>'
- '<div class="bbar" data-when="blind"><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="small">Your rating</b><button class="link small" data-sheet="notesh" style="font-weight:var(--fw-regular)" id="notel">Add a note</button></div>'
+ '<div class="bbar" data-when="blind"><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="small">Your rating</b><button class="link small" data-sheet="notesh" style="font-weight:var(--fw-regular);min-height:44px;display:inline-flex;align-items:center" id="notel">Add a note</button></div>'
  '<div class="seg" id="rate">' + ''.join(f'<button type="button" data-r="{k}" aria-pressed="false">{v}</button>' for k, v in [('no','No'),('lno','Lean no'),('lyes','Lean yes'),('yes','Yes')]) + '</div>'
  '<button class="btn pri block" id="save" disabled>Save rating and see PM’s score</button></div>'
  '<div class="bbar" data-when="rated"><div class="btns"><a class="btn" href="decide.html?s=dec">Decline</a><a class="btn pri" href="decide.html">Advance to final round</a></div><p class="hint" id="dline"></p></div>'
@@ -771,7 +777,11 @@ page('review.html', 'Sam Rivera’s call', body=(
 var MO=[['03:12','Discovery','Asked what happened to the last tool before pitching anything.'],['05:40','Handling doubt','Offered to let drivers flag roads, tied to Jordan’s own story.'],['06:55','Getting a next step','Booked a follow-up with the ops manager for Tuesday.']];
 var SK=[['Discovery',40,[7.5,8.5]],['Handling doubt',35,[6.5,7.5]],['Getting a next step',25,[7.0,8.0]]];
 var RL={no:'No',lno:'Lean no',lyes:'Lean yes',yes:'Yes'};
-document.documentElement.style.setProperty('--stick',(document.body.classList.contains('m-stripped')?52:52)+'px');
+/* Measure the bar rather than guess: this was (m-stripped?52:52), and the bar is 57px, so the
+   player's top edge slid 5px under it. */
+(function(){function stick(){var b=document.querySelector('.abar');
+ document.documentElement.style.setProperty('--stick',(b?Math.round(b.getBoundingClientRect().height):57)+'px');}
+ stick();addEventListener('resize',stick);})();
 function sec(s){var p=s.split(':');return +p[0]*60+ +p[1]}
 function mm(n){n=Math.round(n);return (n<600?'0':'')+Math.floor(n/60)+':'+(n%%60<10?'0':'')+n%%60}
 var wave=document.getElementById('wave');wave.innerHTML=WAVE.map(function(h){return '<i style="flex:1;height:'+h+'%%;border-radius:var(--r-xs);background:var(--track)"></i>'}).join('');
@@ -784,6 +794,13 @@ function upd(){var p=Math.floor(t/D*WAVE.length);[].forEach.call(wave.children,f
 function play(force){if(on&&!force){on=false;clearInterval(tm);upd();return;}on=true;clearInterval(tm);tm=setInterval(function(){t+=1;if(t>=D){t=D;on=false;clearInterval(tm);}upd();},1000/sp);upd();}
 document.getElementById('pb').onclick=function(){play()};
 wave.onclick=function(e){var r=wave.getBoundingClientRect();t=Math.max(0,Math.min(D,(e.clientX-r.left)/r.width*D));upd();};
+/* role="slider" has to answer the arrow keys, or the recording is mouse-only. */
+wave.setAttribute('aria-valuemax',String(D));
+wave.onkeydown=function(e){var step=e.key==='PageUp'||e.key==='PageDown'?30:5,d=0;
+ if(e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='PageUp')d=step;
+ else if(e.key==='ArrowLeft'||e.key==='ArrowDown'||e.key==='PageDown')d=-step;
+ else if(e.key==='Home')d=-D;else if(e.key==='End')d=D;else return;
+ e.preventDefault();t=Math.max(0,Math.min(D,t+d));upd();};
 document.getElementById('sp').onclick=function(){sp=sp===1?1.5:sp===1.5?2:1;this.textContent=sp+'×';if(on)play(true);};
 var pick=null,rb=[].slice.call(document.querySelectorAll('#rate button')),save=document.getElementById('save');
 rb.forEach(function(b){b.onclick=function(){pick=b.getAttribute('data-r');rb.forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});save.disabled=false;}});
@@ -819,6 +836,10 @@ var FTR=[['00:05','Jordan','Jordan Ellis. Go ahead.'],
  ['02:44','Tomas','Thanks, that’s useful. Before I say anything about us — if a driver could flag a road and the plan changed that day, would that'],
  ['gap','The buyer’s audio stops here at 03:02. PM waited, then ended the call at 03:28.'],
  ['03:16','Tomas','Jordan? I can’t hear you. I’ll hold on.']];
+var HEAD=(function(){var h=document.querySelector('.abar .who');
+ return {b:h.querySelector('b').textContent,s:h.querySelector('small').textContent,t:document.title};})();
+function restoreHead(){var h=document.querySelector('.abar .who');
+ h.querySelector('b').textContent=HEAD.b;h.querySelector('small').textContent=HEAD.s;document.title=HEAD.t;}
 function drawF(){var h=document.querySelector('.abar .who');h.querySelector('b').textContent='Tomas Vrba';
  h.querySelector('small').textContent='Nov 16 · 3 min of 7 with Jordan Ellis';
  document.title='Tomas Vrba’s call · PM on a phone';
@@ -827,6 +848,7 @@ function drawF(){var h=document.querySelector('.abar .who');h.querySelector('b')
   return '<div class="row" style="align-items:flex-start;min-height:0;padding:10px 16px"><span class="mono small muted" style="width:40px;flex:none;padding-top:1px">'+l[0]+'</span><span class="tx"><b class="small" style="font-weight:var(--fw-strong)">'+(l[1]==='Jordan'?'Jordan (AI buyer)':'Tomas')+'</b><span class="small ink2" style="display:block;margin-top:2px">'+l[2]+'</span></span></div>';}).join('');}
 M.onState(function(s){
  if(s==='failed'){on=false;clearInterval(tm);drawF();return;}
+ restoreHead();
  if(s==='rated'){if(!M.get('rate-sam'))M.set('rate-sam','yes');reveal();}else{pick=null;rb.forEach(function(x){x.classList.remove('on')});save.disabled=true;}drawTr();});
 if(M.get('rate-sam')&&!new URLSearchParams(location.search).has('s'))setTimeout(function(){M.state('rated')},0);""") % (TRJS.replace('"Discovery"', '"Discovery"'), json.dumps(WAVE), json.dumps(I['pause']), json.dumps(I['play'])))
 

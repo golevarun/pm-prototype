@@ -181,10 +181,24 @@
   }
   document.querySelectorAll('.side .grp').forEach(function(g){
     g.setAttribute('role','button');g.setAttribute('tabindex','0');
-    g.addEventListener('click',function(){
+    function toggle(){
+      /* Collapsed, the sub links are display:none and these headings are plain divs, which left
+         Home as the only place anyone could go. Someone reaching for a group there means to open
+         the sidebar, so do that instead of toggling a group they cannot see. */
+      if(app&&app.classList.contains('ui-collapsed')){
+        app.classList.remove('ui-collapsed');store('pm-side','0');
+        if(col)col.setAttribute('aria-label','Collapse sidebar');
+        return;
+      }
       var shut=g.classList.toggle('ui-shut');var n=g.nextElementSibling;
       while(n&&n.classList.contains('sub')){if(!n.classList.contains('on'))n.classList.toggle('ui-hide',shut);n=n.nextElementSibling;}
-    });
+      g.setAttribute('aria-expanded',String(!shut));
+    }
+    g.setAttribute('aria-expanded',String(!g.classList.contains('ui-shut')));
+    g.addEventListener('click',toggle);
+    /* It carries role="button", so Enter and Space have to work. The search field below already
+       wires its own keydown; these did not. */
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
   });
   var SEARCH=[
     ['Screen','Home','home.html'],['Screen','Roles','roles.html'],['Screen','Candidates','all-candidates.html'],['Screen','Shortlists','shortlists.html'],
@@ -240,8 +254,13 @@
     /* A Reviewer (the hiring manager) has no admin settings to open, so the menu doesn't offer
        them. data-persona is set by the pages he can reach. */
     var reviewer=document.body.getAttribute('data-persona')==='reviewer';
-    var acct=reviewer?[]:[{label:'Your settings',go:'settings.html'},{label:'Notification settings',go:'settings.html#notifications'}];
-    av.addEventListener('click',function(){menu(av,[{header:who+' · Northwind Routing'}].concat(acct,[{label:'Help and docs',onClick:function(){modal({title:'Help',body:'<p>This is a prototype of PM. Use the step bar at the bottom of the screen to walk through the main flow, or open any screen from the sidebar.</p>'})}},{sep:true},{label:'Reset demo data',onClick:function(){confirmBox('Reset demo data?','Decisions, accommodation answers, invites, new roles, buyers, automation changes and settings go back to how the story starts. This can\'t be undone.','Reset demo data',function(){if(window.PMStore)PMStore.reset();else{try{localStorage.clear();sessionStorage.clear();}catch(e){}}location.reload();},true);}},{label:'Sign out',go:'signin.html'}]));});
+    /* No 'Notification settings': it pointed at settings.html#notifications, and settings.html
+       has no such section (team, integrations, notice, accommodations, retention, audit,
+       sending). A menu item that goes nowhere is worse than one that isn't offered. */
+    var acct=reviewer?[]:[{label:'Your settings',go:'settings.html'}];
+    function openMenu(){menu(av,[{header:who+' · Northwind Routing'}].concat(acct,[{label:'Help and docs',onClick:function(){modal({title:'Help',body:'<p>This is a prototype of PM. Use the step bar at the bottom of the screen to walk through the main flow, or open any screen from the sidebar.</p>'})}},{sep:true},{label:'Reset demo data',onClick:function(){confirmBox('Reset demo data?','Decisions, accommodation answers, invites, new roles, buyers, automation changes and settings go back to how the story starts. This can\'t be undone.','Reset demo data',function(){if(window.PMStore)PMStore.reset();else{try{localStorage.clear();sessionStorage.clear();}catch(e){}}location.reload();},true);}},{label:'Sign out',go:'signin.html'}]));}
+    av.addEventListener('click',openMenu);
+    av.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openMenu();}});
   }
   /* ---------- Candidate side ---------- */
   UI.byText('Questions? Write to Dana').forEach(function(b){
