@@ -27,7 +27,7 @@
   var STEPS=[
     ['home.html','Recruiter','Dana opens PM','Tue, Nov 17'],
     ['new-role.html','Recruiter','Dana creates the role from the applicant tracker','Mon, Oct 26'],
-    ['setup.html','Recruiter','Dana sets up the interview','Mon, Oct 26'],
+    ['setup.html','Recruiter','Dana writes the rubric and sets up the interview','Mon, Oct 26'],
     ['automation.html','Recruiter','Dana checks the invite automation','Tue, Oct 27'],
     ['email.html','Candidate','Sam gets the invite','Mon, Nov 2'],
     ['consent.html','Candidate','Sam reads the notice and agrees','Tue, Nov 3'],
@@ -37,6 +37,7 @@
     ['scored.html','Candidate','Sam takes the scored call','Tue, Nov 17'],
     ['done.html','Candidate','Sam is done and knows when he\'ll hear back','Tue, Nov 17'],
     ['candidates.html','Recruiter','Dana sees Sam finished and handles requests','Tue, Nov 17'],
+    ['call-review.html','Hiring manager','Marcus rates Sam’s call before any score is shown','Tue, Nov 17'],
     ['compare.html','Hiring manager','Marcus compares Sam and Priya','Tue, Nov 17'],
     ['shortlist.html','Hiring manager','Marcus reviews and advances Sam','Tue, Nov 17'],
     ['outcome-email.html','Candidate','Sam hears back from Dana','Tue, Nov 17']
