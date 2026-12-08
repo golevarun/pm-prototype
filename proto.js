@@ -43,21 +43,58 @@
   ];
   var file=(location.pathname.split('/').pop()||'index.html');if(file==='index.html')file='home.html';
   var i=-1;for(var k=0;k<STEPS.length;k++){if(STEPS[k][0]===file)i=k;}
+  /* The bar's geometry is fixed, not content-driven. It used to be a centred pill whose width
+     came from the step caption, so a long caption ("Dana creates the role from the applicant
+     tracker") made a wide bar and a short one ("Dana opens PM") a narrow one -- and because the
+     pill was centred, BOTH arrows slid horizontally on every step. You had to hunt for Next each
+     time. Now every cell has a declared width and only the caption flexes, so the arrows, the
+     separator and "On a phone" sit at the same x on all 15 steps.
+
+     The bar also owns a lane at the bottom of the viewport rather than floating over the page.
+     It used to hover at bottom:58px above a full-height app shell, so it covered whatever a page
+     put at its own bottom -- on new-role.html it sat on top of the "Selected: ..." line and the
+     Cancel / Create role buttons. Shrinking the shell by the lane height means no page can ever
+     render underneath it, on any screen, without per-page padding. */
+  var LANE=64;
   var css=document.createElement('style');
-  css.textContent='.protobar{position:fixed;left:50%;transform:translateX(-50%);bottom:58px;z-index:100;display:flex;align-items:center;gap:4px;padding:4px;border-radius:var(--r-lg);background:var(--primary-hover);color:var(--on-primary);font-family:var(--font);font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1;box-shadow:var(--shadow-menu)}'+
-  '.protobar a{color:var(--on-primary);text-decoration:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--r-md)}.protobar a:hover{background:var(--on-dark-hover)}'+
-  '.protobar .t{padding:0 10px;color:var(--track);white-space:nowrap}.protobar .t b{color:var(--on-primary);font-weight:var(--fw-strong)}.protobar .pd{display:inline-block;margin-right:10px;padding:3px 7px;border-radius:var(--r-box);background:var(--on-dark-hover);color:var(--on-primary);font-weight:var(--fw-strong)}.protobar .sep{width:1px;height:16px;background:var(--on-dark-active)}'+
+  css.textContent=
+  '.protobar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:100;'+
+    'display:grid;grid-template-columns:36px 100px 86px minmax(0,1fr) 88px 1px auto;align-items:center;gap:4px;'+
+    'width:880px;max-width:calc(100vw - 32px);height:40px;padding:0 4px;'+
+    'border-radius:var(--r-lg);background:var(--primary-hover);color:var(--on-primary);'+
+    'font-family:var(--font);font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1;'+
+    'box-shadow:var(--shadow-menu)}'+
+  /* Each control fills its own grid cell, so the hit area is the same on every step too. */
+  '.protobar a{color:var(--on-primary);text-decoration:none;display:grid;place-items:center;'+
+    'height:32px;padding:0 8px;border-radius:var(--r-md);white-space:nowrap}'+
+  '.protobar a:hover{background:var(--on-dark-hover)}'+
   '.protobar .dis{opacity:.35;pointer-events:none}'+
-  '.ptoast{position:fixed;left:50%;bottom:106px;transform:translateX(-50%) translateY(6px);z-index:101;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-md);padding:8px 12px;font-family:var(--font);font-size:var(--fs-md);font-weight:var(--fw-regular);line-height:18px;box-shadow:0 6px 20px var(--line2);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}.ptoast.on{opacity:1;transform:translateX(-50%)}'+
+  /* Tabular figures: without them "Step 1 of 15" and "Step 10 of 15" are different widths and
+     the caption after them twitches as you page through. */
+  '.protobar .pd{display:grid;place-items:center;height:24px;border-radius:var(--r-box);'+
+    'background:var(--on-dark-hover);color:var(--on-primary);font-weight:var(--fw-strong);'+
+    'font-variant-numeric:tabular-nums;white-space:nowrap}'+
+  '.protobar .st{color:var(--track);font-variant-numeric:tabular-nums;white-space:nowrap}'+
+  '.protobar .st b{color:var(--on-primary);font-weight:var(--fw-strong)}'+
+  '.protobar .cap{color:var(--track);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}'+
+  '.protobar .sep{width:1px;height:16px;background:var(--on-dark-active);justify-self:center}'+
+  /* The lane. .app is a 100vh grid in all 28 recruiter pages' inline CSS; this rule is injected
+     after those blocks, so it wins without editing 28 files. Everything else scrolls the body. */
+  '.app{height:calc(100vh - ' + LANE + 'px)}'+
+  'body.pb-lane{padding-bottom:' + LANE + 'px}'+
+  '.ptoast{position:fixed;left:50%;bottom:' + (LANE + 12) + 'px;transform:translateX(-50%) translateY(6px);z-index:101;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-md);padding:8px 12px;font-family:var(--font);font-size:var(--fs-md);font-weight:var(--fw-regular);line-height:18px;box-shadow:0 6px 20px var(--line2);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}.ptoast.on{opacity:1;transform:translateX(-50%)}'+
   '.off{color:var(--disabled)!important;cursor:default}.off:hover{background:transparent!important}';
   document.head.appendChild(css);
   var bar=document.createElement('nav');bar.className='protobar';bar.setAttribute('aria-label','Prototype steps');
   var prev=i>0?STEPS[i-1]:null,next=i>=0&&i<STEPS.length-1?STEPS[i+1]:null;
   bar.innerHTML=
     '<a class="'+(prev?'':'dis')+'" href="'+(prev?prev[0]:'#')+'" aria-label="Previous step">←</a>'+
-    '<span class="t">'+(i>=0?'<span class="pd">'+STEPS[i][3]+'</span>Step <b>'+(i+1)+'</b> of '+STEPS.length+' · '+STEPS[i][1]+' · '+STEPS[i][2]:'Prototype')+'</span>'+
-    '<a class="'+(next?'':'dis')+'" href="'+(next?next[0]:'#')+'">'+(next?'Next →':'End')+'</a>'+
+    '<span class="pd">'+(i>=0?STEPS[i][3]:'Prototype')+'</span>'+
+    '<span class="st">'+(i>=0?'Step <b>'+(i+1)+'</b> of '+STEPS.length:'')+'</span>'+
+    '<span class="cap">'+(i>=0?STEPS[i][1]+' · '+STEPS[i][2]:'')+'</span>'+
+    '<a class="'+(next?'':'dis')+'" href="'+(next?next[0]:'#')+'" aria-label="Next step">'+(next?'Next →':'End')+'</a>'+
     '<span class="sep"></span><a href="m/" title="The candidate and hiring manager screens on a phone">On a phone</a>';
+  if(!document.querySelector('.app'))document.body.classList.add('pb-lane');
   document.body.appendChild(bar);
   var t=document.createElement('div');t.className='ptoast';t.setAttribute('role','status');document.body.appendChild(t);var tm;
   window.protoNote=function(msg){t.textContent=msg;t.classList.add('on');clearTimeout(tm);tm=setTimeout(function(){t.classList.remove('on')},2200);};
@@ -71,21 +108,4 @@
     e.preventDefault();protoNote('Not part of this prototype yet.');
   });
 
-  /* Keep the step bar from covering the end of scrolling content. The bar is pinned to the viewport,
-     so the gutter has to be real padding on whatever scrolls. The earlier version only padded inner
-     panels that already overflowed, and most screens scroll the page itself, so the last line of
-     compare.html sat under the bar. Measure what the bar actually covers instead of guessing, and
-     re-measure on resize because the bar wraps at narrow widths. */
-  function clearBar(){
-    var need=Math.ceil(window.innerHeight-bar.getBoundingClientRect().top+12);
-    var els=[document.body].concat([].slice.call(document.querySelectorAll('.main *, body > *')));
-    els.forEach(function(el){
-      if(el===bar||el===t)return;
-      var cs=getComputedStyle(el);
-      if(el!==document.body&&cs.overflowY!=='auto'&&cs.overflowY!=='scroll')return;
-      if(el.dataset.pbBase==null)el.dataset.pbBase=parseFloat(cs.paddingBottom)||0;
-      el.style.paddingBottom=(parseFloat(el.dataset.pbBase)+need)+'px';
-    });
-  }
-  clearBar();setTimeout(clearBar,300);window.addEventListener('resize',clearBar);
 })();

@@ -253,7 +253,11 @@ body.m-framed{background:var(--chip);min-height:100vh;overflow:hidden}
 @media (max-width:1180px){.m-framed .m-list{display:none}.m-framed .m-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,.4fr)}}
 
 /* tour strip (phone): a thin dark bar at the very top */
-.m-strip{position:relative;z-index:25;display:flex;align-items:center;gap:4px;height:32px;padding:0 4px;background:var(--primary-hover);color:var(--on-primary);font-size:var(--fs-sm);line-height:16px}
+/* Sticky, not relative. The strip is body's first child, so as a relative box it scrolled
+   away with the page: the back and next arrows ended up at a different height on every
+   screen, and on a long one they were off-screen entirely until you scrolled back to the
+   top. Pinned to the top of the viewport they are in one place the whole way down. */
+.m-strip{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:4px;height:32px;padding:0 4px;background:var(--primary-hover);color:var(--on-primary);font-size:var(--fs-sm);line-height:16px}
 .m-strip a,.m-strip button{height:32px;min-width:40px;display:grid;place-items:center;color:var(--on-primary);text-decoration:none;border-radius:var(--r-sm)}
 .m-strip a.dis{opacity:.3;pointer-events:none}
 .m-strip .s-t{flex:1;min-width:0;display:flex;flex-direction:row;gap:6px;align-items:center;justify-content:center;height:32px;white-space:nowrap;overflow:hidden}
@@ -266,7 +270,8 @@ body.m-framed{background:var(--chip);min-height:100vh;overflow:hidden}
 .m-stmenu .t-st button{height:36px;padding:0 12px;border-radius:var(--r-pill);border:1px solid var(--line2);font-size:var(--fs-md)}
 .m-stmenu .t-st button.on{background:var(--ink);color:var(--on-primary);border-color:var(--ink)}
 .m-stmenu a{font-size:var(--fs-md);color:var(--ink2)}
-.m-stripped .abar{top:0}
+/* The screen's own sticky header parks under the strip, not behind it. */
+.m-stripped .abar{top:32px}
 .m-view>*,.pg>*{flex-shrink:0}
 .m-framed .bbar{padding-bottom:28px}
 .m-framed .cctl{padding-bottom:36px}
