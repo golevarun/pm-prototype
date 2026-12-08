@@ -139,7 +139,7 @@ page('notice.html', 'How this interview works', body=(
  '<div class="kv"><span>Scored call</span><b>One call, 7 minutes. Opens Mon, Nov 16.</b></div>'
  '<div class="kv"><span>Who decides</span><b>Marcus Lee, the hiring manager, with Dana Whitfield</b></div>'
  '<div class="kv"><span>Your recording</span><b>Kept 12 months, then deleted. Ask Dana to delete it sooner.</b></div></section>'
- '<a class="card row" href="ask.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Ask for an adjustment</b><small>Extra time, captions, a text version or a person</small></div>' + I['chev'] + '</a>'
+ '<a class="card row" href="ask.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Request an accommodation</b><small>Extra time, captions, a text version or a person</small></div>' + I['chev'] + '</a>'
  '<p class="foot">Interview run with PM for Northwind Routing.</p>'
  '</main>'
  '<div class="bbar"><label class="ck" id="okl"><input type="checkbox" id="ok"><span>I’ve read this and I agree to take the scored call.</span></label>'
@@ -148,10 +148,10 @@ page('notice.html', 'How this interview works', body=(
 function u(){M.gate(go,ok.checked);l.classList.toggle('on',ok.checked);if(ok.checked)M.set('agreed',1);}
 ok.checked=!!M.get('agreed');ok.onchange=u;u();""")
 
-page('ask.html', 'Ask for an adjustment', body=(
+page('ask.html', 'Request an accommodation', body=(
  CTOP + cbar(0, 'Step 1 of 4 · Notice') +
  '<main class="pg has-bar">'
- '<div class="ph"><h1>Ask for an adjustment</h1><p>It doesn’t affect your score. Marcus never sees it.</p></div>'
+ '<div class="ph"><h1>Request an accommodation</h1><p>It doesn’t affect your score. Marcus never sees it.</p></div>'
  '<div data-when="form" class="cks" role="group" aria-label="What you need">'
  '<label class="ck"><input type="checkbox" name="a" value="Extra time"><span>Extra time on the scored call<small>Up to 5 more minutes</small></span></label>'
  '<label class="ck on"><input type="checkbox" name="a" value="Live captions" checked><span>Live captions<small>On every call, practice and scored</small></span></label>'
@@ -465,7 +465,7 @@ page('ready.html', 'Before your scored call', body=(
  CTOP + cbar(2, 'Step 3 of 4 · Scored call') +
  '<main class="pg has-bar">'
  '<div class="ph"><div class="tags"><span class="tag dark">Scored</span><span class="tag">One attempt</span></div><h1>Before your scored call</h1><p>Up to 7 minutes with Jordan.</p></div>'
- '<section class="card"><div class="ch"><h2>Quick checks</h2><span class="meta">Tick each one</span></div><div class="cb cks">'
+ '<section class="card"><div class="ch"><h2>Quick checks</h2><span class="meta">Check each one</span></div><div class="cb cks">'
  '<label class="ck"><input type="checkbox" class="rq"><span>I’m somewhere quiet</span></label>'
  '<label class="ck"><input type="checkbox" class="rq"><span>My phone has enough battery</span></label>'
  '<label class="ck"><input type="checkbox" class="rq"><span>Do Not Disturb is on<small>An incoming call ends this one</small></span></label>'
@@ -478,10 +478,10 @@ page('ready.html', 'Before your scored call', body=(
  '<div class="kv"><span>Captions</span><b>On. Dana approved them Nov 4.</b></div></section>'
  '</main>'
  '<div class="bbar"><button class="btn pri block" id="hold" style="position:relative;overflow:hidden" disabled><span id="fill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:var(--success)"></span><span style="position:relative" id="holdt">Hold to start your scored call</span></button>'
- '<p class="hint" id="hint">Tick the four checks first.</p></div>'),
+ '<p class="hint" id="hint">Check all four first.</p></div>'),
  script="""var rq=[].slice.call(document.querySelectorAll('.rq')),hold=document.getElementById('hold'),fill=document.getElementById('fill'),hint=document.getElementById('hint'),ht=document.getElementById('holdt');
 rq.forEach(function(r){r.onchange=u});
-function u(){var n=rq.filter(function(r){r.closest('.ck').classList.toggle('on',r.checked);return r.checked}).length;hold.disabled=n<4;hint.textContent=n<4?'Tick the four checks first.':'Press and hold for a second. Letting go cancels.';}
+function u(){var n=rq.filter(function(r){r.closest('.ck').classList.toggle('on',r.checked);return r.checked}).length;hold.disabled=n<4;hint.textContent=n<4?'Check all four first.':'Press and hold for a second. Letting go cancels.';}
 u();var st=null,raf;
 function down(e){if(hold.disabled)return;e.preventDefault();st=performance.now();ht.textContent='Keep holding…';(function f(){var p=Math.min(1,(performance.now()-st)/1200);fill.style.width=(p*100)+'%';if(p>=1){location.href='scored.html';return;}raf=requestAnimationFrame(f);})();}
 function up(){if(st==null)return;cancelAnimationFrame(raf);st=null;fill.style.width='0';ht.textContent='Hold to start your scored call';}
