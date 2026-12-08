@@ -464,10 +464,12 @@ td.act{text-align:right}
           </div>
           <div class="card in-kpi">
             <div class="in-kl">Hiring manager agreement</div>
-            <div class="in-kv"><span id="kAgr">89%</span></div>
+            <div class="in-kv"><span id="kAgr">89%</span><span class="tag beige" style="margin-left:8px">3 to review</span></div>
             <div class="in-km" id="kAgrM">8 of 9 advanced candidates were in the top 9</div>
             <div class="in-kbar"><i id="kAgrBar" style="width:89%"></i></div>
-            <div class="in-kf" id="kAgrF">Req 114 has no advances yet · debrief Thu, Nov 19</div>
+            <!-- The number had nothing behind it. The 11% is the interesting part: those are
+                 the calls where a Reviewer and PM read the same anchor differently. -->
+            <div class="in-kf" id="kAgrF">Req 114 has no advances yet · debrief Thu, Nov 19 · <a href="disagreement.html">Review 3 disagreements</a></div>
           </div>
         </section>
 
@@ -587,7 +589,7 @@ document.addEventListener('click',function(e){if(!e.target.closest('.in-dd'))inC
 document.addEventListener('keydown',function(e){if(e.key==='Escape')inClose()});
 inRender('all');
 </script>
-<script src="store.js?v=82bd9d19"></script><script src="ui.js?v=5b04a768"></script><script src="proto.js?v=fb543eb0"></script>
+<script src="store.js?v=82bd9d19"></script><script src="ui.js?v=5b04a768"></script><script src="proto.js?v=0f37d090"></script>
 <style>
 /* ===== insights wiring (by-) ===== */
 .by-cr{padding:10px 10px 8px}

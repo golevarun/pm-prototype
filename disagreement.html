@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flagged disagreements · Insights · PM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);font-size:var(--fs-md);line-height:20px;color:var(--ink);background:var(--surface);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;flex:none}
+b,strong{font-weight:var(--fw-strong)}
+:focus-visible{outline:2px solid var(--info);outline-offset:1px;border-radius:var(--r-md)}
+
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);height:100vh;min-width:1280px}
+
+/* sidebar */
+.side{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--surface)}
+.side-top{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 12px 0 14px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:var(--fw-strong);font-size:var(--fs-md);letter-spacing:-.01em}
+.logo i{width:18px;height:18px;border-radius:50%;background:var(--brand-dot);display:block}
+.collapse{color:var(--mute);width:24px;height:24px;display:grid;place-items:center;border-radius:var(--r-sm)}
+.nav{flex:1;overflow:auto;padding:0 8px 12px}
+.nav a{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:var(--r-md);color:var(--ink2);text-decoration:none;font-size:var(--fs-md)}
+.nav a:hover{background:var(--hover)}
+.nav a.top{color:var(--ink);font-weight:var(--fw-medium)}
+.nav a.on{background:var(--active);color:var(--ink);font-weight:var(--fw-medium)}
+.nav .grp{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;color:var(--ink2);margin-top:10px}
+.nav .grp .chev{margin-left:auto;color:var(--faint);width:14px;height:14px}
+.nav .sub{padding-left:24px}
+.nav hr{border:0;border-top:1px solid var(--line);margin:8px 6px}
+.side-foot{padding:8px;border-top:1px solid var(--line)}
+.hub{border:1px solid var(--line);border-radius:var(--r-lg);padding:10px 12px;margin-bottom:8px}
+.hub b{display:block;font-weight:var(--fw-medium)}
+.hub .bar{height:4px;border-radius:var(--r-xs);background:var(--chip);margin:8px 0 4px;overflow:hidden}
+.hub .bar i{display:block;height:100%;width:67%;background:var(--success);border-radius:var(--r-xs)}
+.hub small{font-size:var(--fs-sm);color:var(--mute)}
+
+/* topbar */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{height:48px;flex:none;display:grid;grid-template-columns:1fr 470px 1fr;align-items:center;padding:0 12px}
+.search{display:flex;align-items:center;gap:8px;height:32px;border:1px solid var(--line2);border-radius:var(--r-md);padding:0 10px;color:var(--mute);background:var(--surface);box-shadow:var(--shadow-card)}
+.search span{flex:1}
+.kbd{font-size:var(--fs-xs);color:var(--faint);letter-spacing:.06em}
+.tb-r{justify-self:end;display:flex;align-items:center;gap:8px}
+.pill{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--field);font-size:var(--fs-md);white-space:nowrap}
+.btn-dark{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:var(--r-md);background:var(--primary-hover);color:var(--on-primary);font-weight:var(--fw-medium);white-space:nowrap}
+.iconbtn{width:32px;height:32px;display:grid;place-items:center;border-radius:var(--r-md);color:var(--ink2)}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--success-bg);color:var(--success-text);display:grid;place-items:center;font-size:var(--fs-xs);font-weight:var(--fw-strong)}
+
+/* page header */
+.ph{padding:10px 16px 12px 12px;border-bottom:1px solid var(--line);flex:none}
+/* Reserve the scrollbar on both edges. Without this, margin:0 auto inside an
+   overflow-y:auto container centres against a box 15px narrower on one side, so every
+   capped column in the app sat 15px left of where it looked like it should. */
+.content,.hm-scroll,.au-body,.cmp,.nr-scroll{scrollbar-gutter:stable both-edges}
+/* The title is not the thing that should shrink when a header row runs out of room:
+   on fairness.html at 1280 it was, so the h1 wrapped and pushed the page down 24px. */
+.ph-row h1{flex:none;white-space:nowrap}
+/* A page header that ends in a tab row needs no bottom pad: the tabs bring their own.
+   Deciding it from the structure replaced four one-page modifier classes and two inline
+   styles that had drifted to 0, 10 and 12px, so headers no longer differ page to page. */
+.ph:has(.tabs,.by-tabs){padding-bottom:0}
+.ph-row{display:flex;align-items:center;gap:10px;min-height:32px}
+.crumb{display:flex;align-items:center;gap:6px;font-size:var(--fs-md);color:var(--mute)}
+.crumb a{color:var(--mute);text-decoration:none}
+.ph h1{font-size:var(--fs-xl);line-height:28px;font-weight:var(--fw-medium);margin:0;letter-spacing:-.005em}
+.tag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:var(--r-lg);font-size:var(--fs-sm);font-weight:var(--fw-medium);white-space:nowrap}
+.tag.beige{background:var(--beige);color:var(--beigeT)}
+.tag.gray{background:var(--chip);color:var(--ink2)}
+.tag.blue{background:var(--blue);color:var(--blueT)}
+.tag.pink{background:var(--pink);color:var(--pinkT)}
+.tag.green{background:var(--green);color:var(--greenT)}
+.ph-acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:var(--r-md);border:1px solid var(--line2);background:var(--field);font-size:var(--fs-md);white-space:nowrap}
+.btn:hover{background:var(--hover-solid)}
+.btn.sm{height:28px;padding:0 8px;font-size:var(--fs-sm)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--hover)}
+.btn.yellow{background:var(--primary);border-color:var(--primary);color:var(--on-primary);font-weight:var(--fw-medium)}
+.btn.yellow:hover{background:var(--primary-hover)}
+.meta{font-size:var(--fs-sm);color:var(--mute);white-space:nowrap}
+.tabs{display:flex;gap:20px;margin-top:6px}
+.tabs a{padding:8px 2px 9px;color:var(--ink2);text-decoration:none;border-bottom:2px solid transparent;font-size:var(--fs-md)}
+.tabs a.on{color:var(--ink);border-color:var(--ink);font-weight:var(--fw-medium)}
+
+/* body: left panel + content, People-page skeleton */
+.body{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr)}
+.lp{border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}
+.lp-sum{margin:12px;border:1px solid var(--line);border-radius:var(--r-lg);display:grid;grid-template-columns:repeat(3,1fr);padding:4px;gap:4px}
+.lp-sum div{border-radius:var(--r-md);padding:6px 4px;text-align:center}
+.lp-sum div.on{background:var(--info-bg)}
+.lp-sum b{display:block;font-weight:var(--fw-medium);color:var(--ink)}
+.lp-sum span{display:inline-block;margin-top:2px;font-family:var(--mono);font-size:var(--fs-xs);line-height:16px;background:var(--chip);color:var(--ink2);border-radius:var(--r-lg);padding:0 6px}
+.lp-sum div.on span{background:var(--surface)}
+.sec{display:flex;align-items:center;gap:10px;height:52px;padding:0 16px;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:var(--fw-medium)}
+.sec:hover{background:var(--sub)}
+.sec.on{background:var(--sub);box-shadow:inset 2px 0 0 var(--ink)}
+.sec .i{color:var(--ink2)}
+.sec .st{margin-left:auto;display:flex;align-items:center;gap:6px;font-weight:var(--fw-regular);font-size:var(--fs-sm);color:var(--mute)}
+.ok{width:16px;height:16px;border-radius:50%;background:var(--success);display:grid;place-items:center;flex:none}
+.ok svg{width:10px;height:10px;stroke:var(--on-primary);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.todo{width:16px;height:16px;border-radius:50%;border:1.5px dashed var(--disabled);flex:none}
+.lp-foot{margin-top:auto;border-top:1px solid var(--line);padding:12px;display:flex;gap:4px;align-items:center;justify-content:space-between}
+.lp-foot .link{color:var(--mute)}
+
+.content{overflow:auto;background:var(--sub)}
+.wrapc{max-width:1000px;margin:0 auto;padding:16px 24px 48px;display:flex;flex-direction:column;gap:12px}
+.banner{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:var(--r-lg);background:var(--chip);color:var(--ink)}
+.banner .i{margin-top:2px;color:var(--ink2)}
+.banner p{margin:0;color:var(--ink2)}
+.banner .x{margin-left:auto;color:var(--mute)}
+.banner a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+.ch{display:flex;align-items:flex-start;gap:12px;padding:14px 16px 12px}
+.ch h2{font-size:var(--fs-lg);line-height:24px;font-weight:var(--fw-strong);margin:0;display:flex;align-items:center;gap:8px}
+.ch p{margin:0;color:var(--mute)}
+.ch .r{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.cb{padding:0 16px 16px}
+.lab{display:block;font-weight:var(--fw-medium);margin-bottom:6px}
+.lab small{font-weight:var(--fw-regular);color:var(--mute);font-size:var(--fs-sm);margin-left:4px}
+.help{font-size:var(--fs-sm);color:var(--mute);margin-top:6px;line-height:16px}
+
+/* job card */
+.jobgrid{display:grid;grid-template-columns:1.5fr 1.2fr 1fr 1fr;border:1px solid var(--line);border-radius:var(--r-md)}
+.jobgrid>div{padding:10px 12px;border-left:1px solid var(--line);min-width:0}
+.jobgrid>div:first-child{border-left:0}
+.jobgrid small{display:block;font-size:var(--fs-sm);color:var(--mute);line-height:16px;margin-bottom:2px}
+.jobgrid span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sync{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);color:var(--mute);white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--success);flex:none}
+
+/* inputs */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ta{width:100%;min-height:76px;resize:none;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--surface);padding:8px 10px;line-height:20px;box-shadow:var(--shadow-field)}
+.ta:focus{outline:none;border-color:var(--info-line);box-shadow:var(--ring-info)}
+.count{float:right;font-size:var(--fs-sm);color:var(--faint);font-weight:var(--fw-regular)}
+.files{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px dashed var(--line2);border-radius:var(--r-md);background:var(--sub)}
+.file{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--field);font-size:var(--fs-sm)}
+.file .i{width:14px;height:14px;color:var(--ink2)}
+.file em{font-style:normal;color:var(--mute)}
+.files .add{color:var(--ink2);display:inline-flex;align-items:center;gap:6px;margin-left:auto}
+.files .hint{color:var(--mute);font-size:var(--fs-sm)}
+
+/* buyers */
+.buyers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.by{border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.by:hover{border-color:var(--line2)}
+.by .tags{display:flex;gap:6px;flex-wrap:wrap}
+.by .who{display:flex;gap:10px;align-items:center}
+.av{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:var(--fs-sm);font-weight:var(--fw-strong)}
+.av.a1{background:var(--blue);color:var(--info)}.av.a2{background:var(--orange);color:var(--orangeT)}.av.a3{background:var(--success-bg);color:var(--success-text)}
+.by .who b{display:block;font-weight:var(--fw-strong);font-size:var(--fs-md);line-height:20px}
+.by .who small{display:block;font-size:var(--fs-sm);color:var(--mute);line-height:16px}
+.by p{margin:0;color:var(--ink2);font-size:var(--fs-sm);line-height:18px}
+.by .row{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.by .row .meta{margin-right:auto}
+.by.add{border-style:dashed;align-items:center;justify-content:center;color:var(--ink2);min-height:100%}
+
+/* skills table */
+.tbl{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.tr{display:grid;grid-template-columns:40px 150px minmax(0,1fr) 150px 28px;gap:12px;align-items:center;padding:0 12px;min-height:48px;border-top:1px solid var(--line)}
+.tr:first-child{border-top:0}
+.th{min-height:36px;background:var(--sub);font-size:var(--fs-sm);color:var(--mute)}
+.tr .nm{font-weight:var(--fw-medium)}
+.tr .def{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr.off .nm,.tr.off .def{color:var(--faint)}
+.sw{width:28px;height:16px;border-radius:var(--r-pill);background:var(--track);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--surface);box-shadow:var(--shadow-knob)}
+.sw.on{background:var(--ink)}
+.sw.on::after{left:14px}
+.wt{display:flex;align-items:center;gap:8px}
+.wt .bar{flex:1;height:4px;border-radius:var(--r-xs);background:var(--chip);overflow:hidden}
+.wt .bar i{display:block;height:100%;background:var(--ink)}
+.num{width:52px;height:28px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--field);display:flex;align-items:center;justify-content:flex-end;padding:0 8px;font-variant-numeric:tabular-nums;gap:2px}
+.num em{font-style:normal;color:var(--mute)}
+.tr .more{color:var(--mute);width:28px;height:28px;display:grid;place-items:center;border-radius:var(--r-md)}
+.tfoot{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--sub)}
+.tfoot .total{margin-left:auto;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+
+/* call settings */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.select{height:32px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--field);display:flex;align-items:center;padding:0 10px;gap:8px}
+.select .i{margin-left:auto;color:var(--mute);width:14px;height:14px}
+.seg{display:flex;height:32px;border:1px solid var(--line2);border-radius:var(--r-md);padding:2px;background:var(--field);gap:2px}
+.seg span{flex:1;display:grid;place-items:center;border-radius:var(--r-sm);color:var(--ink2)}
+.seg span.on{background:var(--active);color:var(--ink);font-weight:var(--fw-medium)}
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.ck{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-md)}
+.box{width:16px;height:16px;border-radius:var(--r-box);border:1px solid var(--disabled);background:var(--surface);flex:none;display:grid;place-items:center}
+.box.on{background:var(--ink);border-color:var(--ink)}
+.box.on svg{width:10px;height:10px;stroke:var(--on-primary);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.divider{border-top:1px solid var(--line);margin:16px 0}
+
+/* notice */
+.notice{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}
+.doc{border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;background:var(--surface);color:var(--ink2);line-height:20px}
+.doc p{margin:0 0 8px}
+.doc p:last-child{margin:0}
+.doc .ln{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--ink)}
+.facts{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-md)}
+.facts>div{padding:10px 12px;border-top:1px solid var(--line)}
+.facts>div:first-child{border-top:0}
+.facts small{display:block;font-size:var(--fs-sm);color:var(--mute);line-height:16px}
+.facts span{display:flex;align-items:center;gap:6px}
+
+.help-fab{position:fixed;right:12px;bottom:12px;height:28px;display:inline-flex;align-items:center;gap:4px;padding:0 8px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--surface);font-size:var(--fs-sm);box-shadow:0 1px 3px var(--line)}
+
+/* ===== screen 03: candidates table ===== */
+.body3{flex:1;min-height:0;display:grid;grid-template-columns:280px minmax(0,1fr)}
+.fp{border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column}
+.fsum{margin:12px;border:1px solid var(--line);border-radius:var(--r-lg);display:grid;grid-template-columns:repeat(3,1fr);padding:4px;gap:4px}
+.fsum div{border-radius:var(--r-md);padding:6px 4px;text-align:center}
+.fsum div.on{background:var(--info-bg)}
+.fsum b{display:block;font-weight:var(--fw-medium)}
+.fsum span{display:inline-block;margin-top:2px;font-family:var(--mono);font-size:var(--fs-xs);line-height:16px;background:var(--chip);color:var(--ink2);border-radius:var(--r-lg);padding:0 6px}
+.fsum div.on span{background:var(--surface)}
+.acc{border-top:1px solid var(--line)}
+.acc-h{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;font-weight:var(--fw-medium)}
+.acc-h .i{color:var(--ink2)}
+.acc-h .car{margin-left:auto;width:0;height:0;border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-top:5px solid var(--ink2)}
+.acc.open .acc-h .car{transform:rotate(180deg)}
+.acc-h .cnt{margin-left:auto;font-size:var(--fs-sm);color:var(--mute);font-weight:var(--fw-regular)}
+.acc-h .cnt+.car{margin-left:8px}
+.acc-b{padding:0 16px 12px;display:flex;flex-direction:column;gap:2px}
+.opt{display:flex;align-items:center;gap:8px;height:28px;padding:0 4px;border-radius:var(--r-sm)}
+.opt .n{margin-left:auto;font-size:var(--fs-sm);color:var(--mute);font-variant-numeric:tabular-nums}
+.fp-foot{margin-top:auto;border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:8px;justify-content:center;align-items:center}
+.fp-foot .ghost{color:var(--mute)}
+
+.tw{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+/* Shrinkable, not a fixed 240. On the two pages with a 280px filter rail the toolbar
+   overflowed at 1280 and broke into two rows, so its controls lost a common centre. */
+.tbar .srch{display:flex;align-items:center;gap:8px;height:32px;flex:1 1 180px;min-width:0;max-width:240px;border:1px solid var(--line2);border-radius:var(--r-md);padding:0 10px;color:var(--mute);background:var(--surface)}
+.tbar .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.sel-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--sub)}
+.sel-bar .meta{margin-right:8px}
+.sel-bar .btn{opacity:.5}
+.tscroll{flex:1;overflow:auto;min-height:0}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:880px}
+thead th{position:sticky;top:0;z-index:1;background:var(--surface);text-align:left;font-weight:var(--fw-medium);font-size:var(--fs-sm);color:var(--mute);height:36px;padding:0 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th .lk{width:12px;height:12px;vertical-align:-2px;margin-left:4px;color:var(--faint)}
+tbody td{height:52px;padding:0 12px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle}
+tbody tr:hover td{background:var(--row-hover)}
+tbody tr.flag td{background:var(--warn-bg-soft)}
+td.cbx,th.cbx{width:40px;padding:0 0 0 16px}
+.person{display:flex;align-items:center;gap:10px;min-width:0}
+.pav{width:28px;height:28px;border-radius:50%;background:var(--chip);color:var(--ink2);display:grid;place-items:center;font-size:var(--fs-xs);font-weight:var(--fw-strong);flex:none}
+.person b{display:block;font-weight:var(--fw-medium);line-height:18px}
+.person small{display:block;font-size:var(--fs-sm);color:var(--mute);line-height:16px}
+.st{display:inline-flex;align-items:center;gap:6px}
+.st i{width:7px;height:7px;border-radius:50%;flex:none}
+.st.done i{background:var(--ink)}
+.st.live i{background:var(--success);box-shadow:0 0 0 3px var(--success-ring)}
+.st.wait i{background:var(--disabled)}
+.st.warn i{background:var(--warn)}
+.st.stop i{background:transparent;border:1.5px solid var(--disabled)}
+.dim{color:var(--mute)}
+.mono{font-variant-numeric:tabular-nums}
+td.act{text-align:right}
+.stage{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--field);font-size:var(--fs-sm)}
+.req{display:inline-flex;align-items:center;gap:6px}
+.pager{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:var(--surface)}
+.pager .meta{margin-right:auto}
+.pg{width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line2);border-radius:var(--r-md);color:var(--ink2);background:var(--field)}
+.foot-note{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);color:var(--mute)}
+.rl-clk{cursor:pointer}
+.rl-gx{margin-left:auto;border:0;background:none;color:var(--mute);cursor:pointer;font-size:var(--fs-lg);line-height:1}
+.rl-gx:hover{color:var(--ink)}
+.rl-vbar{height:3px;border-radius:var(--r-xs);background:var(--chip);margin-top:6px;overflow:hidden}
+.rl-vbar[hidden]{display:none}
+.rl-vbar i{display:block;height:100%;width:0;background:var(--ink);transition:width .1s linear}
+#rlVoice{cursor:pointer}
+.tc-moodl span{padding:0 2px;border-radius:var(--r-box)}
+.tc-moodl span:hover{background:var(--chip)}
+.tc-mood{cursor:pointer}
+</style>
+<!-- Design tokens: shared with the PM app. Local copy first, live copy from the app second. -->
+<link rel="stylesheet" href="ds/tokens.css"><link rel="stylesheet" href="https://pm-app-one-kappa.vercel.app/ds/tokens.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="side" aria-label="Main navigation">
+    <div class="side-top">
+      <a class="logo" href="home.html" style="text-decoration:none;color:inherit"><i></i>PM</a>
+      <button class="collapse" aria-label="Collapse sidebar"><svg class="i" viewBox="0 0 16 16"><path d="M8.5 4.5 5 8l3.5 3.5M12 4.5 8.5 8l3.5 3.5"/></svg></button>
+    </div>
+    <nav class="nav">
+      <a class="top" href="home.html"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-3.5v-4h-4v4H2.5z"/></svg>Home</a>
+
+      <div class="grp"><svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="4.5" width="11" height="8.5" rx="1.5"/><path d="M5.5 4.5V3.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7v1.3"/></svg>Hiring<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
+      <a class="sub" href="roles.html">Roles</a>
+      <a class="sub" href="all-candidates.html">Candidates</a>
+      <a class="sub" href="shortlists.html">Shortlists</a>
+
+      <div class="grp"><svg class="i" viewBox="0 0 16 16"><path d="M3 9.5V6.5M6 11.5v-7M9 13V3M12 10V6"/></svg>Interviews<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
+      <a class="sub" href="buyers.html">Buyers</a>
+      <a class="sub" href="calls.html">Calls</a>
+      <a class="sub" href="scenarios.html">Scenarios</a>
+
+      <div class="grp"><svg class="i" viewBox="0 0 16 16"><path d="M9 2 4 9h4l-1 5 5-7H8z"/></svg>Tools and automation<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
+      <a class="sub" href="automations.html">Automations</a>
+      <a class="sub on" href="insights.html" aria-current="true">Insights</a>
+      <a class="sub" href="fairness.html">Fairness checks</a>
+    </nav>
+    <div class="side-foot">
+      <div class="hub"><b>Role setup</b><div class="bar"><i style="width:100%"></i></div><small>6 of 6 sections done</small></div>
+      <a class="nav-a" href="settings.html#integrations" style="display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;color:var(--ink);text-decoration:none"><svg class="i" viewBox="0 0 16 16"><path d="M6 3.5h-2a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5v-2M9 2.5h4.5V7M13.5 2.5 7 9"/></svg>Integrations</a>
+      <a class="nav-a" href="settings.html" style="display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;color:var(--ink);text-decoration:none"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v1.7M8 12.5v1.7M1.8 8h1.7M12.5 8h1.7M3.6 3.6l1.2 1.2M11.2 11.2l1.2 1.2M3.6 12.4l1.2-1.2M11.2 4.8l1.2-1.2"/></svg>Admin settings<svg class="i" viewBox="0 0 16 16" style="margin-left:auto;width:14px;height:14px;color:var(--faint)"><path d="m6 4 4 4-4 4"/></svg></a>
+    </div>
+  </aside>
+
+
+  <div class="main">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div></div>
+      <div class="search"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span>Search roles, candidates or calls</span><span class="kbd">⌘ K</span></div>
+      <div class="tb-r">
+        <a class="pill" href="calls.html" style="text-decoration:none;color:inherit">3 calls today</a>
+        <button class="iconbtn" aria-label="Notifications"><svg class="i" viewBox="0 0 16 16"><path d="M4 10.5V7a4 4 0 0 1 8 0v3.5l1 1.5H3zM6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg></button>
+        <span class="avatar" aria-label="Dana Whitfield">DW</span>
+      </div>
+    </header>
+<style>
+/* ===== disagreements (dg-) =====
+   Calls where a Reviewer and PM landed far enough apart that the anchor behind the skill is
+   suspect. The one decision this screen gives the role owner, per call: was the rubric wrong
+   (queue the anchor for rework) or was the rating wrong (close the flag)? Reached from the
+   Hiring manager agreement card on Insights, which until now was a number with nothing behind it. */
+.dg-body{flex:1;min-height:0;overflow:auto}
+.dg-wrap{max-width:1160px;margin:0 auto;padding:16px 24px 72px;display:flex;flex-direction:column;gap:12px}
+.dg-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dg-stat{border:1px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;background:var(--surface)}
+.dg-stat b{display:block;font-size:var(--fs-xxl);line-height:32px;font-weight:var(--fw-medium)}
+.dg-stat small{color:var(--mute)}
+.dg-row{border-top:1px solid var(--line);padding:12px 14px}
+.dg-row:first-child{border-top:0}
+.dg-rh{display:flex;align-items:center;gap:10px}
+.dg-rh b{font-weight:var(--fw-medium)}
+.dg-rh .end{margin-left:auto;display:flex;align-items:center;gap:8px}
+.dg-scale{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px;align-items:center;margin-top:10px}
+.dg-track{position:relative;height:28px;border-radius:var(--r-md);background:var(--chip)}
+.dg-span{position:absolute;top:9px;height:10px;border-radius:var(--r-pill);background:var(--warn-bg)}
+.dg-pin{position:absolute;top:2px;width:2px;height:24px;background:var(--ink)}
+.dg-pin.pm{background:var(--info)}
+.dg-pin i{position:absolute;top:-2px;left:6px;font-style:normal;font-size:var(--fs-xs);color:var(--mute);white-space:nowrap}
+.dg-why{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:8px 10px;border-radius:var(--r-md);background:var(--sub);color:var(--ink2);font-size:var(--fs-sm)}
+.dg-why q{color:var(--ink);font-style:normal}
+.dg-acts{display:flex;gap:8px;margin-top:10px}
+.dg-out{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:9px 11px;border-radius:var(--r-md);font-size:var(--fs-sm)}
+.dg-out.rubric{background:var(--warn-bg);color:var(--warn-text)}
+.dg-out.rating{background:var(--success-bg);color:var(--success-text)}
+.dg-pat{display:grid;grid-template-columns:minmax(0,1fr) 72px 92px;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}
+.dg-pat:first-child{border-top:0}
+.dg-pat span{color:var(--mute)}
+.dg-pat b{font-weight:var(--fw-medium)}
+</style>
+
+    <div class="ph">
+      <div class="crumb"><span>Tools and automation</span><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><a href="insights.html">Insights</a><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><span>Flagged disagreements</span></div>
+      <div class="ph-row">
+        <h1>Flagged disagreements</h1>
+        <span class="tag beige" id="dgTag">3 to review</span>
+        <div class="ph-acts">
+          <span class="meta">All live roles &middot; last 30 days</span>
+          <button class="btn" data-go="insights.html"><svg class="i" viewBox="0 0 16 16"><path d="M10 4 6 8l4 4"/></svg>Back to Insights</button>
+          <button class="btn" id="dgExport" data-js>Export for audit</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dg-body">
+    <div class="dg-wrap">
+
+      <div class="dg-sum">
+        <div class="dg-stat"><b id="dgOpen">3</b><small>Calls waiting on a decision</small></div>
+        <div class="dg-stat"><b>89%</b><small>Reviewer and PM agreement, last 30 days</small></div>
+        <div class="dg-stat"><b>2.0</b><small>Gap at which a call is flagged</small></div>
+        <div class="dg-stat"><b id="dgRework">0</b><small>Anchors queued for rework</small></div>
+      </div>
+
+      <section class="card">
+        <div class="cb" style="display:flex;gap:10px;align-items:flex-start">
+          <svg class="i" viewBox="0 0 16 16" style="color:var(--ink2);margin-top:2px"><circle cx="8" cy="8" r="5.5"/><path d="M8 7.2v3.3M8 5.3v.1"/></svg>
+          <div>
+            <b>A disagreement is a question about the anchor, not about the candidate.</b>
+            <p class="sub" style="margin-top:2px">When a Reviewer and PM read the same call 2 points apart, one of two things is true: the anchor is ambiguous, or the rating missed something. Deciding which is what keeps the rubric honest over time. Nobody&rsquo;s result changes here &mdash; the Reviewer&rsquo;s rating is what counts, and all three of these candidates have already been told.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Flagged calls">
+        <div class="ch"><h2>Calls to review</h2><span class="meta">Widest gap first</span></div>
+        <div id="dgRows"></div>
+      </section>
+
+      <section class="card">
+        <div class="ch"><h2>Where disagreement clusters</h2><span class="meta">All flagged calls, last 90 days</span></div>
+        <div>
+          <div class="dg-pat"><span>Skill</span><span>Flagged</span><span>Mean gap</span></div>
+          <div class="dg-pat"><b>Getting a next step</b><b>7</b><b>2.3</b></div>
+          <div class="dg-pat"><b>Handling doubt</b><b>2</b><b>2.1</b></div>
+          <div class="dg-pat"><b>Discovery</b><b>1</b><b>2.0</b></div>
+        </div>
+        <div class="cb sub" style="border-top:1px solid var(--line)">Seven of ten flagged calls are the same skill. That is the signal that the anchor is the problem rather than any one rating &mdash; and it is the same anchor the rubric check caught before Req 114 went live.</div>
+      </section>
+
+    </div>
+    </div>
+  </div>
+</div>
+<script src="store.js?v=82bd9d19"></script><script src="ui.js?v=5b04a768"></script><script src="proto.js?v=0f37d090"></script>
+<script>
+(function(){
+  /* Three flagged calls. Each carries the Reviewer's rating, PM's range, the skill they split
+     on and the line they read differently. Two are the "next step" anchor that the rubric
+     check also caught; the third is a genuine rating miss, so the screen is not just one
+     answer repeated. */
+  var CALLS=[
+    {id:'c1',who:'Priya Shah',role:'Req 114 · Account Executive, Mid-Market',when:'Nov 14',
+     skill:'Getting a next step',rev:'Marcus Lee',hm:6.5,pmLo:3.5,pmHi:4.5,gap:2.3,
+     line:'I will send some information over and follow up.',
+     note:'Marcus counted the offer to follow up; PM did not, because no date and no person are named. The acceptable band does not say whether an undated offer counts.'},
+    {id:'c2',who:'Dev Kapoor',role:'Req 109 · Account Executive, Enterprise',when:'Nov 12',
+     skill:'Getting a next step',rev:'Alex Romero',hm:7.0,pmLo:4.5,pmHi:5.0,gap:2.2,
+     line:'Let me get something in the diary with your ops lead next week.',
+     note:'Same anchor, a different Reviewer and a different role. "Next week" names a person but not a day; the two readers split on whether that is specific.'},
+    {id:'c3',who:'Bea Lindgren',role:'Req 117 · SDR, Inbound',when:'Nov 9',
+     skill:'Handling doubt',rev:'Marcus Lee',hm:4.0,pmLo:6.0,pmHi:6.5,gap:2.1,
+     line:'That is fair. What would have to be true for it to be worth a look?',
+     note:'Here PM read higher than the Reviewer. The buyer said the concern was answered at 04:12, which is exactly what the anchor asks for; Marcus rated before that line.'}
+  ];
+
+  var OK='<svg class="i" viewBox="0 0 16 16" style="width:13px;height:13px;stroke-width:2"><path d="m4 8.5 2.5 2.5L12 5.5"/></svg>';
+  var BANG='<svg class="i" viewBox="0 0 16 16" style="width:13px;height:13px"><path d="M8 3.2 14 13H2z"/><path d="M8 7v2.4M8 11v.1"/></svg>';
+  var E=window.UI?UI.esc:function(s){return s;};
+  var state={}; CALLS.forEach(function(c){state[c.id]='open';});
+  function find(id){return CALLS.filter(function(c){return c.id===id;})[0];}
+  function pc(v){return (v/10*100)+'%';}
+
+  function row(c){
+    var st=state[c.id];
+    var out='';
+    if(st==='rubric') out='<div class="dg-out rubric">'+BANG+'<span><b>Recorded as a rubric problem.</b> The anchor for '+E(c.skill)+' is queued for rework with the hiring team. '+E(c.who)+'’s result is unchanged, and the rewrite applies from the next call onward.</span></div>';
+    if(st==='rating') out='<div class="dg-out rating">'+OK+'<span><b>Recorded as a rating call, flag closed.</b> The Reviewer’s rating stands and the anchor is left as it is. In the audit log under your name.</span></div>';
+    var acts = st==='open'
+      ? '<div class="dg-acts">'+
+          '<button class="btn yellow" data-js data-rub="'+c.id+'">The anchor is ambiguous</button>'+
+          '<button class="btn" data-js data-rat="'+c.id+'">The rating missed something</button>'+
+          '<a class="btn" href="call-review.html">Open the call</a>'+
+        '</div>'
+      : '';
+    return '<div class="dg-row" id="dg-'+c.id+'">'+
+      '<div class="dg-rh"><b>'+E(c.who)+'</b><span class="tag gray">'+E(c.skill)+'</span>'+
+        '<span class="end"><span class="meta">'+E(c.role)+' · '+E(c.when)+'</span>'+
+        (st==='open'?'<span class="tag beige">'+c.gap.toFixed(1)+' apart</span>':'<span class="tag green">Reviewed</span>')+'</span></div>'+
+      '<div class="dg-scale"><div class="sub">Score on this skill</div>'+
+        '<div class="dg-track">'+
+          '<span class="dg-span" style="left:'+pc(c.pmLo)+';width:'+pc(c.pmHi-c.pmLo)+'"></span>'+
+          '<span class="dg-pin pm" style="left:'+pc((c.pmLo+c.pmHi)/2)+'"><i>PM '+c.pmLo+'–'+c.pmHi+'</i></span>'+
+          '<span class="dg-pin" style="left:'+pc(c.hm)+'"><i>'+E(c.rev.split(' ')[0])+' '+c.hm.toFixed(1)+'</i></span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="dg-why"><div><b>The line they read differently:</b> <q>'+E(c.line)+'</q><br>'+E(c.note)+'</div></div>'+
+      out+acts+
+    '</div>';
+  }
+
+  function draw(){
+    document.getElementById('dgRows').innerHTML=CALLS.map(row).join('');
+    var open=CALLS.filter(function(c){return state[c.id]==='open';}).length;
+    var rework=CALLS.filter(function(c){return state[c.id]==='rubric';}).length;
+    document.getElementById('dgOpen').textContent=String(open);
+    document.getElementById('dgRework').textContent=String(rework);
+    var tag=document.getElementById('dgTag');
+    tag.className='tag '+(open?'beige':'green');
+    tag.textContent=open?(open+' to review'):'All reviewed';
+
+    UI.wire('[data-rub]',function(el){
+      var c=find(el.getAttribute('data-rub'));
+      UI.confirm('Send the '+c.skill + ' anchor back for rework?',
+        'The anchor goes to the hiring team to be rewritten, and every role using it is listed for them. ' + c.who + '’s result does not change — they have already been told — and the new wording applies from the next call onward.',
+        'Queue the anchor',function(){
+          state[c.id]='rubric';draw();
+          UI.toast('Queued the ' + c.skill + ' anchor for rework. It is in the audit log under your name.');});
+    });
+    UI.wire('[data-rat]',function(el){
+      var c=find(el.getAttribute('data-rat'));
+      UI.confirm('Close this flag as a rating call?',
+        'You are saying the anchor is clear and the Reviewer’s reading of this one call is what stands. Nothing about the rubric changes and nothing about ' + c.who + '’s result changes.',
+        'Close the flag',function(){
+          state[c.id]='rating';draw();
+          UI.toast('Closed the flag on ' + c.who + '’s call. It is in the audit log under your name.');});
+    });
+  }
+
+  draw();
+  UI.wire('#dgExport',function(){
+    if(window.UI&&UI.download)
+      UI.download('flagged-disagreements.csv',
+        'Candidate,Role,Date,Skill,Reviewer,Reviewer score,PM low,PM high,Gap,Decision\n'+
+        CALLS.map(function(c){return [c.who,c.role,c.when,c.skill,c.rev,c.hm,c.pmLo,c.pmHi,c.gap,
+          state[c.id]==='open'?'Not yet reviewed':state[c.id]==='rubric'?'Rubric reworked':'Rating stands'].join(',');}).join('\n'));
+    UI.toast('Exported 3 flagged calls with their decisions.');
+  });
+})();
+</script>
+</body></html>

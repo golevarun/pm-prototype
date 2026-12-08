@@ -28,6 +28,7 @@
     ['home.html','Recruiter','Dana opens PM','Tue, Nov 17'],
     ['new-role.html','Recruiter','Dana creates the role from the applicant tracker','Mon, Oct 26'],
     ['setup.html','Recruiter','Dana writes the rubric and sets up the interview','Mon, Oct 26'],
+    ['calibration.html','Recruiter','Dana checks the rubric against PM before go-live','Mon, Oct 26'],
     ['automation.html','Recruiter','Dana checks the invite automation','Tue, Oct 27'],
     ['email.html','Candidate','Sam gets the invite','Mon, Nov 2'],
     ['consent.html','Candidate','Sam reads the notice and agrees','Tue, Nov 3'],
