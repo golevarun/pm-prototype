@@ -55,7 +55,11 @@ b,strong{font-weight:var(--fw-strong)}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--success-bg);color:var(--success-text);display:grid;place-items:center;font-size:var(--fs-xs);font-weight:var(--fw-strong)}
 
 /* page header */
-.ph{padding:10px 16px 0 12px;border-bottom:1px solid var(--line);flex:none}
+.ph{padding:10px 16px 12px 12px;border-bottom:1px solid var(--line);flex:none}
+/* A page header that ends in a tab row needs no bottom pad: the tabs bring their own.
+   Deciding it from the structure replaced four one-page modifier classes and two inline
+   styles that had drifted to 0, 10 and 12px, so headers no longer differ page to page. */
+.ph:has(.tabs,.by-tabs){padding-bottom:0}
 .ph-row{display:flex;align-items:center;gap:10px;min-height:32px}
 .crumb{display:flex;align-items:center;gap:6px;font-size:var(--fs-md);color:var(--mute)}
 .crumb a{color:var(--mute);text-decoration:none}
@@ -336,7 +340,7 @@ td.act{text-align:right}
       <a class="top" href="home.html"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-3.5v-4h-4v4H2.5z"/></svg>Home</a>
 
       <div class="grp"><svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="4.5" width="11" height="8.5" rx="1.5"/><path d="M5.5 4.5V3.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7v1.3"/></svg>Hiring<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
-      <a class="sub on" href="roles.html">Roles</a>
+      <a class="sub on" href="roles.html" aria-current="true">Roles</a>
       <a class="sub" href="all-candidates.html">Candidates</a>
       <a class="sub" href="shortlists.html">Shortlists</a>
 

@@ -55,7 +55,11 @@ b,strong{font-weight:var(--fw-strong)}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--success-bg);color:var(--success-text);display:grid;place-items:center;font-size:var(--fs-xs);font-weight:var(--fw-strong)}
 
 /* page header */
-.ph{padding:10px 16px 0 12px;border-bottom:1px solid var(--line);flex:none}
+.ph{padding:10px 16px 12px 12px;border-bottom:1px solid var(--line);flex:none}
+/* A page header that ends in a tab row needs no bottom pad: the tabs bring their own.
+   Deciding it from the structure replaced four one-page modifier classes and two inline
+   styles that had drifted to 0, 10 and 12px, so headers no longer differ page to page. */
+.ph:has(.tabs,.by-tabs){padding-bottom:0}
 .ph-row{display:flex;align-items:center;gap:10px;min-height:32px}
 .crumb{display:flex;align-items:center;gap:6px;font-size:var(--fs-md);color:var(--mute)}
 .crumb a{color:var(--mute);text-decoration:none}
@@ -286,12 +290,12 @@ td.act{text-align:right}
       <a class="top" href="home.html"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-3.5v-4h-4v4H2.5z"/></svg>Home</a>
 
       <div class="grp"><svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="4.5" width="11" height="8.5" rx="1.5"/><path d="M5.5 4.5V3.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7v1.3"/></svg>Hiring<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
-      <a class="sub" href="roles.html">Roles</a>
+      <a class="sub on" href="roles.html" aria-current="true">Roles</a>
       <a class="sub" href="all-candidates.html">Candidates</a>
       <a class="sub" href="shortlists.html">Shortlists</a>
 
       <div class="grp"><svg class="i" viewBox="0 0 16 16"><path d="M3 9.5V6.5M6 11.5v-7M9 13V3M12 10V6"/></svg>Interviews<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
-      <a class="sub on" href="buyers.html">Buyers</a>
+      <a class="sub" href="buyers.html">Buyers</a>
       <a class="sub" href="calls.html">Calls</a>
       <a class="sub" href="scenarios.html">Scenarios</a>
 
@@ -322,7 +326,6 @@ td.act{text-align:right}
 
 <style>
 /* ===== test-call.html (prefix tc-) ===== */
-.tc-ph{padding-bottom:12px}
 .tc-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:minmax(0,1fr)}
 .tc-left{display:flex;flex-direction:column;min-height:0;background:var(--sub);border-right:1px solid var(--line)}
 .tc-strip{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface);color:var(--ink2)}
@@ -413,7 +416,7 @@ td.act{text-align:right}
 .tc-done .tc-banner{display:flex}
 </style>
 
-    <div class="ph tc-ph" id="tcPh">
+    <div class="ph" id="tcPh">
       <div class="crumb"><a href="roles.html">Roles</a><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><a href="overview.html">Req 114</a><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><a href="setup.html">Interview setup</a><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><span>Test call</span></div>
       <div class="ph-row">
         <h1>Test call with <span class="rl-nm">Rosa Lin</span></h1>

@@ -156,7 +156,20 @@
     if(S.agreed){ok.checked=true;go.disabled=false;}
     ok.addEventListener('change',function(){go.disabled=!ok.checked;});
     go.addEventListener('click',function(){S.agreed=S.agreed||'Nov 3';save();});
-    drawTag();
+    /* The header line used to say "Practice is open now" to everyone, including a candidate who
+       hasn't agreed yet and is looking at a padlock on step 2, and one who has declined. Say what
+       is true of the state the page is actually in. */
+    function drawMeta(){
+      var meta=$('cd-meta');if(!meta)return;
+      var lead='Hi Sam. Here’s what happens, what gets scored and who decides. ';
+      meta.textContent=lead+(S.declined
+        ? 'Nothing opens while you don’t agree, and you can change your mind.'
+        : S.agreed
+          ? 'Practice is open now. Your scored call opens Mon, Nov 16.'
+          : 'Practice opens as soon as you agree below. Your scored call opens Mon, Nov 16.');
+    }
+    drawTag();drawMeta();
+    go.addEventListener('click',drawMeta);
     var acc=$('cd-acc'),boxes=[].slice.call(acc.querySelectorAll('input[type=checkbox]'));
     var send=$('cd-send'),sent=$('sent');send.setAttribute('data-js','');
     var edit=document.createElement('button');edit.type='button';edit.className='cd-textbtn';edit.setAttribute('data-js','');edit.textContent='Change request';edit.hidden=true;sent.after(edit);
@@ -534,6 +547,20 @@
       UI.download('Practice '+p.n+' notes.txt',t,'text/plain');});
     var again=UI.byText('Practice again')[0];
     UI.wire(again,function(){UI.toast('Starting practice '+(S.practices.length+1)+'.');setTimeout(function(){location.href='practice.html';},400);});
+    /* The rail's "what's next" line and its primary button were static, so after the scored call
+       this page offered "Practice as often as you like until your scored call opens" and a yellow
+       Practice again next to a button already reading "Scored call taken". Say where the candidate
+       actually is, and stop pointing at practice as the next thing to do. */
+    function drawRail(){
+      var p=again&&again.closest('.cbd'),line=p&&p.querySelector('p.sub');
+      if(line)line.textContent=S.declined
+        ? 'Nothing opens while you don’t agree to the notice, and you can change your mind.'
+        : S.scoredDone
+          ? 'Your scored call is done. Nothing else is asked of you — see what happens next.'
+          : 'Practice as often as you like until your scored call opens.';
+      if(again)again.classList.toggle('yellow',!S.scoredDone&&!S.declined);
+    }
+    drawRail();hooks.push(drawRail);
     scoredButton($('cd-lbscored'));
   };
 

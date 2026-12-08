@@ -61,7 +61,7 @@
   }
 
   /* ---------- tabs ---------- */
-  var tabs=qa('.be-tabs a'),main=q('.be-main'),wrap=q('.be-wrap');
+  var tabs=qa('.tabs a'),main=q('.be-main'),wrap=q('.be-wrap');
   var vp=document.createElement('div');vp.className='be-wrap by-pane';vp.style.display='none';main.appendChild(vp);
   var gp=document.createElement('div');gp.className='be-wrap by-pane';gp.style.display='none';main.appendChild(gp);
   function show(name){

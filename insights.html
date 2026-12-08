@@ -55,7 +55,11 @@ b,strong{font-weight:var(--fw-strong)}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--success-bg);color:var(--success-text);display:grid;place-items:center;font-size:var(--fs-xs);font-weight:var(--fw-strong)}
 
 /* page header */
-.ph{padding:10px 16px 0 12px;border-bottom:1px solid var(--line);flex:none}
+.ph{padding:10px 16px 12px 12px;border-bottom:1px solid var(--line);flex:none}
+/* A page header that ends in a tab row needs no bottom pad: the tabs bring their own.
+   Deciding it from the structure replaced four one-page modifier classes and two inline
+   styles that had drifted to 0, 10 and 12px, so headers no longer differ page to page. */
+.ph:has(.tabs,.by-tabs){padding-bottom:0}
 .ph-row{display:flex;align-items:center;gap:10px;min-height:32px}
 .crumb{display:flex;align-items:center;gap:6px;font-size:var(--fs-md);color:var(--mute)}
 .crumb a{color:var(--mute);text-decoration:none}
@@ -262,7 +266,6 @@ td.act{text-align:right}
 </style>
 <style>
 /* ===== insights (in-) ===== */
-.in-ph{padding-bottom:10px}
 .in-upd{margin-left:4px}
 .in-dd{position:relative}
 .in-dmeta{margin-left:2px}
@@ -392,7 +395,8 @@ td.act{text-align:right}
     </header>
 
 
-    <div class="ph in-ph">
+    <div class="ph">
+      <div class="crumb"><span>Tools and automation</span><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><span>Insights</span></div>
       <div class="ph-row">
         <h1>Insights</h1>
         <span class="meta in-upd">Northwind Routing · updated 9:14 am</span>

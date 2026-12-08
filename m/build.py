@@ -228,7 +228,7 @@ TEXT_CSS = ('<style>'
 
 page('text-call.html', 'Typed interview', body=(
  CTOP + cbar(2, 'Step 3 of 4 · Scored call') +
- '<main class="pg has-bar" style="padding-bottom:180px">'
+ '<main class="pg has-bar">'
  # ----- before -----
  '<div data-when="before"><div class="ph"><div class="tags"><span class="tag dark">Scored</span><span class="tag">One attempt</span><span class="tag beige">By typing</span></div>'
  '<h1>Your typed interview</h1><p>Jordan writes, you write back. Dana approved this instead of the spoken call.</p></div></div>'
@@ -407,7 +407,7 @@ function status(cls,txt){cst.className='cstat '+(cls||'');cstt.textContent=txt;}
 
 page('practice.html', 'Practice call', body=(
  CTOP + cbar(1, 'Step 2 of 4 · Practice') +
- '<main class="pg" style="padding-bottom:150px">' +
+ '<main class="pg has-bar">' +
  '<div data-when="before" class="ban info">' + I['info'] + '<div><b>Keep this screen open</b>Locking your phone or switching apps ends the call. Turn on Do Not Disturb so a phone call doesn’t cut in.</div></div>'
  '<div data-when="away" class="ban warn">' + I['alert'] + '<div><b>The call ended when you left this screen</b>It stopped at 02:41. Practice doesn’t count, so you can start a new one any time.<button class="btn sm" id="newc">Start a new practice call</button></div></div>'
  '<div data-when="dropped" class="ban warn">' + I['alert'] + '<div><b>The call dropped at 03:05</b>That’s usually a weak connection. Move closer to Wi-Fi and start again. Practice doesn’t count.<button class="btn sm" id="newd">Start again</button></div></div>' + call_ui('practice') +
@@ -474,7 +474,7 @@ hold.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){if(
 
 page('scored.html', 'Scored call', body=(
  CTOP + cbar(2, 'Step 3 of 4 · Scored call') +
- '<main class="pg" style="padding-bottom:150px">' +
+ '<main class="pg has-bar">' +
  '<div data-when="dropped" class="ban warn">' + I['alert'] + '<div><b>The call dropped at 04:12</b>You have one reconnect. Jordan picks up where you left off, and the time you lost doesn’t count.<button class="btn sm pri" id="rec">Reconnect</button></div></div>'
  '<div data-when="last" class="ban danger">' + I['alert'] + '<div><b>The call dropped again at 05:50</b>You’ve used your reconnect, so your call is saved up to here. If the problem was on our side or your connection, write to Dana. She can open another call.<button class="btn sm" id="wd" data-note="Opens a reply to Dana with the time of both drops filled in.">Write to Dana</button></div></div>' + call_ui('scored') +
  '</main>'
@@ -562,7 +562,9 @@ page('join-email.html', 'Marcus is added to the role', ios=True, cls='ios', body
  '</div>' + IOS_TB + '</div>'))
 
 page('join.html', 'Join the role', body=(
- '<header class="abar"><span class="pm"><i></i>PM</span></header>'
+ # The only screen that used to hand-roll its header. Without a .who block the bar came out 52px
+ # against everyone else's 57px, so stepping into the tour shifted every screen below it by 5px.
+ MTOP(title='Join this role', sub='Dana Whitfield invited you', bell=False) +
  '<main class="pg has-bar">'
  '<div class="ph"><h1>Dana Whitfield added you to a role</h1><p>Join to listen to calls, rate them and decide.</p></div>'
  '<section class="card"><div class="kv"><span>Role</span><b>Account Executive, Mid-Market · Northwind Routing</b></div>'
@@ -614,7 +616,7 @@ SL = [
  ('ian','Ian Walsh','Even across skills',(5.0,6.0),'Nov 10'),
 ]
 page('shortlist.html', 'Shortlist', body=(
- MTOP('home.html', 'Shortlist', 'Account Executive, Mid-Market') +
+ MTOP('home.html', 'Shortlist', 'Account Executive, Mid-Market', bell=False) +
  '<main class="pg">'
  '<div class="ph"><h1>Shortlist</h1><p>9 recommended of 39 who finished. Rate a call to see PM’s score for it.</p></div>'
  '<div class="eyebrow" id="h1">Rate first · 3</div><section class="card" id="a"></section>'
@@ -744,7 +746,7 @@ page('review.html', 'Sam Rivera’s call', body=(
  '<div style="flex:1;min-width:0"><div id="wave" role="slider" tabindex="0" aria-label="Seek the recording" aria-valuemin="0" style="display:flex;align-items:center;gap:2px;height:28px;position:relative;cursor:pointer"></div></div>'
  '<span class="mono small" id="pt" style="flex:none;width:44px;text-align:right">00:00</span>'
  '<button class="btn sm" id="sp" style="flex:none;min-width:48px" aria-label="Playback speed">1×</button></div>'
- '<main class="pg" style="padding-bottom:260px" id="pgm">'
+ '<main class="pg has-bar" id="pgm">'
  '<div data-when="blind" class="ban warn">' + I['info'] + '<div><b>Rate before you see PM’s score</b>So your rating is your own. PM’s ranges and moments show after you save.</div></div>'
  '<section class="card" data-when="rated" id="reveal"></section>'
  '<section class="card" data-when="rated"><div class="ch"><h2>Moments behind the scores</h2></div><div id="moms"></div></section>'
@@ -854,7 +856,7 @@ if(M.get('rate-sam')&&!new URLSearchParams(location.search).has('s'))setTimeout(
 
 page('decide.html', 'Decide', body=(
  MTOP('review.html?s=rated', 'Sam Rivera', 'Rated Yes · PM 7.0–8.0 · rank 1', bell=False) +
- '<main class="pg">'
+ '<main class="pg has-bar">'
  '<div class="ph"><h1 data-when="adv">Advance Sam to the final round</h1><h1 data-when="dec">Decline Sam</h1>'
  '<p>Decided by Marcus Lee · Reviewer on this role</p></div>'
  '<section class="card" data-when="dec"><div class="ch"><h2>Reason</h2><span class="meta">Only the hiring team sees this</span></div><div class="cb cks" id="why">'
@@ -864,7 +866,6 @@ page('decide.html', 'Decide', body=(
  '<textarea class="ta" id="msg" style="min-height:168px"></textarea>'
  '<p class="small muted" style="margin-top:8px">It never includes a score or your reason. Dana can edit it before it goes out.</p></div></section>'
  '<section class="card"><div class="kv"><span>Sam’s applicant tracker stage</span><b id="ats">Moves to Final round</b></div><div class="kv"><span>Sam hears back by</span><b>Tue, Nov 24, as promised</b></div></section>'
- '<div style="height:120px"></div>'
  '</main>'
  '<div class="bbar"><button class="btn pri block" id="ok" disabled>Advance Sam</button><a class="btn ghost block" href="review.html?s=rated">Back to the call</a><p class="hint" id="hint" hidden>Pick a reason first.</p></div>'),
  script="""var msg=document.getElementById('msg'),ok=document.getElementById('ok'),hint=document.getElementById('hint'),whyo=document.getElementById('whyo');

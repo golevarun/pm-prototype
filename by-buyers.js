@@ -66,7 +66,7 @@
     n[0].textContent=BY.length;n[1].textContent=BY.filter(function(b){return b.roles.length}).length;n[2].textContent=BY.filter(function(b){return b.status==='draft'}).length;
   };
   window.byClear=function(){st.role='all';st.q='';st.f='all';var i=document.getElementById('bySrch');if(i)i.value='';
-    document.querySelectorAll('.by-tabs button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-f')==='all')});setRoleLbl();byRows();};
+    document.querySelectorAll('.by-tabs button').forEach(function(x){var on=x.getAttribute('data-f')==='all';x.classList.toggle('on',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});setRoleLbl();byRows();};
 
   /* Search box */
   var sb=document.querySelector('.by-srch');

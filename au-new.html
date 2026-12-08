@@ -55,7 +55,11 @@ b,strong{font-weight:var(--fw-strong)}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--success-bg);color:var(--success-text);display:grid;place-items:center;font-size:var(--fs-xs);font-weight:var(--fw-strong)}
 
 /* page header */
-.ph{padding:10px 16px 0 12px;border-bottom:1px solid var(--line);flex:none}
+.ph{padding:10px 16px 12px 12px;border-bottom:1px solid var(--line);flex:none}
+/* A page header that ends in a tab row needs no bottom pad: the tabs bring their own.
+   Deciding it from the structure replaced four one-page modifier classes and two inline
+   styles that had drifted to 0, 10 and 12px, so headers no longer differ page to page. */
+.ph:has(.tabs,.by-tabs){padding-bottom:0}
 .ph-row{display:flex;align-items:center;gap:10px;min-height:32px}
 .crumb{display:flex;align-items:center;gap:6px;font-size:var(--fs-md);color:var(--mute)}
 .crumb a{color:var(--mute);text-decoration:none}
@@ -334,7 +338,7 @@ td.act{text-align:right}
       <a class="sub" href="scenarios.html">Scenarios</a>
 
       <div class="grp"><svg class="i" viewBox="0 0 16 16"><path d="M9 2 4 9h4l-1 5 5-7H8z"/></svg>Tools and automation<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
-      <a class="sub on" href="automations.html">Automations</a>
+      <a class="sub on" href="automations.html" aria-current="true">Automations</a>
       <a class="sub" href="insights.html">Insights</a>
       <a class="sub" href="fairness.html">Fairness checks</a>
     </nav>
@@ -358,7 +362,7 @@ td.act{text-align:right}
       </div>
     </header>
 
-    <div class="ph" style="padding-bottom:12px">
+    <div class="ph">
       <div class="crumb"><a href="automations.html">Automations</a><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><span>New automation</span></div>
       <div class="ph-row" style="margin-top:2px">
         <h1 id="nwTitle">New automation</h1>

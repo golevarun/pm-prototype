@@ -55,7 +55,11 @@ b,strong{font-weight:var(--fw-strong)}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--success-bg);color:var(--success-text);display:grid;place-items:center;font-size:var(--fs-xs);font-weight:var(--fw-strong)}
 
 /* page header */
-.ph{padding:10px 16px 0 12px;border-bottom:1px solid var(--line);flex:none}
+.ph{padding:10px 16px 12px 12px;border-bottom:1px solid var(--line);flex:none}
+/* A page header that ends in a tab row needs no bottom pad: the tabs bring their own.
+   Deciding it from the structure replaced four one-page modifier classes and two inline
+   styles that had drifted to 0, 10 and 12px, so headers no longer differ page to page. */
+.ph:has(.tabs,.by-tabs){padding-bottom:0}
 .ph-row{display:flex;align-items:center;gap:10px;min-height:32px}
 .crumb{display:flex;align-items:center;gap:6px;font-size:var(--fs-md);color:var(--mute)}
 .crumb a{color:var(--mute);text-decoration:none}
@@ -379,7 +383,7 @@ td.act{text-align:right}
     </div>
     <nav class="nav">
       <div class="grp"><svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="4.5" width="11" height="8.5" rx="1.5"/><path d="M5.5 4.5V3.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7v1.3"/></svg>Account Executive<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
-      <a class="sub on" href="shortlist.html" aria-current="page">Shortlist</a>
+      <a class="sub on" href="shortlist.html" aria-current="true">Shortlist</a>
       <a class="sub" href="compare.html">Compare</a>
     </nav>
     <div class="side-foot">
@@ -399,7 +403,7 @@ td.act{text-align:right}
       </div>
     </header>
 
-    <div class="ph" style="padding-bottom:12px">
+    <div class="ph">
       <div class="crumb"><span>Account Executive, Mid-Market</span><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><a href="shortlist.html">Shortlist</a><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><span>Sam Rivera</span></div>
       <div class="ph-row" style="margin-top:2px">
         <h1>Sam Rivera · scored call</h1>

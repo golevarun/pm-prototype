@@ -162,7 +162,27 @@
     if(on){if(el.dataset.gateHref){el.setAttribute('href',el.dataset.gateHref);delete el.dataset.gateHref;}el.removeAttribute('aria-disabled');}
     else{if(el.hasAttribute('href')){el.dataset.gateHref=el.getAttribute('href');el.removeAttribute('href');}el.setAttribute('aria-disabled','true');}
   }
-  window.M={get:get,set:set,reset:reset,state:state,onState:function(fn){subs.push(fn);},toast:toast,sheet:sheet,gate:gate,screens:SCREENS,index:idx,framed:framed,
+  /* One gutter for every screen with a fixed bottom bar. The bars are not one height — the
+     notice's is two rows, review's carries a player — and the four hand-typed paddings that
+     tried to cover that (260/180/150/150px) plus one 120px spacer div had each drifted from
+     the bar they were guarding. Measuring the bar that is actually on screen keeps the last
+     line of a page reachable in every state, including the ones that swap bars. */
+  function gutter(){
+    var h=0;
+    document.querySelectorAll('.bbar,.cctl').forEach(function(b){
+      /* Not offsetParent: a position:fixed element reports null for it, which is every bar here. */
+      if(b.hidden||getComputedStyle(b).display==='none')return;
+      var r=b.getBoundingClientRect();
+      if(r.height)h=Math.max(h,Math.ceil(r.height));
+    });
+    var el=document.documentElement;
+    if(h)el.style.setProperty('--gut',(h+24)+'px');else el.style.removeProperty('--gut');
+  }
+  subs.push(function(){gutter();});
+  addEventListener('resize',gutter);
+  addEventListener('load',gutter);
+
+  window.M={get:get,set:set,reset:reset,state:state,onState:function(fn){subs.push(fn);},toast:toast,sheet:sheet,gate:gate,gutter:gutter,screens:SCREENS,index:idx,framed:framed,
     next:function(){return href(idx+1);},view:view};
 
   /* first state: ?s= if it names one, else the first */
@@ -171,5 +191,6 @@
     if(states)applyState(states.some(function(s){return s[0]===want;})?want:states[0][0]);
     else document.querySelectorAll('[data-when]').forEach(function(el){el.hidden=true;});}
   document.querySelectorAll('[data-when]').forEach(function(el){el.hidden=true;});
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',first);else setTimeout(first,0);
+  function boot(){first();gutter();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 })();

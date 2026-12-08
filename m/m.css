@@ -23,7 +23,10 @@ svg.i.sm{width:16px;height:16px}
 .m-sb{display:none}
 
 /* top bar: candidate side shows the employer, manager side shows PM */
-.abar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+/* 57px, not 52: a bar carrying a 44px back button or avatar comes out 57 on its own, so the
+   two screens with neither (join, the desktop handoff) used to sit 5px shorter and shift
+   everything below them. The floor is now the height the rest of the surface already had. */
+.abar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;min-height:57px;padding:6px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
 .abar .lg{width:24px;height:24px;border-radius:var(--r-sm);background:var(--employer);color:var(--on-primary);display:grid;place-items:center;font-weight:var(--fw-strong);font-size:var(--fs-sm);flex:none}
 .abar .pm{display:flex;align-items:center;gap:6px;font-weight:var(--fw-strong);font-size:var(--fs-lg);letter-spacing:-.01em}
 .abar .pm i{width:14px;height:14px;border-radius:50%;background:var(--brand-dot);display:block}
@@ -46,8 +49,11 @@ svg.i.sm{width:16px;height:16px}
 .prog span{font-size:var(--fs-sm);color:var(--faint);white-space:nowrap;line-height:16px}
 
 /* page */
-.pg{flex:1;padding:16px 12px 24px;display:flex;flex-direction:column;gap:10px;animation:mv-from-r var(--dur-enter) var(--ease-out)}
-.pg.has-bar{padding-bottom:132px}
+/* flex-basis auto, not 0: inside the desktop device frame .m-view is the scroller and .pg is a
+   flex item, so a zero basis let the box stay shorter than its own content and the bottom
+   gutter landed inside the overflow instead of after it — the last card sat under the bar. */
+.pg{flex:1 0 auto;padding:16px 12px 24px;display:flex;flex-direction:column;gap:10px;animation:mv-from-r var(--dur-enter) var(--ease-out)}
+.pg.has-bar{padding-bottom:var(--gut,132px)}
 .ph{padding:4px 4px 6px}
 .ph h1{font-size:var(--fs-xl);line-height:26px;letter-spacing:-.015em;font-weight:var(--fw-strong)}
 .ph h1.big{font-size:var(--fs-2xl);line-height:var(--lh-2xl);letter-spacing:-.02em}
@@ -253,7 +259,6 @@ body.m-framed{background:var(--chip);min-height:100vh;overflow:hidden}
 .m-strip .s-t{flex:1;min-width:0;display:flex;flex-direction:row;gap:6px;align-items:center;justify-content:center;height:32px;white-space:nowrap;overflow:hidden}
 .m-strip .s-t span{color:var(--track);font-size:var(--fs-xs)}
 .m-strip .s-t b{font-weight:var(--fw-medium);overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.m-strip+.m-scr .abar,.m-strip~* .abar{top:40px}
 .m-stmenu{position:absolute;left:8px;right:8px;top:36px;z-index:70;background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-menu);padding:12px;display:flex;flex-direction:column;gap:10px}
 .m-stmenu p{font-size:var(--fs-md);line-height:20px;color:var(--ink2)}
 .m-stmenu .t-st div{display:flex;flex-wrap:wrap;gap:6px}

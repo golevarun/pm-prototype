@@ -55,7 +55,11 @@ b,strong{font-weight:var(--fw-strong)}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--success-bg);color:var(--success-text);display:grid;place-items:center;font-size:var(--fs-xs);font-weight:var(--fw-strong)}
 
 /* page header */
-.ph{padding:10px 16px 0 12px;border-bottom:1px solid var(--line);flex:none}
+.ph{padding:10px 16px 12px 12px;border-bottom:1px solid var(--line);flex:none}
+/* A page header that ends in a tab row needs no bottom pad: the tabs bring their own.
+   Deciding it from the structure replaced four one-page modifier classes and two inline
+   styles that had drifted to 0, 10 and 12px, so headers no longer differ page to page. */
+.ph:has(.tabs,.by-tabs){padding-bottom:0}
 .ph-row{display:flex;align-items:center;gap:10px;min-height:32px}
 .crumb{display:flex;align-items:center;gap:6px;font-size:var(--fs-md);color:var(--mute)}
 .crumb a{color:var(--mute);text-decoration:none}
@@ -403,7 +407,7 @@ td.act{text-align:right}
         </div>
       </div>
       <nav class="by-tabs" aria-label="Buyer filter">
-        <button class="on" data-js data-f="all" onclick="byFilter(this)">All <span class="by-n">5</span></button>
+        <button class="on" aria-current="page" data-js data-f="all" onclick="byFilter(this)">All <span class="by-n">5</span></button>
         <button data-js data-f="use" onclick="byFilter(this)">In use <span class="by-n">5</span></button>
         <button data-js data-f="draft" onclick="byFilter(this)">Drafts <span class="by-n">1</span></button>
       </nav>
@@ -483,7 +487,7 @@ function byRows(f){var h='';BY.forEach(function(b){if(f==='draft'&&b.status!=='d
  h+='<tr data-id="'+b.id+'" class="'+(b.id===byCur?'by-sel':'')+'" onclick="bySel(\''+b.id+'\')"><td><button class="by-who" data-js aria-label="Show '+b.name+'"><span class="by-av '+b.c+'">'+b.ini+'</span><span><b>'+b.name+'</b><small>'+b.role+' · '+b.size+'</small></span></button></td>'+
  '<td>'+byTags(b)+'</td><td>'+b.roles.map(function(r){return r[0]}).join(', ')+'</td><td>'+byStatus(b)+'</td><td class="'+(b.tested==='Never'?'by-dim':'')+'">'+b.tested+'</td></tr>';});
  document.getElementById('byRows').innerHTML=h;}
-function byFilter(el){document.querySelectorAll('.by-tabs button').forEach(function(x){x.classList.remove('on')});el.classList.add('on');byRows(el.getAttribute('data-f'));}
+function byFilter(el){document.querySelectorAll('.by-tabs button').forEach(function(x){x.classList.remove('on');x.removeAttribute('aria-current')});el.classList.add('on');el.setAttribute('aria-current','page');byRows(el.getAttribute('data-f'));}
 var LOCK='<svg class="i" viewBox="0 0 16 16"><rect x="4" y="7.5" width="8" height="6" rx="1"/><path d="M5.5 7.5V5.5a2.5 2.5 0 0 1 5 0v2"/></svg>';
 var CHK='<svg class="i" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"/></svg>';
 function byPanel(b){var d=b.status==='draft';var s='';
