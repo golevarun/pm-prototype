@@ -56,6 +56,13 @@ b,strong{font-weight:var(--fw-strong)}
 
 /* page header */
 .ph{padding:10px 16px 12px 12px;border-bottom:1px solid var(--line);flex:none}
+/* Reserve the scrollbar on both edges. Without this, margin:0 auto inside an
+   overflow-y:auto container centres against a box 15px narrower on one side, so every
+   capped column in the app sat 15px left of where it looked like it should. */
+.content,.hm-scroll,.au-body,.cmp,.nr-scroll{scrollbar-gutter:stable both-edges}
+/* The title is not the thing that should shrink when a header row runs out of room:
+   on fairness.html at 1280 it was, so the h1 wrapped and pushed the page down 24px. */
+.ph-row h1{flex:none;white-space:nowrap}
 /* A page header that ends in a tab row needs no bottom pad: the tabs bring their own.
    Deciding it from the structure replaced four one-page modifier classes and two inline
    styles that had drifted to 0, 10 and 12px, so headers no longer differ page to page. */

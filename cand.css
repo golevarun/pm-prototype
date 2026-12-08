@@ -52,6 +52,8 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.35;str
 .cd-ph-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
 .cd-meta{margin:0;height:20px;font-size:var(--fs-md);line-height:20px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd-body{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:var(--s4);align-items:start}
+/* A page with no rail takes the full width instead of holding 320px open beside itself. */
+.cd-body:not(:has(.cd-rail)){grid-template-columns:minmax(0,1fr)}
 /* page body slides in from the right; cd-cand.js swaps it to the left when the candidate goes back a step (keyframes in ui.js) */
 .cd-body{animation:mv-from-r var(--dur-enter) var(--ease-out)}
 .cd-main,.cd-rail{display:flex;flex-direction:column;gap:12px;min-width:0}

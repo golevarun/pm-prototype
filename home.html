@@ -56,6 +56,13 @@ b,strong{font-weight:var(--fw-strong)}
 
 /* page header */
 .ph{padding:10px 16px 12px 12px;border-bottom:1px solid var(--line);flex:none}
+/* Reserve the scrollbar on both edges. Without this, margin:0 auto inside an
+   overflow-y:auto container centres against a box 15px narrower on one side, so every
+   capped column in the app sat 15px left of where it looked like it should. */
+.content,.hm-scroll,.au-body,.cmp,.nr-scroll{scrollbar-gutter:stable both-edges}
+/* The title is not the thing that should shrink when a header row runs out of room:
+   on fairness.html at 1280 it was, so the h1 wrapped and pushed the page down 24px. */
+.ph-row h1{flex:none;white-space:nowrap}
 /* A page header that ends in a tab row needs no bottom pad: the tabs bring their own.
    Deciding it from the structure replaced four one-page modifier classes and two inline
    styles that had drifted to 0, 10 and 12px, so headers no longer differ page to page. */
@@ -230,7 +237,9 @@ b,strong{font-weight:var(--fw-strong)}
 
 .tw{display:flex;flex-direction:column;min-width:0;min-height:0}
 .tbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
-.tbar .srch{display:flex;align-items:center;gap:8px;height:32px;width:240px;border:1px solid var(--line2);border-radius:var(--r-md);padding:0 10px;color:var(--mute);background:var(--surface)}
+/* Shrinkable, not a fixed 240. On the two pages with a 280px filter rail the toolbar
+   overflowed at 1280 and broke into two rows, so its controls lost a common centre. */
+.tbar .srch{display:flex;align-items:center;gap:8px;height:32px;flex:1 1 180px;min-width:0;max-width:240px;border:1px solid var(--line2);border-radius:var(--r-md);padding:0 10px;color:var(--mute);background:var(--surface)}
 .tbar .r{margin-left:auto;display:flex;gap:8px;align-items:center}
 .sel-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--sub)}
 .sel-bar .meta{margin-right:8px}
@@ -267,9 +276,6 @@ td.act{text-align:right}
 <style>
 .hm-scroll{flex:1;min-height:0;overflow:auto;background:var(--sub);border-top:1px solid var(--line)}
 .hm-col{max-width:960px;margin:0 auto;padding:20px 24px 80px;display:flex;flex-direction:column;gap:12px}
-.hm-title{display:flex;align-items:center;gap:10px;min-height:32px}
-.hm-title h1{font-size:var(--fs-xl);line-height:28px;font-weight:var(--fw-medium);margin:0}
-.hm-title .r{margin-left:auto;display:flex;gap:8px;align-items:center}
 .hm-greet{display:flex;align-items:baseline;gap:10px;padding:2px 0 4px}
 .hm-greet b{font-size:var(--fs-lg);font-weight:var(--fw-strong)}
 .hm-greet span{color:var(--ink2)}
@@ -364,16 +370,23 @@ td.act{text-align:right}
     </header>
 
 
+    <!-- Home used the dashboard column for its own title, so the h1 sat 44px right of and 9px
+         above the title on all 27 other pages - the biggest jump in the app, and on the one
+         hop every visitor makes. It uses the same .ph header as everywhere else now, with the
+         date in the row the other pages give their breadcrumb. -->
+    <div class="ph">
+      <div class="crumb"><span>Tue, Nov 17 · Northwind Routing</span></div>
+      <div class="ph-row">
+        <h1>Home</h1>
+        <div class="ph-acts">
+          <button class="btn" data-go="roles.html"><svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="4.5" width="11" height="8.5" rx="1.5"/><path d="M5.5 4.5V3.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7v1.3"/></svg>All roles</button>
+          <button class="btn yellow" data-go="new-role.html">New role</button>
+        </div>
+      </div>
+    </div>
+
     <div class="hm-scroll">
       <div class="hm-col">
-        <div class="hm-title">
-          <h1>Home</h1>
-          <span class="meta">Tue, Nov 17 · Northwind Routing</span>
-          <div class="r">
-            <button class="btn" data-go="roles.html"><svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="4.5" width="11" height="8.5" rx="1.5"/><path d="M5.5 4.5V3.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7v1.3"/></svg>All roles</button>
-            <button class="btn yellow" data-go="new-role.html">New role</button>
-          </div>
-        </div>
 
         <div class="hm-greet"><b>Good morning, Dana</b><span id="rlGreet">2 candidates are waiting on you, 1 scored call is running, and your debrief with Marcus is Thursday.</span></div>
 

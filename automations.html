@@ -56,6 +56,13 @@ b,strong{font-weight:var(--fw-strong)}
 
 /* page header */
 .ph{padding:10px 16px 12px 12px;border-bottom:1px solid var(--line);flex:none}
+/* Reserve the scrollbar on both edges. Without this, margin:0 auto inside an
+   overflow-y:auto container centres against a box 15px narrower on one side, so every
+   capped column in the app sat 15px left of where it looked like it should. */
+.content,.hm-scroll,.au-body,.cmp,.nr-scroll{scrollbar-gutter:stable both-edges}
+/* The title is not the thing that should shrink when a header row runs out of room:
+   on fairness.html at 1280 it was, so the h1 wrapped and pushed the page down 24px. */
+.ph-row h1{flex:none;white-space:nowrap}
 /* A page header that ends in a tab row needs no bottom pad: the tabs bring their own.
    Deciding it from the structure replaced four one-page modifier classes and two inline
    styles that had drifted to 0, 10 and 12px, so headers no longer differ page to page. */
@@ -230,7 +237,9 @@ b,strong{font-weight:var(--fw-strong)}
 
 .tw{display:flex;flex-direction:column;min-width:0;min-height:0}
 .tbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
-.tbar .srch{display:flex;align-items:center;gap:8px;height:32px;width:240px;border:1px solid var(--line2);border-radius:var(--r-md);padding:0 10px;color:var(--mute);background:var(--surface)}
+/* Shrinkable, not a fixed 240. On the two pages with a 280px filter rail the toolbar
+   overflowed at 1280 and broke into two rows, so its controls lost a common centre. */
+.tbar .srch{display:flex;align-items:center;gap:8px;height:32px;flex:1 1 180px;min-width:0;max-width:240px;border:1px solid var(--line2);border-radius:var(--r-md);padding:0 10px;color:var(--mute);background:var(--surface)}
 .tbar .r{margin-left:auto;display:flex;gap:8px;align-items:center}
 .sel-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--sub)}
 .sel-bar .meta{margin-right:8px}
@@ -267,7 +276,7 @@ td.act{text-align:right}
 <style>
 /* ===== automations list ===== */
 .au-body{flex:1;min-height:0;overflow:auto;background:var(--sub)}
-.au-wrap{max-width:1200px;margin:0 auto;padding:16px 24px 56px;display:flex;flex-direction:column;gap:12px}
+.au-wrap{max-width:1160px;margin:0 auto;padding:16px 24px 56px;display:flex;flex-direction:column;gap:12px}
 .au-sh{display:flex;align-items:center;margin-bottom:8px}
 .au-sh h2{margin:0;font-size:var(--fs-lg);line-height:24px;font-weight:var(--fw-strong)}
 .au-link{margin-left:auto;display:inline-flex;align-items:center;gap:2px;color:var(--ink2);text-decoration:none;font-size:var(--fs-sm)}
