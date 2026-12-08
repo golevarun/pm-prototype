@@ -43,13 +43,13 @@
       'On a phone, Home shows only what Marcus can do there: calls to rate and decisions to make.'],
     ['shortlist.html','Hiring manager','Marcus sees the shortlist','Tue, Nov 17','12:32',
       'Cards in place of the desktop table. Calls he hasn’t rated come first, by name, with PM’s score hidden, so the order doesn’t give the score away.'],
-    ['review.html','Hiring manager','Marcus listens and rates Sam’s call','Tue, Nov 17','12:33',
-      'The player stays pinned while the transcript scrolls. He rates before he sees PM’s score. Saving the rating shows the ranges and the moments behind them.',
+    ['review.html','Hiring manager','Marcus works through a call','Tue, Nov 17','12:33',
+      'The player stays pinned while the transcript scrolls. He rates before he sees PM’s score. Saving the rating shows the ranges and the moments behind them. The third state is a different call, one PM could not score.',
       [['blind','Before rating'],['rated','After rating'],['failed','Couldn’t be scored']]],
     ['compare.html','Hiring manager','Marcus compares two calls','Tue, Nov 17','12:38',
       'Two rated calls side by side, with the moments where they differ most. It stays shut until he has rated two, so PM’s ranges can’t colour a rating he hasn’t made.',
       [['gated','One rated'],['ready','Two rated']]],
-    ['decide.html','Hiring manager','Marcus advances Sam','Tue, Nov 17','12:41',
+    ['decide.html','Hiring manager','Marcus records the decision','Tue, Nov 17','12:41',
       'One sheet names the decision and who made it. A decline needs a reason, which only the hiring team sees. Dana sends the message to Sam.',
       [['adv','Advance'],['dec','Decline']]]
   ];
@@ -154,7 +154,35 @@
   document.addEventListener('click',function(e){var b=e.target.closest('[data-st]');if(b){applyState(b.getAttribute('data-st'));var mn=document.getElementById('m-stmenu');if(mn)mn.hidden=true;}});
 
   var rs=document.getElementById('m-reset');if(rs)rs.onclick=function(e){e.preventDefault();e.stopPropagation();reset();location.href=SCREENS[0][0];};
-  window.M={get:get,set:set,reset:reset,state:state,onState:function(fn){subs.push(fn);},toast:toast,sheet:sheet,screens:SCREENS,index:idx,framed:framed,
+  /* A gated primary action. Dropping the href is what actually disables it: pointer-events only
+     stops the mouse, so a link left in the tab order can still be reached with Tab and fired with
+     Enter, which let a keyboard user past the notice and the mic check. */
+  function gate(el,on){
+    if(!el)return;
+    if(on){if(el.dataset.gateHref){el.setAttribute('href',el.dataset.gateHref);delete el.dataset.gateHref;}el.removeAttribute('aria-disabled');}
+    else{if(el.hasAttribute('href')){el.dataset.gateHref=el.getAttribute('href');el.removeAttribute('href');}el.setAttribute('aria-disabled','true');}
+  }
+  /* One gutter for every screen with a fixed bottom bar. The bars are not one height — the
+     notice's is two rows, review's carries a player — and the four hand-typed paddings that
+     tried to cover that (260/180/150/150px) plus one 120px spacer div had each drifted from
+     the bar they were guarding. Measuring the bar that is actually on screen keeps the last
+     line of a page reachable in every state, including the ones that swap bars. */
+  function gutter(){
+    var h=0;
+    document.querySelectorAll('.bbar,.cctl').forEach(function(b){
+      /* Not offsetParent: a position:fixed element reports null for it, which is every bar here. */
+      if(b.hidden||getComputedStyle(b).display==='none')return;
+      var r=b.getBoundingClientRect();
+      if(r.height)h=Math.max(h,Math.ceil(r.height));
+    });
+    var el=document.documentElement;
+    if(h)el.style.setProperty('--gut',(h+24)+'px');else el.style.removeProperty('--gut');
+  }
+  subs.push(function(){gutter();});
+  addEventListener('resize',gutter);
+  addEventListener('load',gutter);
+
+  window.M={get:get,set:set,reset:reset,state:state,onState:function(fn){subs.push(fn);},toast:toast,sheet:sheet,gate:gate,gutter:gutter,screens:SCREENS,index:idx,framed:framed,
     next:function(){return href(idx+1);},view:view};
 
   /* first state: ?s= if it names one, else the first */
@@ -163,5 +191,6 @@
     if(states)applyState(states.some(function(s){return s[0]===want;})?want:states[0][0]);
     else document.querySelectorAll('[data-when]').forEach(function(el){el.hidden=true;});}
   document.querySelectorAll('[data-when]').forEach(function(el){el.hidden=true;});
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',first);else setTimeout(first,0);
+  function boot(){first();gutter();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 })();

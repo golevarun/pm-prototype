@@ -55,7 +55,18 @@ b,strong{font-weight:var(--fw-strong)}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--success-bg);color:var(--success-text);display:grid;place-items:center;font-size:var(--fs-xs);font-weight:var(--fw-strong)}
 
 /* page header */
-.ph{padding:10px 16px 0 12px;border-bottom:1px solid var(--line);flex:none}
+.ph{padding:10px 16px 12px 12px;border-bottom:1px solid var(--line);flex:none}
+/* Reserve the scrollbar on both edges. Without this, margin:0 auto inside an
+   overflow-y:auto container centres against a box 15px narrower on one side, so every
+   capped column in the app sat 15px left of where it looked like it should. */
+.content,.hm-scroll,.au-body,.cmp,.nr-scroll{scrollbar-gutter:stable both-edges}
+/* The title is not the thing that should shrink when a header row runs out of room:
+   on fairness.html at 1280 it was, so the h1 wrapped and pushed the page down 24px. */
+.ph-row h1{flex:none;white-space:nowrap}
+/* A page header that ends in a tab row needs no bottom pad: the tabs bring their own.
+   Deciding it from the structure replaced four one-page modifier classes and two inline
+   styles that had drifted to 0, 10 and 12px, so headers no longer differ page to page. */
+.ph:has(.tabs,.by-tabs){padding-bottom:0}
 .ph-row{display:flex;align-items:center;gap:10px;min-height:32px}
 .crumb{display:flex;align-items:center;gap:6px;font-size:var(--fs-md);color:var(--mute)}
 .crumb a{color:var(--mute);text-decoration:none}
@@ -266,7 +277,7 @@ button.btn[disabled]{opacity:.6;cursor:default}
       <a class="top" href="home.html"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-3.5v-4h-4v4H2.5z"/></svg>Home</a>
 
       <div class="grp"><svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="4.5" width="11" height="8.5" rx="1.5"/><path d="M5.5 4.5V3.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7v1.3"/></svg>Hiring<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
-      <a class="sub on" href="roles.html">Roles</a>
+      <a class="sub on" href="roles.html" aria-current="true">Roles</a>
       <a class="sub" href="all-candidates.html">Candidates</a>
       <a class="sub" href="shortlists.html">Shortlists</a>
 
@@ -576,9 +587,9 @@ button.btn[disabled]{opacity:.6;cursor:default}
   </div>
 </div>
 <button class="help-fab"><svg class="i" viewBox="0 0 16 16" style="width:14px;height:14px"><circle cx="8" cy="8" r="5.5"/><path d="M6.6 6.4a1.5 1.5 0 0 1 2.9.5c0 1-1.5 1.3-1.5 2.1M8 11v.1"/></svg>Help</button>
-<script src="store.js"></script><script src="ui.js"></script><script src="proto.js"></script>
+<script src="store.js?v=82bd9d19"></script><script src="ui.js?v=5b04a768"></script><script src="proto.js?v=fb543eb0"></script>
 <input type="file" id="rlFile" multiple accept=".pdf,.docx,.doc,.mp3,.m4a,.wav,.txt" hidden>
-<script src="rl.js"></script>
+<script src="rl.js?v=fed83bf5"></script>
 <script>
 (function(){
   var E=RL.esc,$=function(id){return document.getElementById(id);};

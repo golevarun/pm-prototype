@@ -99,7 +99,7 @@
   }
 
   /* export */
-  UI.wire(UI.byText('Export',document.querySelector('.in-ph'))[0],function(){
+  UI.wire(UI.byText('Export',document.querySelector('.ph'))[0],function(){
     var d=RANGES[range].d[scope],L=[],rl=custom?custom.lbl:RANGES[range].dates;
     function row(a){L.push(a.map(function(x){x=String(x);return /[",]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;}).join(','));}
     row(['PM insights','Northwind Routing']);row(['Scope',d.name]);row(['Range',rl]);row([]);

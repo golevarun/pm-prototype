@@ -36,7 +36,12 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.35;str
 .steps .cd-step.cd-locked{cursor:not-allowed;color:var(--faint)}
 .steps .cd-step.cd-locked:hover{background:var(--sub);color:var(--mute)}
 .steps .cd-lk{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;margin-left:-2px}
-.ctop .help{justify-self:end;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--field);color:var(--ink);font-size:var(--fs-md);text-decoration:none}
+/* withdraw.html has no step bar on purpose — a bar that invites you forward is the wrong thing
+   to put beside "delete my recording", and after ?s=done it would be false. It gets a way back
+   instead, in the column the step bar occupies on every other page of the journey. */
+.ctop .cd-back{grid-column:2;justify-self:start;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px 0 6px;border-radius:var(--r-md);color:var(--ink2);text-decoration:none;font-size:var(--fs-md)}
+.ctop .cd-back:hover{background:var(--hover-solid);color:var(--ink)}
+.ctop .help{grid-column:3;justify-self:end;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--line2);border-radius:var(--r-md);background:var(--field);color:var(--ink);font-size:var(--fs-md);text-decoration:none}
 .ctop .help:hover{background:var(--hover-solid)}
 
 /* ---------- frame, header, body grid ---------- */
@@ -47,6 +52,8 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.35;str
 .cd-ph-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
 .cd-meta{margin:0;height:20px;font-size:var(--fs-md);line-height:20px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cd-body{display:grid;grid-template-columns:minmax(0,1fr) var(--rail);gap:var(--s4);align-items:start}
+/* A page with no rail takes the full width instead of holding 320px open beside itself. */
+.cd-body:not(:has(.cd-rail)){grid-template-columns:minmax(0,1fr)}
 /* page body slides in from the right; cd-cand.js swaps it to the left when the candidate goes back a step (keyframes in ui.js) */
 .cd-body{animation:mv-from-r var(--dur-enter) var(--ease-out)}
 .cd-main,.cd-rail{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -233,3 +240,34 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.35;str
 .cd-fbr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .cd-thx{margin-top:12px;padding:10px 12px;border-radius:var(--r-md);background:var(--green);color:var(--greenT);font-size:var(--fs-sm);line-height:18px}
 .cd-thx .cd-textbtn{color:var(--greenT);margin-top:4px}
+
+/* Every other candidate page is sent to m/ below 810px, but 404.html and invalid.html load no
+   proto.js, so they are the two that actually render at this width: a broken or expired invite
+   opened on a phone. Without this they were laid out 1200px wide in a 375px viewport. */
+/* Phone width. Most of the journey hands off to the real phone screens in m/ (proto.js), so what
+   lands here is the handful that doesn't: withdraw.html, invalid.html and 404.html. A candidate
+   reaches all three from a tap on their phone, so they have to read at 375px. */
+@media (max-width:810px){
+  body{min-width:0}
+  .cd-frame{padding:16px 16px 40px}
+  .cd-body{grid-template-columns:minmax(0,1fr)}
+  .cd-body.cd-callb{height:auto}
+  /* Both the heading and the line under it are clamped to one row at desktop width.
+     At 375px that cut the sentence off mid-word, so let them wrap instead. */
+  .cd-ph h1{white-space:normal}
+  .cd-ph-row{height:auto;min-height:32px}
+  .cd-meta{height:auto;white-space:normal}
+  /* The header is one 48px row of three things at desktop width; at 375px that collides.
+     Two rows instead, and the role line goes — the page heading already says which role. */
+  .ctop{height:auto;min-height:48px;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:8px 12px}
+  .ctop .co{grid-column:1;grid-row:1;min-width:0}
+  .ctop .co small{display:none}
+  .ctop .co b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+  .ctop .help{grid-column:2;grid-row:1;white-space:nowrap}
+  .ctop .cd-back,.ctop .steps{grid-column:1/-1;grid-row:2;justify-self:start}
+  .ctop .cd-back{padding-left:4px;margin-left:-4px}
+  /* A card heading and its note sit side by side at desktop width and crush each other here. */
+  .ch{flex-wrap:wrap;row-gap:2px}
+  .ch h2{white-space:normal}
+  .ch .meta{margin-left:0;text-align:left;flex-basis:100%}
+}

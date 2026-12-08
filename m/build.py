@@ -5,6 +5,10 @@ import json
 import os
 OUT = os.path.dirname(os.path.abspath(__file__))
 
+# Cache-buster for the three hand-written assets. Derived from their mtimes rather than typed,
+# because a stamp nobody remembers to bump leaves returning visitors on the old m.js.
+VER = max(int(os.path.getmtime(os.path.join(OUT, f))) for f in ('m.css', 'm.js', 'ios.css'))
+
 def head(title, ios=False, extra=''):
     return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
@@ -14,11 +18,11 @@ def head(title, ios=False, extra=''):
             '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">'
             '<!-- Design tokens: shared with the PM app. Local copy first, live copy from the app second. -->'
             '<link rel="stylesheet" href="../ds/tokens.css"><link rel="stylesheet" href="https://pm-app-one-kappa.vercel.app/ds/tokens.css">'
-            '<link rel="stylesheet" href="m.css?v=11241637">' + ('<link rel="stylesheet" href="ios.css?v=11241637">' if ios else '') + extra +
+            f'<link rel="stylesheet" href="m.css?v={VER}">' + (f'<link rel="stylesheet" href="ios.css?v={VER}">' if ios else '') + extra +
             '</head>')
 
 def page(name, title, body, script='', ios=False, cls='', extra_head=''):
-    html = head(title, ios, extra_head) + f'<body class="{cls}">' + body + '<script src="m.js?v=11241637"></script>' + (f'<script>{script}</script>' if script else '') + '</body></html>\n'
+    html = head(title, ios, extra_head) + f'<body class="{cls}">' + body + f'<script src="m.js?v={VER}"></script>' + (f'<script>{script}</script>' if script else '') + '</body></html>\n'
     # Explicit UTF-8: the pages declare it, and Python would otherwise use the platform's
     # default encoding, which on Windows is cp1252 and mangles “ ” ’ · → in the copy.
     open(os.path.join(OUT, name), 'w', encoding='utf-8', newline='\n').write(html)
@@ -119,13 +123,13 @@ page('notice.html', 'How this interview works', body=(
  '<div class="kv"><span>Scored call</span><b>One call, 7 minutes. Opens Mon, Nov 16.</b></div>'
  '<div class="kv"><span>Who decides</span><b>Marcus Lee, the hiring manager, with Dana Whitfield</b></div>'
  '<div class="kv"><span>Your recording</span><b>Kept 12 months, then deleted. Ask Dana to delete it sooner.</b></div></section>'
- '<a class="card row" href="ask.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Need something different?</b><small>Extra time, captions, a text version or a person to interview you</small></div>' + I['chev'] + '</a>'
+ '<a class="card row" href="ask.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Ask for an adjustment</b><small>Extra time, captions, a text version or a person to interview you</small></div>' + I['chev'] + '</a>'
  '<p class="foot">Interview run with PM for Northwind Routing.</p>'
  '</main>'
  '<div class="bbar"><label class="ck" id="okl"><input type="checkbox" id="ok"><span>I’ve read this and I agree to take the scored call.</span></label>'
  '<a class="btn pri block" id="go" href="buyer.html" aria-disabled="true">Continue to practice</a></div>'),
  script="""var ok=document.getElementById('ok'),go=document.getElementById('go'),l=document.getElementById('okl');
-function u(){go.style.opacity=ok.checked?'':'.45';go.style.pointerEvents=ok.checked?'':'none';go.setAttribute('aria-disabled',!ok.checked);l.classList.toggle('on',ok.checked);if(ok.checked)M.set('agreed',1);}
+function u(){M.gate(go,ok.checked);l.classList.toggle('on',ok.checked);if(ok.checked)M.set('agreed',1);}
 ok.checked=!!M.get('agreed');ok.onchange=u;u();""")
 
 page('ask.html', 'Ask for something different', body=(
@@ -224,7 +228,7 @@ TEXT_CSS = ('<style>'
 
 page('text-call.html', 'Typed interview', body=(
  CTOP + cbar(2, 'Step 3 of 4 · Scored call') +
- '<main class="pg has-bar" style="padding-bottom:180px">'
+ '<main class="pg has-bar">'
  # ----- before -----
  '<div data-when="before"><div class="ph"><div class="tags"><span class="tag dark">Scored</span><span class="tag">One attempt</span><span class="tag beige">By typing</span></div>'
  '<h1>Your typed interview</h1><p>Jordan writes, you write back. Dana approved this instead of the spoken call.</p></div></div>'
@@ -324,14 +328,14 @@ page('buyer.html', 'Meet your buyer', body=(
  '<div role="dialog" aria-label="Browser permission" style="background:var(--surface);border-radius:var(--r-lg);width:270px;text-align:center;overflow:hidden;box-shadow:var(--shadow-pop)">'
  '<div style="padding:18px 16px 14px"><b style="display:block">“pm-app-one-kappa.vercel.app” would like to use your microphone</b><p class="small muted" style="margin-top:4px">Your browser asks this, not PM.</p></div>'
  '<div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line2)"><button style="min-height:44px;color:var(--info)" id="deny">Don’t Allow</button><button style="min-height:44px;color:var(--info);font-weight:var(--fw-strong);border-left:1px solid var(--line2)" id="allow">Allow</button></div></div></div>'
- '<div class="bbar"><a class="btn pri block" id="start" href="practice.html">Start a practice call</a><p class="hint" id="hint">Check your mic first.</p></div>'),
+ '<div class="bbar"><a class="btn pri block" id="start" href="practice.html" aria-disabled="true">Start a practice call</a><p class="hint" id="hint">Check your mic first.</p></div>'),
  script="""var start=document.getElementById('start'),hint=document.getElementById('hint'),mt;
 document.getElementById('chk').onclick=function(){M.state('asking')};
 document.getElementById('allow').onclick=function(){M.state('ok')};
 document.getElementById('deny').onclick=function(){M.state('blocked')};
 document.getElementById('again').onclick=function(){M.state('asking')};
 document.getElementById('again2').onclick=function(){M.state('ok')};
-M.onState(function(s){if(s!=='idle'&&s!=='asking')document.getElementById('mic').scrollIntoView({block:'center'});var ok=s==='ok';start.style.opacity=ok?'':'.45';start.style.pointerEvents=ok?'':'none';hint.hidden=ok;if(ok)M.set('mic',1);
+M.onState(function(s){if(s!=='idle'&&s!=='asking')document.getElementById('mic').scrollIntoView({block:'center'});var ok=s==='ok';M.gate(start,ok);hint.hidden=ok;if(ok)M.set('mic',1);
  clearInterval(mt);if(ok){var bars=document.querySelectorAll('#meter i'),t=0;mt=setInterval(function(){t++;bars.forEach(function(b,k){var v=Math.abs(Math.sin(t/3+k*.7))*(.35+.65*Math.abs(Math.sin(t/7)));b.style.height=Math.round(15+v*85)+'%';});},90);}});""")
 
 # transcript (Sam's scored call) used for captions and the manager's review
@@ -403,7 +407,7 @@ function status(cls,txt){cst.className='cstat '+(cls||'');cstt.textContent=txt;}
 
 page('practice.html', 'Practice call', body=(
  CTOP + cbar(1, 'Step 2 of 4 · Practice') +
- '<main class="pg" style="padding-bottom:150px">' +
+ '<main class="pg has-bar">' +
  '<div data-when="before" class="ban info">' + I['info'] + '<div><b>Keep this screen open</b>Locking your phone or switching apps ends the call. Turn on Do Not Disturb so a phone call doesn’t cut in.</div></div>'
  '<div data-when="away" class="ban warn">' + I['alert'] + '<div><b>The call ended when you left this screen</b>It stopped at 02:41. Practice doesn’t count, so you can start a new one any time.<button class="btn sm" id="newc">Start a new practice call</button></div></div>'
  '<div data-when="dropped" class="ban warn">' + I['alert'] + '<div><b>The call dropped at 03:05</b>That’s usually a weak connection. Move closer to Wi-Fi and start again. Practice doesn’t count.<button class="btn sm" id="newd">Start again</button></div></div>' + call_ui('practice') +
@@ -470,7 +474,7 @@ hold.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){if(
 
 page('scored.html', 'Scored call', body=(
  CTOP + cbar(2, 'Step 3 of 4 · Scored call') +
- '<main class="pg" style="padding-bottom:150px">' +
+ '<main class="pg has-bar">' +
  '<div data-when="dropped" class="ban warn">' + I['alert'] + '<div><b>The call dropped at 04:12</b>You have one reconnect. Jordan picks up where you left off, and the time you lost doesn’t count.<button class="btn sm pri" id="rec">Reconnect</button></div></div>'
  '<div data-when="last" class="ban danger">' + I['alert'] + '<div><b>The call dropped again at 05:50</b>You’ve used your reconnect, so your call is saved up to here. If the problem was on our side or your connection, write to Dana. She can open another call.<button class="btn sm" id="wd" data-note="Opens a reply to Dana with the time of both drops filled in.">Write to Dana</button></div></div>' + call_ui('scored') +
  '</main>'
@@ -478,6 +482,7 @@ page('scored.html', 'Scored call', body=(
  '<div class="cb2"><button class="rb" id="mute" aria-label="Mute" aria-pressed="false">' + I['mic'] + '</button><span id="mutel">Mute</span></div>'
  '<div class="cb2"><button class="rb end" data-sheet="endsh" aria-label="End call">' + I['phone'] + '</button>End</div>'
  '<div class="cb2"><button class="rb on" id="cc" aria-label="Captions" aria-pressed="true">' + I['cc'] + '</button>Captions</div></div>'
+ '<div class="bbar" data-when="dropped"><a class="btn ghost block" href="done.html">End the call and see what happens next</a></div>'
  '<div class="bbar" data-when="last"><a class="btn pri block" href="done.html">Finish</a></div>'
  '<div class="sheet" id="endsh" role="dialog" aria-label="End the scored call"><div class="grab"></div><div class="sh"><h2>End the scored call?</h2></div>'
  '<div class="sb"><p class="ink2">You can’t call again. Jordan has time for about <b id="left">3 minutes</b> more.</p></div>'
@@ -495,15 +500,19 @@ M.onState(function(s){stop();
  if(s==='last'){seek(350);status('bad','Call ended');cap.className='muted';cap.textContent='Your call is saved up to 05:50.';}
 });""")
 
-page('done.html', 'You’re done', body=(
+page('done.html', 'Your scored call is complete', body=(
  CTOP + cbar(4, 'Done') +
  '<main class="pg">'
- '<div class="ph"><span class="ok" style="width:40px;height:40px;margin-bottom:12px"><svg viewBox="0 0 12 12" style="width:20px;height:20px"><path d="m2.5 6.3 2.2 2.2L9.5 3.7"/></svg></span><h1 class="big">You’re done, Sam</h1><p>Your scored call with Jordan is in. You’ll hear back from Dana by Tue, Nov 24.</p></div>'
+ '<div class="ph"><span class="ok" style="width:40px;height:40px;margin-bottom:12px"><svg viewBox="0 0 12 12" style="width:20px;height:20px"><path d="m2.5 6.3 2.2 2.2L9.5 3.7"/></svg></span><h1 class="big">Your scored call is complete</h1><p>Your call with Jordan was recorded and sent to Northwind’s hiring team. Dana will write to you by Tue, Nov 24.</p></div>'
  '<section class="card"><div class="ch"><h2>What happens next</h2></div>'
  '<div class="row" style="align-items:flex-start">' + OK + '<div class="tx"><b>Scored call finished</b><small>Today, 9:12 am · 7 minutes with Jordan Ellis</small></div></div>'
  '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>A person reviews your call</b><small>Marcus Lee, the hiring manager, listens and makes the decision. This week.</small></div></div>'
  '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>Dana writes to you</b><small>With the decision and notes from your call. By Tue, Nov 24.</small></div></div></section>'
  '<a class="card row" href="notes.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Your practice notes</b><small>Yours to keep. Northwind never sees them.</small></div>' + I['chev'] + '</a>'
+ # outcome.html is the candidate's last screen and no page linked to it: it could only be reached
+ # with the tour arrow or index.html?all. In the story it is six days away, so it is offered as
+ # what it is - skipping ahead.
+ '<a class="card row" href="outcome.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Prototype: skip ahead to Dana’s reply</b><small>What Sam gets on Mon, Nov 23.</small></div>' + I['chev'] + '</a>'
  '<section class="card"><div class="ch"><h2>One question</h2><span class="meta">Goes to PM, never to Northwind</span></div><div class="cb">'
  '<p class="ink2">How fair did this interview feel?</p>'
  '<div class="seg" style="grid-template-columns:repeat(5,1fr);margin-top:10px" id="fair">' + ''.join(f'<button type="button" aria-pressed="false">{n}</button>' for n in range(1, 6)) + '</div>'
@@ -553,7 +562,9 @@ page('join-email.html', 'Marcus is added to the role', ios=True, cls='ios', body
  '</div>' + IOS_TB + '</div>'))
 
 page('join.html', 'Join the role', body=(
- '<header class="abar"><span class="pm"><i></i>PM</span></header>'
+ # The only screen that used to hand-roll its header. Without a .who block the bar came out 52px
+ # against everyone else's 57px, so stepping into the tour shifted every screen below it by 5px.
+ MTOP(title='Join this role', sub='Dana Whitfield invited you', bell=False) +
  '<main class="pg has-bar">'
  '<div class="ph"><h1>Dana Whitfield added you to a role</h1><p>Join to listen to calls, rate them and decide.</p></div>'
  '<section class="card"><div class="kv"><span>Role</span><b>Account Executive, Mid-Market · Northwind Routing</b></div>'
@@ -605,7 +616,7 @@ SL = [
  ('ian','Ian Walsh','Even across skills',(5.0,6.0),'Nov 10'),
 ]
 page('shortlist.html', 'Shortlist', body=(
- MTOP('home.html', 'Shortlist', 'Account Executive, Mid-Market') +
+ MTOP('home.html', 'Shortlist', 'Account Executive, Mid-Market', bell=False) +
  '<main class="pg">'
  '<div class="ph"><h1>Shortlist</h1><p>9 recommended of 39 who finished. Rate a call to see PM’s score for it.</p></div>'
  '<div class="eyebrow" id="h1">Rate first · 3</div><section class="card" id="a"></section>'
@@ -642,7 +653,8 @@ CMP = json.dumps([
 ])
 page('compare.html', 'Compare', body=(
  MTOP('shortlist.html', 'Compare', 'Account Executive, Mid-Market', bell=False) +
- '<main class="pg">'
+ # has-bar: there is a fixed .bbar below, and without the gutter the closing banner sat behind it.
+ '<main class="pg has-bar">'
  # ----- gated: fewer than two rated -----
  '<div data-when="gated"><div class="ph"><h1>Compare two calls</h1><p>Side by side, with the moments behind each range.</p></div></div>'
  '<div data-when="gated" class="ban info">' + I['lock'] + '<div><b>Rate two calls first</b>'
@@ -731,10 +743,10 @@ page('review.html', 'Sam Rivera’s call', body=(
  MTOP('shortlist.html', 'Sam Rivera', 'Nov 17, 9:05 am · 7 min with Jordan Ellis', bell=False) +
  '<div data-when="blind rated" style="position:sticky;top:var(--stick,56px);z-index:15;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:12px" id="player">'
  '<button class="rb" id="pb" style="width:44px;height:44px;flex:none" aria-label="Play">' + I['play'] + '</button>'
- '<div style="flex:1;min-width:0"><div id="wave" style="display:flex;align-items:center;gap:2px;height:28px;position:relative;cursor:pointer"></div></div>'
+ '<div style="flex:1;min-width:0"><div id="wave" role="slider" tabindex="0" aria-label="Seek the recording" aria-valuemin="0" style="display:flex;align-items:center;gap:2px;height:28px;position:relative;cursor:pointer"></div></div>'
  '<span class="mono small" id="pt" style="flex:none;width:44px;text-align:right">00:00</span>'
  '<button class="btn sm" id="sp" style="flex:none;min-width:48px" aria-label="Playback speed">1×</button></div>'
- '<main class="pg" style="padding-bottom:260px" id="pgm">'
+ '<main class="pg has-bar" id="pgm">'
  '<div data-when="blind" class="ban warn">' + I['info'] + '<div><b>Rate before you see PM’s score</b>So your rating is your own. PM’s ranges and moments show after you save.</div></div>'
  '<section class="card" data-when="rated" id="reveal"></section>'
  '<section class="card" data-when="rated"><div class="ch"><h2>Moments behind the scores</h2></div><div id="moms"></div></section>'
@@ -756,7 +768,7 @@ page('review.html', 'Sam Rivera’s call', body=(
  '</main>'
  '<div class="bbar" data-when="failed"><a class="btn pri block" href="home.html">Back to home</a>'
  '<p class="hint">His link is open again. There’s no rating to give.</p></div>'
- '<div class="bbar" data-when="blind"><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="small">Your rating</b><button class="link small" data-sheet="notesh" style="font-weight:var(--fw-regular)" id="notel">Add a note</button></div>'
+ '<div class="bbar" data-when="blind"><div style="display:flex;justify-content:space-between;align-items:baseline"><b class="small">Your rating</b><button class="link small" data-sheet="notesh" style="font-weight:var(--fw-regular);min-height:44px;display:inline-flex;align-items:center" id="notel">Add a note</button></div>'
  '<div class="seg" id="rate">' + ''.join(f'<button type="button" data-r="{k}" aria-pressed="false">{v}</button>' for k, v in [('no','No'),('lno','Lean no'),('lyes','Lean yes'),('yes','Yes')]) + '</div>'
  '<button class="btn pri block" id="save" disabled>Save rating and see PM’s score</button></div>'
  '<div class="bbar" data-when="rated"><div class="btns"><a class="btn" href="decide.html?s=dec">Decline</a><a class="btn pri" href="decide.html">Advance to final round</a></div><p class="hint" id="dline"></p></div>'
@@ -767,7 +779,11 @@ page('review.html', 'Sam Rivera’s call', body=(
 var MO=[['03:12','Discovery','Asked what happened to the last tool before pitching anything.'],['05:40','Handling doubt','Offered to let drivers flag roads, tied to Jordan’s own story.'],['06:55','Getting a next step','Booked a follow-up with the ops manager for Tuesday.']];
 var SK=[['Discovery',40,[7.5,8.5]],['Handling doubt',35,[6.5,7.5]],['Getting a next step',25,[7.0,8.0]]];
 var RL={no:'No',lno:'Lean no',lyes:'Lean yes',yes:'Yes'};
-document.documentElement.style.setProperty('--stick',(document.body.classList.contains('m-stripped')?52:52)+'px');
+/* Measure the bar rather than guess: this was (m-stripped?52:52), and the bar is 57px, so the
+   player's top edge slid 5px under it. */
+(function(){function stick(){var b=document.querySelector('.abar');
+ document.documentElement.style.setProperty('--stick',(b?Math.round(b.getBoundingClientRect().height):57)+'px');}
+ stick();addEventListener('resize',stick);})();
 function sec(s){var p=s.split(':');return +p[0]*60+ +p[1]}
 function mm(n){n=Math.round(n);return (n<600?'0':'')+Math.floor(n/60)+':'+(n%%60<10?'0':'')+n%%60}
 var wave=document.getElementById('wave');wave.innerHTML=WAVE.map(function(h){return '<i style="flex:1;height:'+h+'%%;border-radius:var(--r-xs);background:var(--track)"></i>'}).join('');
@@ -780,6 +796,13 @@ function upd(){var p=Math.floor(t/D*WAVE.length);[].forEach.call(wave.children,f
 function play(force){if(on&&!force){on=false;clearInterval(tm);upd();return;}on=true;clearInterval(tm);tm=setInterval(function(){t+=1;if(t>=D){t=D;on=false;clearInterval(tm);}upd();},1000/sp);upd();}
 document.getElementById('pb').onclick=function(){play()};
 wave.onclick=function(e){var r=wave.getBoundingClientRect();t=Math.max(0,Math.min(D,(e.clientX-r.left)/r.width*D));upd();};
+/* role="slider" has to answer the arrow keys, or the recording is mouse-only. */
+wave.setAttribute('aria-valuemax',String(D));
+wave.onkeydown=function(e){var step=e.key==='PageUp'||e.key==='PageDown'?30:5,d=0;
+ if(e.key==='ArrowRight'||e.key==='ArrowUp'||e.key==='PageUp')d=step;
+ else if(e.key==='ArrowLeft'||e.key==='ArrowDown'||e.key==='PageDown')d=-step;
+ else if(e.key==='Home')d=-D;else if(e.key==='End')d=D;else return;
+ e.preventDefault();t=Math.max(0,Math.min(D,t+d));upd();};
 document.getElementById('sp').onclick=function(){sp=sp===1?1.5:sp===1.5?2:1;this.textContent=sp+'×';if(on)play(true);};
 var pick=null,rb=[].slice.call(document.querySelectorAll('#rate button')),save=document.getElementById('save');
 rb.forEach(function(b){b.onclick=function(){pick=b.getAttribute('data-r');rb.forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});save.disabled=false;}});
@@ -815,6 +838,10 @@ var FTR=[['00:05','Jordan','Jordan Ellis. Go ahead.'],
  ['02:44','Tomas','Thanks, that’s useful. Before I say anything about us — if a driver could flag a road and the plan changed that day, would that'],
  ['gap','The buyer’s audio stops here at 03:02. PM waited, then ended the call at 03:28.'],
  ['03:16','Tomas','Jordan? I can’t hear you. I’ll hold on.']];
+var HEAD=(function(){var h=document.querySelector('.abar .who');
+ return {b:h.querySelector('b').textContent,s:h.querySelector('small').textContent,t:document.title};})();
+function restoreHead(){var h=document.querySelector('.abar .who');
+ h.querySelector('b').textContent=HEAD.b;h.querySelector('small').textContent=HEAD.s;document.title=HEAD.t;}
 function drawF(){var h=document.querySelector('.abar .who');h.querySelector('b').textContent='Tomas Vrba';
  h.querySelector('small').textContent='Nov 16 · 3 min of 7 with Jordan Ellis';
  document.title='Tomas Vrba’s call · PM on a phone';
@@ -823,12 +850,13 @@ function drawF(){var h=document.querySelector('.abar .who');h.querySelector('b')
   return '<div class="row" style="align-items:flex-start;min-height:0;padding:10px 16px"><span class="mono small muted" style="width:40px;flex:none;padding-top:1px">'+l[0]+'</span><span class="tx"><b class="small" style="font-weight:var(--fw-strong)">'+(l[1]==='Jordan'?'Jordan (AI buyer)':'Tomas')+'</b><span class="small ink2" style="display:block;margin-top:2px">'+l[2]+'</span></span></div>';}).join('');}
 M.onState(function(s){
  if(s==='failed'){on=false;clearInterval(tm);drawF();return;}
+ restoreHead();
  if(s==='rated'){if(!M.get('rate-sam'))M.set('rate-sam','yes');reveal();}else{pick=null;rb.forEach(function(x){x.classList.remove('on')});save.disabled=true;}drawTr();});
 if(M.get('rate-sam')&&!new URLSearchParams(location.search).has('s'))setTimeout(function(){M.state('rated')},0);""") % (TRJS.replace('"Discovery"', '"Discovery"'), json.dumps(WAVE), json.dumps(I['pause']), json.dumps(I['play'])))
 
 page('decide.html', 'Decide', body=(
  MTOP('review.html?s=rated', 'Sam Rivera', 'Rated Yes · PM 7.0–8.0 · rank 1', bell=False) +
- '<main class="pg">'
+ '<main class="pg has-bar">'
  '<div class="ph"><h1 data-when="adv">Advance Sam to the final round</h1><h1 data-when="dec">Decline Sam</h1>'
  '<p>Decided by Marcus Lee · Reviewer on this role</p></div>'
  '<section class="card" data-when="dec"><div class="ch"><h2>Reason</h2><span class="meta">Only the hiring team sees this</span></div><div class="cb cks" id="why">'
@@ -838,7 +866,6 @@ page('decide.html', 'Decide', body=(
  '<textarea class="ta" id="msg" style="min-height:168px"></textarea>'
  '<p class="small muted" style="margin-top:8px">It never includes a score or your reason. Dana can edit it before it goes out.</p></div></section>'
  '<section class="card"><div class="kv"><span>Sam’s applicant tracker stage</span><b id="ats">Moves to Final round</b></div><div class="kv"><span>Sam hears back by</span><b>Tue, Nov 24, as promised</b></div></section>'
- '<div style="height:120px"></div>'
  '</main>'
  '<div class="bbar"><button class="btn pri block" id="ok" disabled>Advance Sam</button><a class="btn ghost block" href="review.html?s=rated">Back to the call</a><p class="hint" id="hint" hidden>Pick a reason first.</p></div>'),
  script="""var msg=document.getElementById('msg'),ok=document.getElementById('ok'),hint=document.getElementById('hint'),whyo=document.getElementById('whyo');
@@ -851,5 +878,38 @@ rs.forEach(function(r){r.onchange=u});whyo.oninput=u;
 M.onState(function(s){msg.value=MSG[s];ok.textContent=s==='adv'?'Advance Sam':'Decline Sam';ok.className='btn block '+(s==='adv'?'pri':'danger');document.getElementById('ats').textContent=s==='adv'?'Moves to Final round':'Moves to Not moving forward';
  var h=document.querySelector('.abar .who small');var r=M.get('rate-sam')||'yes';h.textContent='Rated '+({no:'No',lno:'Lean no',lyes:'Lean yes',yes:'Yes'})[r]+' · PM 7.0–8.0 · rank 1';u();});
 ok.onclick=function(){var s=M.state();M.set('dec',s);if(!M.get('rate-sam'))M.set('rate-sam','yes');M.toast(s==='adv'?'Sam advanced. Dana will send the message.':'Sam declined. Dana will send the message.');setTimeout(function(){location.href='shortlist.html'},1100);};""")
+
+# ======================================================================
+# Handoff: a desktop screen that has no phone equivalent
+# Not in m.js SCREENS on purpose - it is not a step of the story, it is where
+# proto.js sends a page the phone surface does not cover (the whole recruiter app).
+# ======================================================================
+
+page('desktop.html', 'This one is on the desktop', body=(
+ '<header class="abar"><span class="pm"><i></i>PM</span>'
+ '<div class="who"><b>Desktop screen</b><small>Northwind Routing · Req 114</small></div></header>'
+ '<main class="pg">'
+ '<div class="ph"><h1 class="big">There is no phone version of this screen</h1>'
+ '<p>PM on a phone is for the two people who need it there: a candidate taking their interview, '
+ 'and a hiring manager rating calls between meetings.</p></div>'
+ '<section class="card"><div class="ch"><h2>What is on the phone</h2></div>'
+ '<a class="row" href="invite.html"><div class="tx"><b>The candidate’s interview</b>'
+ '<small>Invite, notice, mic check, practice, the scored call and the outcome</small></div>' + I['chev'] + '</a>'
+ '<a class="row" href="home.html"><div class="tx"><b>The hiring manager’s calls</b>'
+ '<small>Shortlist, rating a call, comparing two and making the decision</small></div>' + I['chev'] + '</a>'
+ '</section>'
+ '<section class="card"><div class="ch"><h2>What stays on the desktop</h2></div>'
+ '<div class="cb"><p>Setting a role up, configuring the AI buyers, the automations and the fairness '
+ 'checks are desk work, so the recruiter app has no phone screens.</p></div>'
+ '<div class="cb" style="border-top:1px solid var(--line)">'
+ '<a class="btn block" id="anyway" href="#">Open it anyway on this phone</a></div></section>'
+ '<p class="foot">Prototype. Nothing here is sent to anyone.</p>'
+ '</main>'),
+ script=r"""/* ?from= names the desktop page we turned away. Only a plain file name is honoured, so the
+   link can't be pointed somewhere else by editing the address. */
+var from=new URLSearchParams(location.search).get('from')||'';
+var a=document.getElementById('anyway');
+if(/^[a-z0-9-]+\.html$/.test(from)){a.setAttribute('href','../'+from+'?desktop=1');}
+else{a.setAttribute('href','../home.html?desktop=1');a.textContent='Open the desktop prototype anyway';}""")
 
 print('ok')

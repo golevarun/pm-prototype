@@ -15,6 +15,25 @@
   /* ---------- withdraw.html ---------- */
   var form = document.getElementById('cd-wd-form');
   if (form) {
+    /* Both ways back out of this page used to go to consent.html — step 1 — whatever the
+       candidate had already done, so someone who had taken their scored call was sent to
+       re-read the notice. withdraw.html does have an identified candidate (invalid.html is
+       the page that doesn't), so it can read the journey and return them where they were. */
+    function resume() {
+      var S = {};
+      try { S = JSON.parse(localStorage.getItem('cd-journey') || '{}') || {}; } catch (e) {}
+      if (S.declined) return 'consent.html';
+      if (S.scoredDone) return 'done.html';
+      if (S.practices && S.practices.length) return 'lookback.html';
+      if (S.agreed) return 'prep.html';
+      return 'consent.html';
+    }
+    var backTo = resume();
+    ['cd-wd-back', 'cd-wd-resume'].forEach(function (id) {
+      var a = document.getElementById(id);
+      if (a) a.setAttribute('href', backTo);
+    });
+
     var done = document.getElementById('cd-wd-done'),
         ok = document.getElementById('cd-wd-ok'),
         go = document.getElementById('cd-wd-go'),
@@ -24,6 +43,9 @@
       var fin = s === 'done';
       form.hidden = fin;
       done.hidden = !fin;
+      /* Once it is done there is no interview to go back to, so the header stops offering one. */
+      var back = document.getElementById('cd-wd-back');
+      if (back) back.hidden = fin;
       window.scrollTo(0, 0);
     }
     /* The checkbox is the guard: the button does something that can't be undone. */

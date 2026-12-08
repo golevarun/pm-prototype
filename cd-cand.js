@@ -46,15 +46,43 @@
   /* ---------- step control ---------- */
   var STEPS=[['notice','consent.html'],['practice',null],['scored','scored.html'],['done','done.html']];
   var LOCKI='<svg class="cd-lk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+  /* Step 3 was hard-coded to scored.html, so a candidate Dana approved a text version for
+     was sent into the voice call by the one control meant to take them to their own. */
+  function textApproved(){return !!(S.req&&!S.held&&S.req.items&&S.req.items.some(function(x){return /text version/i.test(x);}));}
+  function target(i){
+    if(i===1)return S.practices.length?'lookback.html':'prep.html';
+    if(i===2)return textApproved()?'text-call.html':'scored.html';
+    return STEPS[i][1];
+  }
   var spans=[].slice.call(document.querySelectorAll('.steps > span:not(.ln)'));
+  /* The now/done classes in each page's HTML say where that page sits in the story. Whether a
+     step is finished is a question about state, so recompute it rather than trust the markup:
+     opening lookback.html after the scored call used to rewind the bar to step 2 of 4, and a
+     candidate who declined the notice still saw step 1 ticked. */
+  function doneBy(i){
+    if(i===0)return !!S.agreed;
+    if(i===1)return S.practices.length>0;
+    if(i===2)return !!S.scoredDone;
+    return false;
+  }
+  function labelOf(sp){var t='';[].forEach.call(sp.childNodes,function(n){if(n.nodeType===3)t+=n.textContent;});return t.trim();}
   function drawSteps(){
     spans.forEach(function(sp,i){
       var st=STEPS[i][0],l=lockFor(st),now=sp.classList.contains('now');
-      sp.classList.toggle('cd-locked',!!l&&!now);
-      var showI=l&&!now&&!sp.classList.contains('done');var lk=sp.querySelector('.cd-lk');if(showI&&!lk)sp.insertAdjacentHTML('beforeend',LOCKI);if(!showI&&lk)lk.remove();
-      sp.title=now?'You’re on this step':l?l.why:'Go to '+sp.textContent.replace(/^\S+/,'').trim();
-      sp.setAttribute('aria-disabled',l&&!now?'true':'false');
-      if(now)sp.setAttribute('aria-current','step');
+      var done=!now&&doneBy(i),label=labelOf(sp);
+      sp.classList.toggle('done',done);
+      var mark=sp.querySelector('i');if(mark)mark.textContent=done?'✓':String(i+1);
+      /* A finished step is not a locked one. done.html used to grey out its ticked Scored call
+         and mark it aria-disabled. */
+      sp.classList.toggle('cd-locked',!!l&&!now&&!done);
+      var showI=l&&!now&&!done;var lk=sp.querySelector('.cd-lk');if(showI&&!lk)sp.insertAdjacentHTML('beforeend',LOCKI);if(!showI&&lk)lk.remove();
+      sp.title=now?'You’re on this step':(l&&!done)?l.why:'Go to '+label;
+      sp.setAttribute('aria-disabled',l&&!now&&!done?'true':'false');
+      /* title becomes the accessible name, so the current step announced "You're on this step"
+         and never its own label; a finished one announced "Go to " and nothing else, because
+         the tick and the label share a text node. */
+      sp.setAttribute('aria-label',label+(now?', you’re on this step':done?', done':l?', locked':''));
+      if(now)sp.setAttribute('aria-current','step');else sp.removeAttribute('aria-current');
     });
   }
   spans.forEach(function(sp,i){
@@ -63,7 +91,7 @@
       var st=STEPS[i][0];
       if(sp.classList.contains('now')){UI.toast('You’re on this step.');return;}
       var l=lockFor(st);if(l){showLock(sp,l);return;}
-      location.href=STEPS[i][1]||(S.practices.length?'lookback.html':'prep.html');
+      location.href=target(i);
     }
     sp.addEventListener('click',go);sp.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}});
   });
@@ -128,7 +156,20 @@
     if(S.agreed){ok.checked=true;go.disabled=false;}
     ok.addEventListener('change',function(){go.disabled=!ok.checked;});
     go.addEventListener('click',function(){S.agreed=S.agreed||'Nov 3';save();});
-    drawTag();
+    /* The header line used to say "Practice is open now" to everyone, including a candidate who
+       hasn't agreed yet and is looking at a padlock on step 2, and one who has declined. Say what
+       is true of the state the page is actually in. */
+    function drawMeta(){
+      var meta=$('cd-meta');if(!meta)return;
+      var lead='Hi Sam. Here’s what happens, what gets scored and who decides. ';
+      meta.textContent=lead+(S.declined
+        ? 'Nothing opens while you don’t agree, and you can change your mind.'
+        : S.agreed
+          ? 'Practice is open now. Your scored call opens Mon, Nov 16.'
+          : 'Practice opens as soon as you agree below. Your scored call opens Mon, Nov 16.');
+    }
+    drawTag();drawMeta();
+    go.addEventListener('click',drawMeta);
     var acc=$('cd-acc'),boxes=[].slice.call(acc.querySelectorAll('input[type=checkbox]'));
     var send=$('cd-send'),sent=$('sent');send.setAttribute('data-js','');
     var edit=document.createElement('button');edit.type='button';edit.className='cd-textbtn';edit.setAttribute('data-js','');edit.textContent='Change request';edit.hidden=true;sent.after(edit);
@@ -270,6 +311,16 @@
      (call-review.html): same 28 lines, same timestamps, moments at 03:12, 05:40 and 06:55. */
   function callPage(kind){
     var scored=kind==='scored';
+    /* The step bar consulted lockFor; the page never did, so declining the notice and then
+       opening practice.html gave you a playable call. */
+    var pageLock=lockFor(scored?'scored':'practice');
+    if(pageLock&&!scored){
+      var main=document.querySelector('.cd-main')||document.querySelector('.cd-body');
+      if(main){main.innerHTML='<section class="card"><div class="ch"><h2>Practice is closed</h2></div>'+
+        '<div class="cb"><p>'+esc(pageLock.why)+'</p>'+
+        (pageLock.fix?'<a class="btn" href="'+pageLock.fix.go+'">'+esc(pageLock.fix.label)+'</a>':'')+'</div></section>';}
+      return;
+    }
     var n=S.practices.length+1;
     var P1=[
       [4,'J','So what is this about? I have about ten minutes.'],
@@ -496,6 +547,20 @@
       UI.download('Practice '+p.n+' notes.txt',t,'text/plain');});
     var again=UI.byText('Practice again')[0];
     UI.wire(again,function(){UI.toast('Starting practice '+(S.practices.length+1)+'.');setTimeout(function(){location.href='practice.html';},400);});
+    /* The rail's "what's next" line and its primary button were static, so after the scored call
+       this page offered "Practice as often as you like until your scored call opens" and a yellow
+       Practice again next to a button already reading "Scored call taken". Say where the candidate
+       actually is, and stop pointing at practice as the next thing to do. */
+    function drawRail(){
+      var p=again&&again.closest('.cbd'),line=p&&p.querySelector('p.sub');
+      if(line)line.textContent=S.declined
+        ? 'Nothing opens while you don’t agree to the notice, and you can change your mind.'
+        : S.scoredDone
+          ? 'Your scored call is done. Nothing else is asked of you — see what happens next.'
+          : 'Practice as often as you like until your scored call opens.';
+      if(again)again.classList.toggle('yellow',!S.scoredDone&&!S.declined);
+    }
+    drawRail();hooks.push(drawRail);
     scoredButton($('cd-lbscored'));
   };
 
@@ -526,11 +591,11 @@
     var nextRows=$('cd-next'),okHTML=nextRows.innerHTML;
     function drawUnscored(){
       var bad=!!S.unscored;
-      $('cd-dh1').textContent=bad?'Your call couldn’t be scored':'You’re done, Sam';
+      $('cd-dh1').textContent=bad?'Your call couldn’t be scored':'Your scored call is complete';
       $('cd-dtag').innerHTML=bad?'<span class="tag gray">Couldn’t be scored</span>':'<span class="tag green">'+CKI+' Scored call finished</span>';
       $('cd-meta').textContent=bad
         ?'Something went wrong on our side during your call with Jordan. It wasn’t scored, and nothing from it goes to Northwind. Your link is open again for one more call.'
-        :'Your scored call with Jordan is in. You’ll hear back from Dana by Tue, Nov 24.';
+        :'Your call with Jordan was recorded and sent to Northwind’s hiring team. Dana will write to you by Tue, Nov 24.';
       $('cd-nexth').textContent=bad?'What happens now':'What happens next';
       $('cd-nextm').textContent=bad?'Nothing you did caused this':'A person makes the decision';
       if(!bad){nextRows.innerHTML=okHTML;drawLen();return;}

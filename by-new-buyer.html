@@ -55,7 +55,18 @@ b,strong{font-weight:var(--fw-strong)}
 .avatar{width:28px;height:28px;border-radius:50%;background:var(--success-bg);color:var(--success-text);display:grid;place-items:center;font-size:var(--fs-xs);font-weight:var(--fw-strong)}
 
 /* page header */
-.ph{padding:10px 16px 0 12px;border-bottom:1px solid var(--line);flex:none}
+.ph{padding:10px 16px 12px 12px;border-bottom:1px solid var(--line);flex:none}
+/* Reserve the scrollbar on both edges. Without this, margin:0 auto inside an
+   overflow-y:auto container centres against a box 15px narrower on one side, so every
+   capped column in the app sat 15px left of where it looked like it should. */
+.content,.hm-scroll,.au-body,.cmp,.nr-scroll{scrollbar-gutter:stable both-edges}
+/* The title is not the thing that should shrink when a header row runs out of room:
+   on fairness.html at 1280 it was, so the h1 wrapped and pushed the page down 24px. */
+.ph-row h1{flex:none;white-space:nowrap}
+/* A page header that ends in a tab row needs no bottom pad: the tabs bring their own.
+   Deciding it from the structure replaced four one-page modifier classes and two inline
+   styles that had drifted to 0, 10 and 12px, so headers no longer differ page to page. */
+.ph:has(.tabs,.by-tabs){padding-bottom:0}
 .ph-row{display:flex;align-items:center;gap:10px;min-height:32px}
 .crumb{display:flex;align-items:center;gap:6px;font-size:var(--fs-md);color:var(--mute)}
 .crumb a{color:var(--mute);text-decoration:none}
@@ -226,7 +237,9 @@ b,strong{font-weight:var(--fw-strong)}
 
 .tw{display:flex;flex-direction:column;min-width:0;min-height:0}
 .tbar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
-.tbar .srch{display:flex;align-items:center;gap:8px;height:32px;width:240px;border:1px solid var(--line2);border-radius:var(--r-md);padding:0 10px;color:var(--mute);background:var(--surface)}
+/* Shrinkable, not a fixed 240. On the two pages with a 280px filter rail the toolbar
+   overflowed at 1280 and broke into two rows, so its controls lost a common centre. */
+.tbar .srch{display:flex;align-items:center;gap:8px;height:32px;flex:1 1 180px;min-width:0;max-width:240px;border:1px solid var(--line2);border-radius:var(--r-md);padding:0 10px;color:var(--mute);background:var(--surface)}
 .tbar .r{margin-left:auto;display:flex;gap:8px;align-items:center}
 .sel-bar{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--sub)}
 .sel-bar .meta{margin-right:8px}
@@ -281,7 +294,7 @@ td.act{text-align:right}
       <a class="sub" href="shortlists.html">Shortlists</a>
 
       <div class="grp"><svg class="i" viewBox="0 0 16 16"><path d="M3 9.5V6.5M6 11.5v-7M9 13V3M12 10V6"/></svg>Interviews<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
-      <a class="sub on" href="buyers.html" aria-current="page">Buyers</a>
+      <a class="sub on" href="buyers.html" aria-current="true">Buyers</a>
       <a class="sub" href="calls.html">Calls</a>
       <a class="sub" href="scenarios.html">Scenarios</a>
 
@@ -372,7 +385,7 @@ a.btn{text-decoration:none;color:var(--ink)}
 
     <div class="ph">
       <div class="crumb"><span>Interviews</span><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><a href="buyers.html">Buyers</a><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><span id="byCrumb">New buyer</span></div>
-      <div class="ph-row" style="padding-bottom:12px">
+      <div class="ph-row">
         <h1 id="byH1">New buyer</h1>
         <span class="tag beige">Draft v1</span>
         <div class="ph-acts">
@@ -451,7 +464,7 @@ a.btn{text-decoration:none;color:var(--ink)}
     </div>
   </div>
 </div>
-<script src="store.js"></script><script src="ui.js"></script><script src="proto.js"></script>
-<script src="by-common.js"></script><script src="by-new-buyer.js"></script>
+<script src="store.js?v=82bd9d19"></script><script src="ui.js?v=5b04a768"></script><script src="proto.js?v=fb543eb0"></script>
+<script src="by-common.js?v=d0f3ef43"></script><script src="by-new-buyer.js?v=7b442831"></script>
 </body>
 </html>
