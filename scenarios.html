@@ -497,7 +497,7 @@ function scSel(id){scCur=id;scRows();scPanel(scFind(id));var r=document.querySel
 function scRegen(){var s=scFind(scCur);scDraft[s.id]=true;scRows();scPanel(s);protoNote('Draft v'+(s.ver+1)+' saved. Calls stay on v'+s.ver+' until you publish.');}
 scRows();scPanel(scFind(scCur));
 </script>
-<script src="store.js"></script><script src="ui.js"></script><script src="proto.js"></script>
+<script src="store.js?v=82bd9d19"></script><script src="ui.js?v=5b04a768"></script><script src="proto.js?v=fb543eb0"></script>
 <style>
 /* ===== scenarios wiring (by-) ===== */
 .sc-srch input{border:0;outline:0;background:transparent;font:inherit;color:var(--ink);flex:1;min-width:0;height:28px;padding:0}
@@ -517,6 +517,6 @@ td.by-none{height:72px;color:var(--mute);text-align:center;cursor:default}
 .by-bo small{display:block;font-size:var(--fs-sm);color:var(--mute);line-height:16px}
 .by-err{color:var(--danger);font-size:var(--fs-sm);margin:8px 0 0!important;min-height:18px}
 </style>
-<script src="by-common.js"></script><script src="by-scenarios.js"></script>
+<script src="by-common.js?v=d0f3ef43"></script><script src="by-scenarios.js?v=d9f79b8a"></script>
 </body>
 </html>
