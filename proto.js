@@ -57,6 +57,11 @@
      put at its own bottom -- on new-role.html it sat on top of the "Selected: ..." line and the
      Cancel / Create role buttons. Shrinking the shell by the lane height means no page can ever
      render underneath it, on any screen, without per-page padding. */
+  /* Every class in here is pb-prefixed. The first version used .cap, .st and .sep, which
+     already exist elsewhere - cand.css's .cap is the candidate call caption, with
+     text-align:center, min-height:44px, max-width:520px and a top margin. A descendant
+     selector only outranks it for the properties it actually declares, so on the seven
+     candidate steps the rest leaked in: the caption centred and the bar grew a line. */
   var LANE=64;
   var css=document.createElement('style');
   css.textContent=
@@ -64,22 +69,22 @@
     'display:grid;grid-template-columns:36px 100px 86px minmax(0,1fr) 88px 1px auto;align-items:center;gap:4px;'+
     'width:880px;max-width:calc(100vw - 32px);height:40px;padding:0 4px;'+
     'border-radius:var(--r-lg);background:var(--primary-hover);color:var(--on-primary);'+
-    'font-family:var(--font);font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1;'+
+    'font-family:var(--font);font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1;'+'text-align:left;'+
     'box-shadow:var(--shadow-menu)}'+
   /* Each control fills its own grid cell, so the hit area is the same on every step too. */
   '.protobar a{color:var(--on-primary);text-decoration:none;display:grid;place-items:center;'+
     'height:32px;padding:0 8px;border-radius:var(--r-md);white-space:nowrap}'+
   '.protobar a:hover{background:var(--on-dark-hover)}'+
-  '.protobar .dis{opacity:.35;pointer-events:none}'+
+  '.protobar .pb-dis{opacity:.35;pointer-events:none}'+
   /* Tabular figures: without them "Step 1 of 15" and "Step 10 of 15" are different widths and
      the caption after them twitches as you page through. */
-  '.protobar .pd{display:grid;place-items:center;height:24px;border-radius:var(--r-box);'+
+  '.protobar .pb-pd{display:grid;place-items:center;height:24px;border-radius:var(--r-box);'+
     'background:var(--on-dark-hover);color:var(--on-primary);font-weight:var(--fw-strong);'+
     'font-variant-numeric:tabular-nums;white-space:nowrap}'+
-  '.protobar .st{color:var(--track);font-variant-numeric:tabular-nums;white-space:nowrap}'+
-  '.protobar .st b{color:var(--on-primary);font-weight:var(--fw-strong)}'+
-  '.protobar .cap{color:var(--track);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}'+
-  '.protobar .sep{width:1px;height:16px;background:var(--on-dark-active);justify-self:center}'+
+  '.protobar .pb-st{color:var(--track);font-variant-numeric:tabular-nums;white-space:nowrap}'+
+  '.protobar .pb-st b{color:var(--on-primary);font-weight:var(--fw-strong)}'+
+  '.protobar .pb-cap{color:var(--track);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:none;min-height:0;margin:0;text-align:left;line-height:inherit}'+
+  '.protobar .pb-sep{width:1px;height:16px;background:var(--on-dark-active);justify-self:center}'+
   /* The lane. .app is a 100vh grid in all 28 recruiter pages' inline CSS; this rule is injected
      after those blocks, so it wins without editing 28 files. Everything else scrolls the body. */
   '.app{height:calc(100vh - ' + LANE + 'px)}'+
@@ -90,12 +95,12 @@
   var bar=document.createElement('nav');bar.className='protobar';bar.setAttribute('aria-label','Prototype steps');
   var prev=i>0?STEPS[i-1]:null,next=i>=0&&i<STEPS.length-1?STEPS[i+1]:null;
   bar.innerHTML=
-    '<a class="'+(prev?'':'dis')+'" href="'+(prev?prev[0]:'#')+'" aria-label="Previous step">←</a>'+
-    '<span class="pd">'+(i>=0?STEPS[i][3]:'Prototype')+'</span>'+
-    '<span class="st">'+(i>=0?'Step <b>'+(i+1)+'</b> of '+STEPS.length:'')+'</span>'+
-    '<span class="cap">'+(i>=0?STEPS[i][1]+' · '+STEPS[i][2]:'')+'</span>'+
-    '<a class="'+(next?'':'dis')+'" href="'+(next?next[0]:'#')+'" aria-label="Next step">'+(next?'Next →':'End')+'</a>'+
-    '<span class="sep"></span><a href="m/" title="The candidate and hiring manager screens on a phone">On a phone</a>';
+    '<a class="'+(prev?'':'pb-dis')+'" href="'+(prev?prev[0]:'#')+'" aria-label="Previous step">←</a>'+
+    '<span class="pb-pd">'+(i>=0?STEPS[i][3]:'Prototype')+'</span>'+
+    '<span class="pb-st">'+(i>=0?'Step <b>'+(i+1)+'</b> of '+STEPS.length:'')+'</span>'+
+    '<span class="pb-cap">'+(i>=0?STEPS[i][1]+' · '+STEPS[i][2]:'')+'</span>'+
+    '<a class="'+(next?'':'pb-dis')+'" href="'+(next?next[0]:'#')+'" aria-label="Next step">'+(next?'Next →':'End')+'</a>'+
+    '<span class="pb-sep"></span><a href="m/" title="The candidate and hiring manager screens on a phone">On a phone</a>';
   if(!document.querySelector('.app'))document.body.classList.add('pb-lane');
   document.body.appendChild(bar);
   var t=document.createElement('div');t.className='ptoast';t.setAttribute('role','status');document.body.appendChild(t);var tm;
