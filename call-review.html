@@ -502,6 +502,7 @@ td.act{text-align:right}
             <div><dt>Difficulty</dt><dd>Medium</dd></div>
             <div><dt>Consent</dt><dd>Recorded Nov 3</dd></div>
             <div><dt>Notice version</dt><dd>1</dd></div>
+            <div><dt>Buyer release</dt><dd>2026.11.1 <span style="color:var(--mute)">· pinned for this role</span></dd></div>
           </dl>
         </div>
         <div class="cr-note"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 7.2v3.3M8 5.3v.1"/></svg><span>Voice, accent, pauses and face are never scored. Practice calls are never shown here.</span></div>
@@ -517,12 +518,13 @@ td.act{text-align:right}
      default                             Sam Rivera's scored call
      ?state=nosc     or ?cand=tomas      a call PM couldn't score (Tomas Vrba, Req 114)
      ?state=flagged  or ?cand=carmen     a scored call with a check that needs review (Carmen Ruiz, Req 114)
+     ?state=mismatch                     a call whose buyer ran on a release the role isn't pinned to
    ?call=11 is the link Calls copies for Carmen's row, which already shows "Dropped and reconnected". */
 (function(){
   var q=new URLSearchParams(location.search),s=(q.get('state')||'').toLowerCase(),who=(q.get('cand')||'').toLowerCase(),cid=q.get('call');
   if(/tomas|vrba/.test(who))s='nosc';
   if(/carmen|ruiz/.test(who)||cid==='11')s='flagged';
-  if(s!=='nosc'&&s!=='flagged')return;
+  if(s!=='nosc'&&s!=='flagged'&&s!=='mismatch')return;
   window.CR_V=s;
   var D=document,E=UI.esc;
   var CHEV='<svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg>';
@@ -708,7 +710,7 @@ td.act{text-align:right}
           ])+
           '<div class="cr-acts"><button class="btn yellow" data-js id="crAgain2">Open another call for Tomas</button></div></div>'+
         facts([['Date','Nov 16'],['Length','3 min 28 s of 7 min'],['Buyer','Jordan Ellis, Head of operations'],['Difficulty','Medium'],
-               ['Stopped at','03:28, no buyer audio from 03:02'],['Consent','Recorded Nov 2'],['Notice version','1']])+
+               ['Stopped at','03:28, no buyer audio from 03:02'],['Consent','Recorded Nov 2'],['Notice version','1'],['Buyer release','2026.11.1 · pinned for this role']])+
         NOTSCORED+
       '</aside>';
 
@@ -723,6 +725,61 @@ td.act{text-align:right}
   }
 
   /* ---------------- state: a scored call with a check that needs review ---------------- */
+  /* The release mismatch. Agent configuration ships fixed per release because an eval found
+     that lines added to Jordan's prompt to make him sound more human pushed filler from 27%
+     to 50% of his replies - a different buyer, scoring the same rubric. So a call whose buyer
+     did not run on the release its role is pinned to is flagged the same way a gap in the
+     recording is: the range stands, but a person decides whether to use it.
+
+     This re-dresses the flagged screen rather than cloning its 90 lines. Everything the two
+     states share - the player, the moments, the transcript, the clear-the-flag dialog and its
+     audit-log line - is the same machinery doing the same job for a different reason. */
+  function mismatch(){
+    var D2=document;
+    D2.title='Carmen Ruiz · scored call · buyer release mismatch · PM';
+    var h1=D2.querySelector('.ph-row h1');
+    if(h1)h1.textContent='Carmen Ruiz · scored call';
+
+    var b=D2.getElementById('crBan');
+    if(b)b.innerHTML=b.innerHTML.replace(/<div><b>[\s\S]*?<\/p>/,
+      '<div><b>Needs review: this call’s buyer ran on a release the role isn’t pinned to.</b>'+
+      '<p>Req 114 is pinned to Jordan Ellis <b>2026.11.1</b>. This call ran on <b>2026.11.2</b>, which '+
+      'changed how often Jordan fills a pause rather than waiting. Her range stands — the rubric and '+
+      'the anchors are the same — but the buyer she met is not quite the one everyone else in this '+
+      'role met, so someone should decide before the rank is used.</p>');
+
+    var chk=D2.getElementById('crChkTag');
+    if(chk)chk.textContent='1 needs review';
+
+    /* The release row is the fact that is wrong, so it says so where the facts are. */
+    D2.querySelectorAll('.cr-facts div').forEach(function(row){
+      var dt=row.querySelector('dt');
+      if(dt&&dt.textContent==='Buyer release')
+        row.querySelector('dd').innerHTML='2026.11.2 <span class="tag beige">role pins 2026.11.1</span>';
+      if(dt&&dt.textContent==='Recording')
+        row.querySelector('dd').textContent='7 min of 7 · complete';
+    });
+
+    /* The gap check does not apply here, the release one does. Rebuild the row rather than
+       patch its parts: the detail line and the nested skill-level warning both describe the
+       missing minute, and nothing about them is reusable. */
+    var first=D2.querySelector('#crChks .cr-ck');
+    if(first){
+      var b1=first.querySelector('b'),sub=first.querySelector('.cr-sub'),nest=first.querySelector('.cr-sk-w');
+      if(b1)b1.textContent='The buyer matches the release this role is pinned to';
+      if(sub)sub.textContent='Ran on 2026.11.2; Req 114 pins 2026.11.1. PM scored the call on the role’s rubric and held the rank back for a person to decide.';
+      if(nest)nest.innerHTML=nest.innerHTML.replace(/<span>[\s\S]*<\/span>/,
+        '<span>2026.11.2 changed one thing that touches scoring: Jordan fills a pause sooner rather than waiting. That bears on Handling doubt, where waiting is what gives a candidate room to stay with a concern.</span>');
+    }
+
+    /* This call is complete. Drop the gap band from the waveform and the legend entry for it,
+       or the screen tells two different stories about the same seven minutes. */
+    var band=D2.querySelector('.cr-gapmk');if(band)band.remove();
+    D2.querySelectorAll('.cr-gap').forEach(function(el){el.remove();});
+    D2.querySelectorAll('.cr-leg span').forEach(function(el){
+      if(/Not recorded/.test(el.textContent))el.remove();});
+  }
+
   function flagged(){
     var LEN=420,GAP=[302,362],MOM=[[100,'Discovery'],[265,'Handling doubt'],[400,'Getting a next step']];
     D.title='Carmen Ruiz · scored call · PM';
@@ -802,7 +859,7 @@ td.act{text-align:right}
             '<span class="cr-go">Go to line'+CHEV+'</span></div><p>'+E(m[2])+'</p>'+(m[3]?'<q>'+E(m[3])+'</q>':'')+'</button>';}).join('')+
           '</div></div>'+
         facts([['Date','Nov 11, 9:20–9:27 am'],['Buyer','Jordan Ellis, Head of operations'],['Difficulty','Medium'],
-               ['Recording','6 min of 7 · gap 05:02–06:02'],['Consent','Recorded Oct 27'],['Notice version','1']])+
+               ['Recording','6 min of 7 · gap 05:02–06:02'],['Consent','Recorded Oct 27'],['Notice version','1'],['Buyer release','2026.11.1 · pinned for this role']])+
         NOTSCORED+
       '</aside>';
 
@@ -844,7 +901,7 @@ td.act{text-align:right}
     UI.wire('#crAgain3',again);
   }
 
-  if(s==='nosc')nosc();else flagged();
+  if(s==='nosc')nosc();else{flagged();if(s==='mismatch')mismatch();}
 })();
 </script>
 <script>
