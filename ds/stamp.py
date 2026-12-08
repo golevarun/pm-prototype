@@ -16,7 +16,11 @@ when nothing changed rewrites nothing.
 """
 import hashlib, glob, io, os, re, sys
 
-ASSET = re.compile(r'(<(?:script\s+src|link\s+rel="stylesheet"\s+href)=")([a-z0-9][a-z0-9.\-]*\.(?:js|css))(?:\?v=[0-9a-f]+)?(")')
+ASSET = re.compile(r'(<(?:script\s+src|link\s+rel="stylesheet"\s+href)=")([a-z0-9][a-z0-9./\-]*\.(?:js|css))(?:\?v=[0-9a-f]+)?(")')
+# The path class admits / so ds/tokens.css is stamped too; an https URL never
+# matches, its colon is outside the class. tokens.css changed for the first time
+# on Dec 8 and every page kept serving the cached old copy - the same stale-cache
+# bug this script exists for, one directory deeper.
 
 def digest(path):
     # Normalise line endings before hashing. git autocrlf rewrites them on checkout, so

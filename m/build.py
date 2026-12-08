@@ -25,6 +25,16 @@ def _ver():
 
 VER = _ver()
 
+def _tver():
+    with open(os.path.join(OUT, '..', 'ds', 'tokens.css'), 'rb') as fh:
+        return hashlib.md5(fh.read().replace(bytes([13, 10]), bytes([10]))).hexdigest()[:8]
+
+
+# Stamp for the shared token sheet: it changed for the first time on Dec 8 and
+# browsers kept the cached copy, so the new display token silently resolved to
+# nothing. Same treatment as m.css.
+TVER = _tver()
+
 def head(title, ios=False, extra=''):
     return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
@@ -33,7 +43,7 @@ def head(title, ios=False, extra=''):
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">'
             '<!-- Design tokens: shared with the PM app. Local copy first, live copy from the app second. -->'
-            '<link rel="stylesheet" href="../ds/tokens.css"><link rel="stylesheet" href="https://pm-app-one-kappa.vercel.app/ds/tokens.css">'
+            '<link rel="stylesheet" href="../ds/tokens.css?v=' + TVER + '"><link rel="stylesheet" href="https://pm-app-one-kappa.vercel.app/ds/tokens.css">'
             f'<link rel="stylesheet" href="m.css?v={VER}">' + (f'<link rel="stylesheet" href="ios.css?v={VER}">' if ios else '') + extra +
             '</head>')
 
@@ -928,6 +938,49 @@ var a=document.getElementById('anyway');
 if(/^[a-z0-9-]+\.html$/.test(from)){a.setAttribute('href','../'+from+'?desktop=1');}
 else{a.setAttribute('href','../home.html?desktop=1');a.textContent='Open the desktop prototype anyway';}""")
 
+# ----------------------------------------------------------------------
+# Editorial-direction drafts (compare against home.html and done.html).
+# Not in m.js SCREENS, so they carry no tour strip. Delete once decided.
+page('draft-home.html', 'Home (editorial draft)', body=(
+ MTOP() +
+ '<main class="pg">'
+ '<div class="ph"><h1>Good afternoon, Marcus</h1></div>'
+ '<div class="duo">'
+ '<a class="stat blue" href="review.html"><span class="lb">Calls to rate</span><span class="n">3</span><span class="sub">Newest 9:12 am</span></a>'
+ '<a class="stat beige" href="review.html?s=rated"><span class="lb">Decisions</span><span class="n">2</span><span class="sub">Oldest Nov 12</span></a>'
+ '</div>'
+ '<section class="card"><div class="ch"><h2>Calls to rate</h2></div>'
+ '<a class="row" href="review.html"><span class="av">SR</span><div class="tx"><b>Sam Rivera</b><small>Finished today, 9:12 am</small></div>' + I['chev'] + '</a>'
+ '<a class="row" href="#" data-note="In this prototype, Sam Rivera\u2019s call is the one you can open."><span class="av">AO</span><div class="tx"><b>Ama Owusu</b><small>Finished today, 8:55 am</small></div>' + I['chev'] + '</a>'
+ '<a class="row" href="#" data-note="In this prototype, Sam Rivera\u2019s call is the one you can open."><span class="av">PN</span><div class="tx"><b>Priya Nair</b><small>Finished yesterday, 3:27 pm</small></div>' + I['chev'] + '</a></section>'
+ '<section class="card"><div class="ch"><h2>Decisions to make</h2></div>'
+ '<a class="row" href="#" data-note="In this prototype, Sam Rivera\u2019s call is the one you can open."><span class="av">BC</span><div class="tx"><b>Ben Carter</b><small>You said Lean yes \u00b7 Nov 12</small></div>' + I['chev'] + '</a>'
+ '<a class="row" href="#" data-note="In this prototype, Sam Rivera\u2019s call is the one you can open."><span class="av">TG</span><div class="tx"><b>Theo Grant</b><small>You said Lean no \u00b7 Nov 12</small></div>' + I['chev'] + '</a></section>'
+ '<a class="card row" href="review.html?s=failed" style="border-top:1px solid var(--line)"><div class="tx"><b>Tomas Vrba\u2019s call couldn\u2019t be scored</b><small>Nothing to rate. His link is open again.</small></div>' + I['chev'] + '</a>'
+ '<a class="card row" href="shortlist.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Shortlist</b><small>9 recommended of 39 who finished</small></div>' + I['chev'] + '</a>'
+ '<p class="foot">Interview setup, invites and the candidates table are on a laptop.</p>'
+ '</main>'))
+
+page('draft-done.html', 'Your scored call is complete (editorial draft)', body=(
+ CTOP + cbar(4, 'Done') +
+ '<main class="pg">'
+ '<div class="ph"><h1>That\u2019s everything, Sam</h1><p>Recorded and sent to Northwind\u2019s hiring team.</p></div>'
+ '<div class="stat green"><span class="lb">Dana writes to you by</span><span class="n">Nov 24</span><span class="sub">With the decision and your call notes</span></div>'
+ '<section class="card"><div class="ch"><h2>What happens next</h2></div>'
+ '<div class="row" style="align-items:flex-start">' + OK + '<div class="tx"><b>Scored call finished</b><small>Today, 9:12 am \u00b7 7 minutes with Jordan Ellis</small></div></div>'
+ '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>A person reviews your call</b><small>Marcus Lee listens and decides. This week.</small></div></div>'
+ '</section>'
+ '<a class="card row" href="notes.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Your practice notes</b><small>Yours to keep. Northwind never sees them.</small></div>' + I['chev'] + '</a>'
+ '<a class="card row" href="outcome.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Prototype: skip ahead to Dana\u2019s reply</b><small>What Sam gets on Mon, Nov 23.</small></div>' + I['chev'] + '</a>'
+ '<section class="card"><div class="ch"><h2>One question</h2><span class="meta">Goes to PM, never to Northwind</span></div><div class="cb">'
+ '<p class="ink2">How fair did this interview feel?</p>'
+ '<div class="seg" style="grid-template-columns:repeat(5,1fr);margin-top:10px" id="fair">' + ''.join('<button type="button" aria-pressed="false">%d</button>' % n for n in range(1, 6)) + '</div>'
+ '<div style="display:flex;justify-content:space-between;margin-top:6px" class="small muted"><span>Not fair</span><span>Very fair</span></div>'
+ '<p class="small" id="fairok" hidden style="margin-top:10px;color:var(--success-text)">Thanks. That goes to PM only.</p></div></section>'
+ '<p class="foot">Your recording is kept 12 months, then deleted. Only the hiring team at Northwind hears it.</p>'
+ '</main>'),
+ script="""document.querySelectorAll('#fair button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#fair button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});document.getElementById('fairok').hidden=false;};});""")
+
 # index.html is hand-written, not generated here, but it loads m.css too. It was left on a
 # stamp from months earlier, so the phone tour's front door served stale CSS while every
 # generated screen beside it was current. Restamp it from the same VER.
@@ -935,6 +988,7 @@ ix = os.path.join(OUT, 'index.html')
 with io.open(ix, encoding='utf-8') as fh:
     ixs = fh.read()
 new_ixs = re.sub(r'(m\.css|m\.js|ios\.css)\?v=[0-9a-f]+', lambda mo: mo.group(1) + '?v=' + str(VER), ixs)
+new_ixs = re.sub(r'\.\./ds/tokens\.css(?:\?v=[0-9a-f]+)?', '../ds/tokens.css?v=' + TVER, new_ixs)
 if new_ixs != ixs:
     with io.open(ix, 'w', encoding='utf-8', newline=chr(10)) as fh:
         fh.write(new_ixs)

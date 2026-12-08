@@ -158,6 +158,16 @@ button.row{width:100%;text-align:left}
 .mtoast.on{opacity:1;transform:none}
 
 
+/* stat tiles (editorial drafts): one big value on a tinted surface */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{display:flex;flex-direction:column;gap:2px;min-height:124px;padding:14px 16px 13px;border-radius:var(--r-lg);background:var(--surface);text-decoration:none;color:inherit}
+.stat .lb{font-size:var(--fs-md);line-height:18px;font-weight:var(--fw-medium)}
+.stat .n{margin-top:auto;font-size:var(--fs-3xl);line-height:var(--lh-3xl);letter-spacing:-.03em;font-weight:var(--fw-strong);font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat .sub{font-size:var(--fs-sm);line-height:16px;color:var(--ink2)}
+.stat.blue{background:var(--blue)}.stat.blue .lb{color:var(--blueT)}
+.stat.beige{background:var(--beige)}.stat.beige .lb{color:var(--beigeT)}
+.stat.green{background:var(--green)}.stat.green .lb{color:var(--greenT)}
+
 /* ---------- call screen ---------- */
 .call{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 0;gap:6px}
 .call .who{margin-top:12px}

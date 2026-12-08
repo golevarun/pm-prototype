@@ -80,7 +80,8 @@
   --fs-lg:15px;   /* card titles, dialog titles */
   --fs-xl:20px;   /* page titles */
   --fs-2xl:28px;  /* big numbers */
-  --lh-xs:16px; --lh-sm:16px; --lh-md:20px; --lh-lg:24px; --lh-xl:28px; --lh-2xl:34px;
+  --fs-3xl:48px;  /* display: the one stat a phone screen leads with */
+  --lh-xs:16px; --lh-sm:16px; --lh-md:20px; --lh-lg:24px; --lh-xl:28px; --lh-2xl:34px; --lh-3xl:52px;
   --fw-regular:400; --fw-medium:450; --fw-strong:550;
 
   /* Radius */
