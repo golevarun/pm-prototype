@@ -123,7 +123,7 @@ page('notice.html', 'How this interview works', body=(
  '<div class="kv"><span>Scored call</span><b>One call, 7 minutes. Opens Mon, Nov 16.</b></div>'
  '<div class="kv"><span>Who decides</span><b>Marcus Lee, the hiring manager, with Dana Whitfield</b></div>'
  '<div class="kv"><span>Your recording</span><b>Kept 12 months, then deleted. Ask Dana to delete it sooner.</b></div></section>'
- '<a class="card row" href="ask.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Need something different?</b><small>Extra time, captions, a text version or a person to interview you</small></div>' + I['chev'] + '</a>'
+ '<a class="card row" href="ask.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Ask for an adjustment</b><small>Extra time, captions, a text version or a person to interview you</small></div>' + I['chev'] + '</a>'
  '<p class="foot">Interview run with PM for Northwind Routing.</p>'
  '</main>'
  '<div class="bbar"><label class="ck" id="okl"><input type="checkbox" id="ok"><span>I’ve read this and I agree to take the scored call.</span></label>'
@@ -500,10 +500,10 @@ M.onState(function(s){stop();
  if(s==='last'){seek(350);status('bad','Call ended');cap.className='muted';cap.textContent='Your call is saved up to 05:50.';}
 });""")
 
-page('done.html', 'You’re done', body=(
+page('done.html', 'Your scored call is complete', body=(
  CTOP + cbar(4, 'Done') +
  '<main class="pg">'
- '<div class="ph"><span class="ok" style="width:40px;height:40px;margin-bottom:12px"><svg viewBox="0 0 12 12" style="width:20px;height:20px"><path d="m2.5 6.3 2.2 2.2L9.5 3.7"/></svg></span><h1 class="big">You’re done, Sam</h1><p>Your scored call with Jordan is in. You’ll hear back from Dana by Tue, Nov 24.</p></div>'
+ '<div class="ph"><span class="ok" style="width:40px;height:40px;margin-bottom:12px"><svg viewBox="0 0 12 12" style="width:20px;height:20px"><path d="m2.5 6.3 2.2 2.2L9.5 3.7"/></svg></span><h1 class="big">Your scored call is complete</h1><p>Your call with Jordan was recorded and sent to Northwind’s hiring team. Dana will write to you by Tue, Nov 24.</p></div>'
  '<section class="card"><div class="ch"><h2>What happens next</h2></div>'
  '<div class="row" style="align-items:flex-start">' + OK + '<div class="tx"><b>Scored call finished</b><small>Today, 9:12 am · 7 minutes with Jordan Ellis</small></div></div>'
  '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>A person reviews your call</b><small>Marcus Lee, the hiring manager, listens and makes the decision. This week.</small></div></div>'

@@ -591,11 +591,11 @@
     var nextRows=$('cd-next'),okHTML=nextRows.innerHTML;
     function drawUnscored(){
       var bad=!!S.unscored;
-      $('cd-dh1').textContent=bad?'Your call couldn’t be scored':'You’re done, Sam';
+      $('cd-dh1').textContent=bad?'Your call couldn’t be scored':'Your scored call is complete';
       $('cd-dtag').innerHTML=bad?'<span class="tag gray">Couldn’t be scored</span>':'<span class="tag green">'+CKI+' Scored call finished</span>';
       $('cd-meta').textContent=bad
         ?'Something went wrong on our side during your call with Jordan. It wasn’t scored, and nothing from it goes to Northwind. Your link is open again for one more call.'
-        :'Your scored call with Jordan is in. You’ll hear back from Dana by Tue, Nov 24.';
+        :'Your call with Jordan was recorded and sent to Northwind’s hiring team. Dana will write to you by Tue, Nov 24.';
       $('cd-nexth').textContent=bad?'What happens now':'What happens next';
       $('cd-nextm').textContent=bad?'Nothing you did caused this':'A person makes the decision';
       if(!bad){nextRows.innerHTML=okHTML;drawLen();return;}
