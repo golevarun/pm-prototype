@@ -8,13 +8,20 @@
   var PHONE={'email.html':'invite.html','consent.html':'notice.html','prep.html':'buyer.html',
     'practice.html':'practice.html','lookback.html':'notes.html','scored.html':'scored.html',
     'text-call.html':'text-call.html','done.html':'done.html','outcome-email.html':'outcome.html',
-    'shortlist.html':'shortlist.html','compare.html':'compare.html','call-review.html':'review.html'};
+    'shortlist.html':'shortlist.html','compare.html':'compare.html','call-review.html':'review.html',
+    /* Empty means "no phone screen, but stay here anyway". Withdrawing is a short form and it is
+       the one thing a candidate should never be told to find a desktop for, so it renders at
+       phone width instead of handing off. */
+    'withdraw.html':''};
   try{
     var q=new URLSearchParams(location.search);
     if(q.get('desktop')==='1')sessionStorage.setItem('pm-desktop','1');
     if(Math.min(window.innerWidth,screen.width||9999)<810&&sessionStorage.getItem('pm-desktop')!=='1'){
       var f0=(location.pathname.split('/').pop()||'index.html');
-      location.replace('m/'+(PHONE[f0]||('desktop.html?from='+encodeURIComponent(f0))));return;
+      var dest=PHONE.hasOwnProperty(f0)?PHONE[f0]:('desktop.html?from='+encodeURIComponent(f0));
+      if(dest)location.replace('m/'+dest);
+      /* Either way the desktop tour bar stops here: it is sized for a 1280px app shell. */
+      return;
     }
   }catch(e){}
   var STEPS=[
