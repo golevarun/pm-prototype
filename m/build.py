@@ -1,13 +1,29 @@
 #!/usr/bin/env python3
 """Writes the phone screens in m/ (everything except index.html, m.css, m.js and ios.css).
 Edit the copy and markup here, then run `python3 m/build.py` and `node ds/check.mjs`."""
+import hashlib
+import io
 import json
 import os
+import re
 OUT = os.path.dirname(os.path.abspath(__file__))
 
-# Cache-buster for the three hand-written assets. Derived from their mtimes rather than typed,
-# because a stamp nobody remembers to bump leaves returning visitors on the old m.js.
-VER = max(int(os.path.getmtime(os.path.join(OUT, f))) for f in ('m.css', 'm.js', 'ios.css'))
+# Cache-buster for the three hand-written assets. Derived from their CONTENT rather than
+# typed, because a stamp nobody remembers to bump leaves returning visitors on the old m.js.
+# It was the max mtime until Dec 8 2026, which changed on any touch - a checkout, a commit,
+# a rebuild - so every m/*.html churned and anything holding the value (the Framer page
+# hardcodes these three) went stale for no real change. Hashing the bytes, with line endings
+# normalised the way ds/stamp.py does for git autocrlf, means the stamp moves only when the
+# assets actually move.
+def _ver():
+    h = hashlib.md5()
+    for f in ('m.css', 'm.js', 'ios.css'):
+        with open(os.path.join(OUT, f), 'rb') as fh:
+            h.update(fh.read().replace(bytes([13, 10]), bytes([10])))
+    return h.hexdigest()[:8]
+
+
+VER = _ver()
 
 def head(title, ios=False, extra=''):
     return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
@@ -911,5 +927,17 @@ var from=new URLSearchParams(location.search).get('from')||'';
 var a=document.getElementById('anyway');
 if(/^[a-z0-9-]+\.html$/.test(from)){a.setAttribute('href','../'+from+'?desktop=1');}
 else{a.setAttribute('href','../home.html?desktop=1');a.textContent='Open the desktop prototype anyway';}""")
+
+# index.html is hand-written, not generated here, but it loads m.css too. It was left on a
+# stamp from months earlier, so the phone tour's front door served stale CSS while every
+# generated screen beside it was current. Restamp it from the same VER.
+ix = os.path.join(OUT, 'index.html')
+with io.open(ix, encoding='utf-8') as fh:
+    ixs = fh.read()
+new_ixs = re.sub(r'(m\.css|m\.js|ios\.css)\?v=[0-9a-f]+', lambda mo: mo.group(1) + '?v=' + str(VER), ixs)
+if new_ixs != ixs:
+    with io.open(ix, 'w', encoding='utf-8', newline=chr(10)) as fh:
+        fh.write(new_ixs)
+    print('restamped index.html ->', VER)
 
 print('ok')
