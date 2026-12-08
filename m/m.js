@@ -154,7 +154,15 @@
   document.addEventListener('click',function(e){var b=e.target.closest('[data-st]');if(b){applyState(b.getAttribute('data-st'));var mn=document.getElementById('m-stmenu');if(mn)mn.hidden=true;}});
 
   var rs=document.getElementById('m-reset');if(rs)rs.onclick=function(e){e.preventDefault();e.stopPropagation();reset();location.href=SCREENS[0][0];};
-  window.M={get:get,set:set,reset:reset,state:state,onState:function(fn){subs.push(fn);},toast:toast,sheet:sheet,screens:SCREENS,index:idx,framed:framed,
+  /* A gated primary action. Dropping the href is what actually disables it: pointer-events only
+     stops the mouse, so a link left in the tab order can still be reached with Tab and fired with
+     Enter, which let a keyboard user past the notice and the mic check. */
+  function gate(el,on){
+    if(!el)return;
+    if(on){if(el.dataset.gateHref){el.setAttribute('href',el.dataset.gateHref);delete el.dataset.gateHref;}el.removeAttribute('aria-disabled');}
+    else{if(el.hasAttribute('href')){el.dataset.gateHref=el.getAttribute('href');el.removeAttribute('href');}el.setAttribute('aria-disabled','true');}
+  }
+  window.M={get:get,set:set,reset:reset,state:state,onState:function(fn){subs.push(fn);},toast:toast,sheet:sheet,gate:gate,screens:SCREENS,index:idx,framed:framed,
     next:function(){return href(idx+1);},view:view};
 
   /* first state: ?s= if it names one, else the first */

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Candidates · Account Executive, Mid-Market · PM</title>
+<title>Settings · Account Executive, Mid-Market · PM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -298,7 +298,9 @@ td.act{text-align:right}
 .btn.rs-red{color:var(--danger);border-color:var(--danger-line)}
 .btn.rs-red:hover{background:var(--danger-bg)}
 .btn.rs-red:disabled{opacity:.45;cursor:not-allowed}
-.rs-save{position:fixed;left:calc(50% + 120px);transform:translateX(-50%) translateY(8px);bottom:60px;z-index:50;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-lg);box-shadow:0 6px 20px var(--line2);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+/* Sits above the prototype step bar, which is fixed at bottom:58px and about 36px tall.
+   Both are pinned to the viewport, so page padding can't separate them. */
+.rs-save{position:fixed;left:calc(50% + 120px);transform:translateX(-50%) translateY(8px);bottom:110px;z-index:50;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;background:var(--surface);border:1px solid var(--line2);border-radius:var(--r-lg);box-shadow:0 6px 20px var(--line2);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 .rs-save.on{opacity:1;pointer-events:auto;transform:translateX(-50%)}
 .rs-save span{margin-right:8px}
 .rs-scrim{position:fixed;inset:0;z-index:200;background:var(--overlay);display:grid;place-items:center}

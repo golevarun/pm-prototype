@@ -143,7 +143,10 @@
     if(st.tab==='test'){UI.download('test-calls.csv','person,role,buyer,started,length\n'+list().map(function(c){return ['"'+c.n+'"','"'+ROLE[c.r]+'"','"'+c.b+'"','"'+when(c.t)+'"',c.len].join(',')}).join('\n'));return;}
     UI.download('scored-calls.csv',csv(list()));});
   UI.wire('#clSelX',function(){UI.download('selected-calls.csv',csv(calls.filter(function(c){return st.sel[c.id]})));});
-  UI.wire('#clSelC',function(){var n=selIds().length;try{navigator.clipboard&&navigator.clipboard.writeText(selIds().map(function(i){return location.origin+'/call-review.html?call='+i}).join('\n'));}catch(e){}UI.toast('Copied links to '+n+' call'+(n===1?'':'s')+'. Only people on the hiring team can open them.');});
+  /* Resolved against the page we are on, not location.origin: the published site lives under
+     /pm-prototype/, so an origin-rooted link 404s for whoever we paste it to. */
+  function reviewLink(i){return new URL('call-review.html?call='+i,location.href).href;}
+  UI.wire('#clSelC',function(){var n=selIds().length;try{navigator.clipboard&&navigator.clipboard.writeText(selIds().map(reviewLink).join('\n'));}catch(e){}UI.toast('Copied links to '+n+' call'+(n===1?'':'s')+'. Only people on the hiring team can open them.');});
   UI.wire('#clSelZ',function(){st.sel={};render();});
   UI.wire('#clSelR',function(){var ids=selIds(),live=ids.filter(function(i){return calls[i].live}).length;
     UI.modal({title:'Ask for a second review',body:'<p>A second person listens to '+ids.length+' call'+(ids.length===1?'':'s')+' and checks the moments behind the scores. The ranges stay as they are until they finish.</p>'+(live?'<p>Kai Morgan\'s call is still running. It is added when it ends.</p>':'')+

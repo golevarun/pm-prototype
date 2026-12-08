@@ -1,10 +1,21 @@
 /* Prototype helpers: demo step bar and a note for things outside this prototype. */
 (function(){
-  /* Phones get the phone screens (m/). ?desktop=1 keeps the desktop prototype for this visit. */
+  /* Phones get the phone screens (m/). ?desktop=1 keeps the desktop prototype for this visit.
+     Each desktop page goes to its own counterpart. Sending every page to m/ put a candidate who
+     tapped their emailed link on the invite instead of the notice they were sent to, and a
+     recruiter on the candidate's invite with nothing to say why. The recruiter app has no phone
+     screens at all, so those go to a page that says so and offers a way through. */
+  var PHONE={'email.html':'invite.html','consent.html':'notice.html','prep.html':'buyer.html',
+    'practice.html':'practice.html','lookback.html':'notes.html','scored.html':'scored.html',
+    'text-call.html':'text-call.html','done.html':'done.html','outcome-email.html':'outcome.html',
+    'shortlist.html':'shortlist.html','compare.html':'compare.html','call-review.html':'review.html'};
   try{
     var q=new URLSearchParams(location.search);
     if(q.get('desktop')==='1')sessionStorage.setItem('pm-desktop','1');
-    if(Math.min(window.innerWidth,screen.width||9999)<810&&sessionStorage.getItem('pm-desktop')!=='1'){location.replace('m/');return;}
+    if(Math.min(window.innerWidth,screen.width||9999)<810&&sessionStorage.getItem('pm-desktop')!=='1'){
+      var f0=(location.pathname.split('/').pop()||'index.html');
+      location.replace('m/'+(PHONE[f0]||('desktop.html?from='+encodeURIComponent(f0))));return;
+    }
   }catch(e){}
   var STEPS=[
     ['home.html','Recruiter','Dana opens PM','Tue, Nov 17'],
@@ -53,6 +64,21 @@
     e.preventDefault();protoNote('Not part of this prototype yet.');
   });
 
-  /* keep the step bar from covering the end of scrolling content */
-  setTimeout(function(){document.querySelectorAll('.main *, body > *').forEach(function(el){var cs=getComputedStyle(el);if((cs.overflowY==='auto'||cs.overflowY==='scroll')&&el.scrollHeight>el.clientHeight&&!el.dataset.pbpad){el.dataset.pbpad='1';el.style.paddingBottom=(parseFloat(cs.paddingBottom)+64)+'px';}});},300);
+  /* Keep the step bar from covering the end of scrolling content. The bar is pinned to the viewport,
+     so the gutter has to be real padding on whatever scrolls. The earlier version only padded inner
+     panels that already overflowed, and most screens scroll the page itself, so the last line of
+     compare.html sat under the bar. Measure what the bar actually covers instead of guessing, and
+     re-measure on resize because the bar wraps at narrow widths. */
+  function clearBar(){
+    var need=Math.ceil(window.innerHeight-bar.getBoundingClientRect().top+12);
+    var els=[document.body].concat([].slice.call(document.querySelectorAll('.main *, body > *')));
+    els.forEach(function(el){
+      if(el===bar||el===t)return;
+      var cs=getComputedStyle(el);
+      if(el!==document.body&&cs.overflowY!=='auto'&&cs.overflowY!=='scroll')return;
+      if(el.dataset.pbBase==null)el.dataset.pbBase=parseFloat(cs.paddingBottom)||0;
+      el.style.paddingBottom=(parseFloat(el.dataset.pbBase)+need)+'px';
+    });
+  }
+  clearBar();setTimeout(clearBar,300);window.addEventListener('resize',clearBar);
 })();

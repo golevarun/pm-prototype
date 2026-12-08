@@ -344,37 +344,27 @@ button.playb.cx-pause::after{border:0;width:9px;height:10px;margin:0;border-left
 <!-- Design tokens: shared with the PM app. Local copy first, live copy from the app second. -->
 <link rel="stylesheet" href="ds/tokens.css"><link rel="stylesheet" href="https://pm-app-one-kappa.vercel.app/ds/tokens.css">
 </head>
-<body>
+<body data-persona="reviewer">
 <div class="app">
 
   <!-- Sidebar -->
   <aside class="side" aria-label="Main navigation">
+    <!-- Marcus is a Reviewer on one role, so this is not the recruiter's sidebar. A Reviewer
+         watches scored calls, reads scores and records decisions; buyers, automations, the
+         fairness checks and admin settings are not his to see, and the real app scopes him to a
+         single role by link. Showing him Dana's whole app would contradict that. -->
     <div class="side-top">
-      <a class="logo" href="home.html" style="text-decoration:none;color:inherit"><i></i>PM</a>
+      <a class="logo" href="shortlist.html" style="text-decoration:none;color:inherit"><i></i>PM</a>
       <button class="collapse" aria-label="Collapse sidebar"><svg class="i" viewBox="0 0 16 16"><path d="M8.5 4.5 5 8l3.5 3.5M12 4.5 8.5 8l3.5 3.5"/></svg></button>
     </div>
     <nav class="nav">
-      <a class="top" href="home.html"><svg class="i" viewBox="0 0 16 16"><path d="M2.5 7 8 2.5 13.5 7v6.5h-3.5v-4h-4v4H2.5z"/></svg>Home</a>
-
-      <div class="grp"><svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="4.5" width="11" height="8.5" rx="1.5"/><path d="M5.5 4.5V3.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7v1.3"/></svg>Hiring<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
-      <a class="sub on" href="roles.html">Roles</a>
-      <a class="sub" href="all-candidates.html">Candidates</a>
-      <a class="sub" href="shortlists.html">Shortlists</a>
-
-      <div class="grp"><svg class="i" viewBox="0 0 16 16"><path d="M3 9.5V6.5M6 11.5v-7M9 13V3M12 10V6"/></svg>Interviews<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
-      <a class="sub" href="buyers.html">Buyers</a>
-      <a class="sub" href="calls.html">Calls</a>
-      <a class="sub" href="scenarios.html">Scenarios</a>
-
-      <div class="grp"><svg class="i" viewBox="0 0 16 16"><path d="M9 2 4 9h4l-1 5 5-7H8z"/></svg>Tools and automation<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
-      <a class="sub" href="automations.html">Automations</a>
-      <a class="sub" href="insights.html">Insights</a>
-      <a class="sub" href="fairness.html">Fairness checks</a>
+      <div class="grp"><svg class="i" viewBox="0 0 16 16"><rect x="2.5" y="4.5" width="11" height="8.5" rx="1.5"/><path d="M5.5 4.5V3.2c0-.4.3-.7.7-.7h3.6c.4 0 .7.3.7.7v1.3"/></svg>Account Executive<svg class="i chev" viewBox="0 0 16 16"><path d="m4.5 10 3.5-3.5 3.5 3.5"/></svg></div>
+      <a class="sub on" href="shortlist.html" aria-current="page">Shortlist</a>
+      <a class="sub" href="compare.html">Compare</a>
     </nav>
     <div class="side-foot">
       <div class="hub"><b>Your reviews</b><div class="bar"><i style="width:33%"></i></div><small>3 of 9 recommended reviewed</small></div>
-      <a class="nav-a" href="settings.html#integrations" style="display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;color:var(--ink);text-decoration:none"><svg class="i" viewBox="0 0 16 16"><path d="M6 3.5h-2a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5v-2M9 2.5h4.5V7M13.5 2.5 7 9"/></svg>Integrations</a>
-      <a class="nav-a" href="settings.html" style="display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;color:var(--ink);text-decoration:none"><svg class="i" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2"/><path d="M8 1.8v1.7M8 12.5v1.7M1.8 8h1.7M12.5 8h1.7M3.6 3.6l1.2 1.2M11.2 11.2l1.2 1.2M3.6 12.4l1.2-1.2M11.2 4.8l1.2-1.2"/></svg>Admin settings<svg class="i" viewBox="0 0 16 16" style="margin-left:auto;width:14px;height:14px;color:var(--faint)"><path d="m6 4 4 4-4 4"/></svg></a>
+      <div class="hub"><b>Marcus Lee</b><small>Reviewer · scored calls and the shortlist only</small></div>
     </div>
   </aside>
 
@@ -385,7 +375,7 @@ button.playb.cx-pause::after{border:0;width:9px;height:10px;margin:0;border-left
       <div></div>
       <div class="search"><svg class="i" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span>Search roles, candidates or calls</span><span class="kbd">⌘ K</span></div>
       <div class="tb-r">
-        <a class="pill" href="calls.html" style="text-decoration:none;color:inherit">3 calls today</a>
+        <a class="pill" href="shortlist.html" style="text-decoration:none;color:inherit">6 calls to rate</a>
         <button class="iconbtn" aria-label="Notifications"><svg class="i" viewBox="0 0 16 16"><path d="M4 10.5V7a4 4 0 0 1 8 0v3.5l1 1.5H3zM6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg></button>
         <span class="avatar" aria-label="Marcus Lee" style="background:var(--blue);color:var(--info)">ML</span>
       </div>
@@ -393,7 +383,7 @@ button.playb.cx-pause::after{border:0;width:9px;height:10px;margin:0;border-left
 
 
     <div class="ph">
-      <div class="crumb"><a href="roles.html">Roles</a><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><span>Req 114</span></div>
+      <div class="crumb"><span>Account Executive, Mid-Market</span><svg class="i" viewBox="0 0 16 16" style="width:12px;height:12px"><path d="m6 4 4 4-4 4"/></svg><span>Shortlist</span></div>
       <div class="ph-row">
         <h1>Account Executive, Mid-Market</h1>
         <span class="tag green"><span class="dot" style="margin-right:2px"></span>Live</span>

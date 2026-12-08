@@ -5,6 +5,10 @@ import json
 import os
 OUT = os.path.dirname(os.path.abspath(__file__))
 
+# Cache-buster for the three hand-written assets. Derived from their mtimes rather than typed,
+# because a stamp nobody remembers to bump leaves returning visitors on the old m.js.
+VER = max(int(os.path.getmtime(os.path.join(OUT, f))) for f in ('m.css', 'm.js', 'ios.css'))
+
 def head(title, ios=False, extra=''):
     return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
@@ -14,11 +18,11 @@ def head(title, ios=False, extra=''):
             '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">'
             '<!-- Design tokens: shared with the PM app. Local copy first, live copy from the app second. -->'
             '<link rel="stylesheet" href="../ds/tokens.css"><link rel="stylesheet" href="https://pm-app-one-kappa.vercel.app/ds/tokens.css">'
-            '<link rel="stylesheet" href="m.css?v=11241637">' + ('<link rel="stylesheet" href="ios.css?v=11241637">' if ios else '') + extra +
+            f'<link rel="stylesheet" href="m.css?v={VER}">' + (f'<link rel="stylesheet" href="ios.css?v={VER}">' if ios else '') + extra +
             '</head>')
 
 def page(name, title, body, script='', ios=False, cls='', extra_head=''):
-    html = head(title, ios, extra_head) + f'<body class="{cls}">' + body + '<script src="m.js?v=11241637"></script>' + (f'<script>{script}</script>' if script else '') + '</body></html>\n'
+    html = head(title, ios, extra_head) + f'<body class="{cls}">' + body + f'<script src="m.js?v={VER}"></script>' + (f'<script>{script}</script>' if script else '') + '</body></html>\n'
     # Explicit UTF-8: the pages declare it, and Python would otherwise use the platform's
     # default encoding, which on Windows is cp1252 and mangles “ ” ’ · → in the copy.
     open(os.path.join(OUT, name), 'w', encoding='utf-8', newline='\n').write(html)
@@ -125,7 +129,7 @@ page('notice.html', 'How this interview works', body=(
  '<div class="bbar"><label class="ck" id="okl"><input type="checkbox" id="ok"><span>I’ve read this and I agree to take the scored call.</span></label>'
  '<a class="btn pri block" id="go" href="buyer.html" aria-disabled="true">Continue to practice</a></div>'),
  script="""var ok=document.getElementById('ok'),go=document.getElementById('go'),l=document.getElementById('okl');
-function u(){go.style.opacity=ok.checked?'':'.45';go.style.pointerEvents=ok.checked?'':'none';go.setAttribute('aria-disabled',!ok.checked);l.classList.toggle('on',ok.checked);if(ok.checked)M.set('agreed',1);}
+function u(){M.gate(go,ok.checked);l.classList.toggle('on',ok.checked);if(ok.checked)M.set('agreed',1);}
 ok.checked=!!M.get('agreed');ok.onchange=u;u();""")
 
 page('ask.html', 'Ask for something different', body=(
@@ -324,14 +328,14 @@ page('buyer.html', 'Meet your buyer', body=(
  '<div role="dialog" aria-label="Browser permission" style="background:var(--surface);border-radius:var(--r-lg);width:270px;text-align:center;overflow:hidden;box-shadow:var(--shadow-pop)">'
  '<div style="padding:18px 16px 14px"><b style="display:block">“pm-app-one-kappa.vercel.app” would like to use your microphone</b><p class="small muted" style="margin-top:4px">Your browser asks this, not PM.</p></div>'
  '<div style="display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line2)"><button style="min-height:44px;color:var(--info)" id="deny">Don’t Allow</button><button style="min-height:44px;color:var(--info);font-weight:var(--fw-strong);border-left:1px solid var(--line2)" id="allow">Allow</button></div></div></div>'
- '<div class="bbar"><a class="btn pri block" id="start" href="practice.html">Start a practice call</a><p class="hint" id="hint">Check your mic first.</p></div>'),
+ '<div class="bbar"><a class="btn pri block" id="start" href="practice.html" aria-disabled="true">Start a practice call</a><p class="hint" id="hint">Check your mic first.</p></div>'),
  script="""var start=document.getElementById('start'),hint=document.getElementById('hint'),mt;
 document.getElementById('chk').onclick=function(){M.state('asking')};
 document.getElementById('allow').onclick=function(){M.state('ok')};
 document.getElementById('deny').onclick=function(){M.state('blocked')};
 document.getElementById('again').onclick=function(){M.state('asking')};
 document.getElementById('again2').onclick=function(){M.state('ok')};
-M.onState(function(s){if(s!=='idle'&&s!=='asking')document.getElementById('mic').scrollIntoView({block:'center'});var ok=s==='ok';start.style.opacity=ok?'':'.45';start.style.pointerEvents=ok?'':'none';hint.hidden=ok;if(ok)M.set('mic',1);
+M.onState(function(s){if(s!=='idle'&&s!=='asking')document.getElementById('mic').scrollIntoView({block:'center'});var ok=s==='ok';M.gate(start,ok);hint.hidden=ok;if(ok)M.set('mic',1);
  clearInterval(mt);if(ok){var bars=document.querySelectorAll('#meter i'),t=0;mt=setInterval(function(){t++;bars.forEach(function(b,k){var v=Math.abs(Math.sin(t/3+k*.7))*(.35+.65*Math.abs(Math.sin(t/7)));b.style.height=Math.round(15+v*85)+'%';});},90);}});""")
 
 # transcript (Sam's scored call) used for captions and the manager's review
@@ -851,5 +855,38 @@ rs.forEach(function(r){r.onchange=u});whyo.oninput=u;
 M.onState(function(s){msg.value=MSG[s];ok.textContent=s==='adv'?'Advance Sam':'Decline Sam';ok.className='btn block '+(s==='adv'?'pri':'danger');document.getElementById('ats').textContent=s==='adv'?'Moves to Final round':'Moves to Not moving forward';
  var h=document.querySelector('.abar .who small');var r=M.get('rate-sam')||'yes';h.textContent='Rated '+({no:'No',lno:'Lean no',lyes:'Lean yes',yes:'Yes'})[r]+' · PM 7.0–8.0 · rank 1';u();});
 ok.onclick=function(){var s=M.state();M.set('dec',s);if(!M.get('rate-sam'))M.set('rate-sam','yes');M.toast(s==='adv'?'Sam advanced. Dana will send the message.':'Sam declined. Dana will send the message.');setTimeout(function(){location.href='shortlist.html'},1100);};""")
+
+# ======================================================================
+# Handoff: a desktop screen that has no phone equivalent
+# Not in m.js SCREENS on purpose - it is not a step of the story, it is where
+# proto.js sends a page the phone surface does not cover (the whole recruiter app).
+# ======================================================================
+
+page('desktop.html', 'This one is on the desktop', body=(
+ '<header class="abar"><span class="pm"><i></i>PM</span>'
+ '<div class="who"><b>Desktop screen</b><small>Northwind Routing · Req 114</small></div></header>'
+ '<main class="pg">'
+ '<div class="ph"><h1 class="big">There is no phone version of this screen</h1>'
+ '<p>PM on a phone is for the two people who need it there: a candidate taking their interview, '
+ 'and a hiring manager rating calls between meetings.</p></div>'
+ '<section class="card"><div class="ch"><h2>What is on the phone</h2></div>'
+ '<a class="row" href="invite.html"><div class="tx"><b>The candidate’s interview</b>'
+ '<small>Invite, notice, mic check, practice, the scored call and the outcome</small></div>' + I['chev'] + '</a>'
+ '<a class="row" href="home.html"><div class="tx"><b>The hiring manager’s calls</b>'
+ '<small>Shortlist, rating a call, comparing two and making the decision</small></div>' + I['chev'] + '</a>'
+ '</section>'
+ '<section class="card"><div class="ch"><h2>What stays on the desktop</h2></div>'
+ '<div class="cb"><p>Setting a role up, configuring the AI buyers, the automations and the fairness '
+ 'checks are desk work, so the recruiter app has no phone screens.</p></div>'
+ '<div class="cb" style="border-top:1px solid var(--line)">'
+ '<a class="btn block" id="anyway" href="#">Open it anyway on this phone</a></div></section>'
+ '<p class="foot">Prototype. Nothing here is sent to anyone.</p>'
+ '</main>'),
+ script=r"""/* ?from= names the desktop page we turned away. Only a plain file name is honoured, so the
+   link can't be pointed somewhere else by editing the address. */
+var from=new URLSearchParams(location.search).get('from')||'';
+var a=document.getElementById('anyway');
+if(/^[a-z0-9-]+\.html$/.test(from)){a.setAttribute('href','../'+from+'?desktop=1');}
+else{a.setAttribute('href','../home.html?desktop=1');a.textContent='Open the desktop prototype anyway';}""")
 
 print('ok')
