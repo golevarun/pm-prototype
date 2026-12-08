@@ -13,17 +13,20 @@
        the one thing a candidate should never be told to find a desktop for, so it renders at
        phone width instead of handing off. */
     'withdraw.html':''};
-  try{
+  /* Phone flow is hidden for now at the user's request; small viewports stay on the desktop
+     prototype rather than being redirected into m/. Remove the `if(PHONE_FLOW_HIDDEN)` early-exit
+     and the HIDDEN block below to bring it back. */
+  var PHONE_FLOW_HIDDEN=true;
+  if(!PHONE_FLOW_HIDDEN){try{
     var q=new URLSearchParams(location.search);
     if(q.get('desktop')==='1')sessionStorage.setItem('pm-desktop','1');
     if(Math.min(window.innerWidth,screen.width||9999)<810&&sessionStorage.getItem('pm-desktop')!=='1'){
       var f0=(location.pathname.split('/').pop()||'index.html');
       var dest=PHONE.hasOwnProperty(f0)?PHONE[f0]:('desktop.html?from='+encodeURIComponent(f0));
       if(dest)location.replace('m/'+dest);
-      /* Either way the desktop tour bar stops here: it is sized for a 1280px app shell. */
       return;
     }
-  }catch(e){}
+  }catch(e){}}
   var STEPS=[
     ['home.html','Recruiter','Dana opens PM','Tue, Nov 17'],
     ['new-role.html','Recruiter','Dana creates the role from the applicant tracker','Mon, Oct 26'],
@@ -106,7 +109,8 @@
     '<span class="pb-st">'+(i>=0?'Step <b>'+(i+1)+'</b> of '+STEPS.length:'')+'</span>'+
     '<span class="pb-cap">'+(i>=0?STEPS[i][1]+' · '+STEPS[i][2]:'')+'</span>'+
     '<a class="'+(next?'':'pb-dis')+'" href="'+(next?next[0]:'#')+'" aria-label="Next step">'+(next?'Next →':'End')+'</a>'+
-    '<span class="pb-sep"></span><a href="m/" title="The candidate and hiring manager screens on a phone">On a phone</a>';
+    /* The 'On a phone' shortcut is hidden for now at the user's request. */
+    (PHONE_FLOW_HIDDEN?'':'<span class="pb-sep"></span><a href="m/" title="The candidate and hiring manager screens on a phone">On a phone</a>');
   if(!document.querySelector('.app'))document.body.classList.add('pb-lane');
   document.body.appendChild(bar);
   var t=document.createElement('div');t.className='ptoast';t.setAttribute('role','status');document.body.appendChild(t);var tm;
