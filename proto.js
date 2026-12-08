@@ -62,12 +62,18 @@
      text-align:center, min-height:44px, max-width:520px and a top margin. A descendant
      selector only outranks it for the properties it actually declares, so on the seven
      candidate steps the rest leaked in: the caption centred and the bar grew a line. */
+  /* Reserve the scrollbar gutter on every page. The bar is centred on the layout viewport,
+     and recruiter pages don't scroll the body while candidate and inbox pages do, so the
+     scrollbar changed the viewport width by 15px between steps and walked both arrows 7px
+     sideways on the way through the tour. With the gutter always reserved, every step
+     measures the same width and the arrows land in one place. */
   var LANE=64;
   var css=document.createElement('style');
   css.textContent=
+  'html{scrollbar-gutter:stable}'+
   '.protobar{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:100;'+
     'display:grid;grid-template-columns:36px 100px 86px minmax(0,1fr) 88px 1px auto;align-items:center;gap:4px;'+
-    'width:880px;max-width:calc(100vw - 32px);height:40px;padding:0 4px;'+
+    'width:880px;max-width:calc(100% - 32px);height:40px;padding:0 4px;'+
     'border-radius:var(--r-lg);background:var(--primary-hover);color:var(--on-primary);'+
     'font-family:var(--font);font-size:var(--fs-sm);font-weight:var(--fw-medium);line-height:1;'+'text-align:left;'+
     'box-shadow:var(--shadow-menu)}'+
