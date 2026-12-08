@@ -125,9 +125,9 @@ page('invite.html', 'Sam gets the invite', ios=True, cls='ios', body=(
 page('notice.html', 'How this interview works', body=(
  CTOP + cbar(0, 'Step 1 of 4 · Notice') +
  '<main class="pg has-bar">'
- '<div class="ph"><h1>How this interview works</h1><p>Hi Sam. Here’s what happens, what gets scored and who decides. It takes about 3 minutes to read.</p></div>'
+ '<div class="ph"><h1>How this interview works</h1><p>What happens, what’s scored, and who decides.</p></div>'
  '<section class="card"><div class="ch"><h2>What happens</h2></div><div class="cb ink2">'
- '<p>You’ll talk with an AI buyer for about 7 minutes. Practice first, as often as you like. Then you take one scored call.</p>'
+ '<p>About 7 minutes with an AI buyer. Practice as often as you like; one call is scored.</p>'
  '<p>A person on our hiring team reviews every result and makes the decision.</p></div></section>'
  '<section class="card"><div class="ch"><h2>What gets scored</h2><span class="meta">Same for everyone</span></div>'
  '<div class="row"><span class="num">1</span><div class="tx"><b>Discovery</b><small>Finds the real problem before pitching anything</small></div></div>'
@@ -135,11 +135,11 @@ page('notice.html', 'How this interview works', body=(
  '<div class="row"><span class="num">3</span><div class="tx"><b>Getting a next step</b><small>Asks for a specific, dated next step</small></div></div></section>'
  '<section class="card"><div class="ch"><h2>Never scored</h2></div><div class="cb"><div class="tags"><span class="tag">Your voice</span><span class="tag">Your accent</span><span class="tag">Pauses and “um”</span><span class="tag">Your face (there’s no video)</span><span class="tag">Practice calls</span></div></div></section>'
  '<section class="card"><div class="ch"><h2>What to know</h2></div>'
- '<div class="kv"><span>Practice</span><b>As many times as you like. Never scored, never shared.</b></div>'
+ '<div class="kv"><span>Practice</span><b>Unlimited. Never scored, never shared.</b></div>'
  '<div class="kv"><span>Scored call</span><b>One call, 7 minutes. Opens Mon, Nov 16.</b></div>'
  '<div class="kv"><span>Who decides</span><b>Marcus Lee, the hiring manager, with Dana Whitfield</b></div>'
  '<div class="kv"><span>Your recording</span><b>Kept 12 months, then deleted. Ask Dana to delete it sooner.</b></div></section>'
- '<a class="card row" href="ask.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Ask for an adjustment</b><small>Extra time, captions, a text version or a person to interview you</small></div>' + I['chev'] + '</a>'
+ '<a class="card row" href="ask.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Ask for an adjustment</b><small>Extra time, captions, a text version or a person</small></div>' + I['chev'] + '</a>'
  '<p class="foot">Interview run with PM for Northwind Routing.</p>'
  '</main>'
  '<div class="bbar"><label class="ck" id="okl"><input type="checkbox" id="ok"><span>I’ve read this and I agree to take the scored call.</span></label>'
@@ -148,10 +148,10 @@ page('notice.html', 'How this interview works', body=(
 function u(){M.gate(go,ok.checked);l.classList.toggle('on',ok.checked);if(ok.checked)M.set('agreed',1);}
 ok.checked=!!M.get('agreed');ok.onchange=u;u();""")
 
-page('ask.html', 'Ask for something different', body=(
+page('ask.html', 'Ask for an adjustment', body=(
  CTOP + cbar(0, 'Step 1 of 4 · Notice') +
  '<main class="pg has-bar">'
- '<div class="ph"><h1>Ask for something different</h1><p>Asking doesn’t affect your score. Marcus, the hiring manager, never sees it.</p></div>'
+ '<div class="ph"><h1>Ask for an adjustment</h1><p>It doesn’t affect your score. Marcus never sees it.</p></div>'
  '<div data-when="form" class="cks" role="group" aria-label="What you need">'
  '<label class="ck"><input type="checkbox" name="a" value="Extra time"><span>Extra time on the scored call<small>Up to 5 more minutes</small></span></label>'
  '<label class="ck on"><input type="checkbox" name="a" value="Live captions" checked><span>Live captions<small>On every call, practice and scored</small></span></label>'
@@ -226,7 +226,7 @@ TEXT_LINES = json.dumps([
 ])
 TEXT_CSS = ('<style>'
  '.tth{display:flex;flex-direction:column;gap:10px}'
- '.tm{max-width:88%;align-self:flex-start;border-radius:var(--r-lg);padding:10px 12px;background:var(--surface);line-height:22px}'
+ '.tm{max-width:88%;align-self:flex-start;border-radius:var(--r-lg);padding:10px 12px;background:var(--surface);line-height:20px}'
  '.tm.you{align-self:flex-end;background:var(--primary);color:var(--on-primary)}'
  '.tm small{display:flex;gap:8px;font-size:var(--fs-sm);line-height:16px;color:var(--mute);margin-bottom:2px}'
  '.tm.you small{color:var(--track)}'
@@ -327,8 +327,8 @@ page('buyer.html', 'Meet your buyer', body=(
  '<section class="card" id="mic"><div class="ch"><h2>Check your mic</h2>'
  '<span class="meta" data-when="ok"><span class="tag green">Working</span></span></div>'
  '<div class="cb">'
- '<div data-when="idle asking"><p class="ink2">Say a sentence out loud. Headphones in a quiet room work best.</p><button class="btn block" id="chk" style="margin-top:12px">' + I['mic'] + 'Check my mic</button></div>'
- '<div data-when="ok"><div style="display:flex;align-items:center;gap:12px"><div class="meter live" id="meter" aria-label="Mic level">' + '<i></i>'*14 + '</div><span class="small ink2">iPhone microphone</span></div><p class="small muted" style="margin-top:8px">We can hear you. Keep talking to see it move.</p></div>'
+ '<div data-when="idle asking"><p class="ink2">Say a sentence out loud. Headphones work best.</p><button class="btn block" id="chk" style="margin-top:12px">' + I['mic'] + 'Check my mic</button></div>'
+ '<div data-when="ok"><div style="display:flex;align-items:center;gap:12px"><div class="meter live" id="meter" aria-label="Mic level">' + '<i></i>'*14 + '</div><span class="small ink2">iPhone microphone</span></div><p class="small muted" style="margin-top:8px">We can hear you.</p></div>'
  '<div data-when="blocked" class="ban danger">' + I['alert'] + '<div><b>Your mic is blocked for this site</b>'
  '<span>On iPhone Safari: tap <b>aA</b> in the address bar, then Website Settings, then Microphone, then Allow.</span><br><span>On Android Chrome: tap the lock icon by the address, then Permissions, then Microphone.</span>'
  '<button class="btn sm" id="again">I changed it, check again</button></div></div>'
@@ -337,7 +337,7 @@ page('buyer.html', 'Meet your buyer', body=(
  '<button class="btn sm" id="again2">Check again</button></div></div>'
  '</div></section>'
  '<section class="card"><div class="ch"><h2>Good to know</h2></div><div class="cb ink2">'
- '<p>Jordan waits through pauses, “um” and “mm-hmm”. Take your time.</p><p>Keep this screen open during the call. Locking your phone or switching apps ends it.</p></div></section>'
+ '<p>Jordan waits through pauses and “um”. Take your time.</p><p>Keep this screen open; switching apps ends the call.</p></div></section>'
  '</main>'
  # fake permission prompt
  '<div data-when="asking" style="position:fixed;inset:0;z-index:45;background:var(--overlay);display:grid;place-items:center;padding:24px">'
@@ -424,7 +424,7 @@ function status(cls,txt){cst.className='cstat '+(cls||'');cstt.textContent=txt;}
 page('practice.html', 'Practice call', body=(
  CTOP + cbar(1, 'Step 2 of 4 · Practice') +
  '<main class="pg has-bar">' +
- '<div data-when="before" class="ban info">' + I['info'] + '<div><b>Keep this screen open</b>Locking your phone or switching apps ends the call. Turn on Do Not Disturb so a phone call doesn’t cut in.</div></div>'
+ '<div data-when="before" class="ban info">' + I['info'] + '<div><b>Keep this screen open</b>Locking your phone or switching apps ends the call.</div></div>'
  '<div data-when="away" class="ban warn">' + I['alert'] + '<div><b>The call ended when you left this screen</b>It stopped at 02:41. Practice doesn’t count, so you can start a new one any time.<button class="btn sm" id="newc">Start a new practice call</button></div></div>'
  '<div data-when="dropped" class="ban warn">' + I['alert'] + '<div><b>The call dropped at 03:05</b>That’s usually a weak connection. Move closer to Wi-Fi and start again. Practice doesn’t count.<button class="btn sm" id="newd">Start again</button></div></div>' + call_ui('practice') +
  '</main>'
@@ -452,7 +452,7 @@ M.onState(function(s){stop();
 page('notes.html', 'Your practice notes', body=(
  CTOP + cbar(1, 'Step 2 of 4 · Practice') +
  '<main class="pg has-bar">'
- '<div class="ph"><span class="eyebrow">Practice 1 · Nov 3 · 6 min</span><h1 style="margin-top:4px">How your practice went</h1><p>These notes are yours. They aren’t scores, and Northwind never sees them.</p></div>'
+ '<div class="ph"><span class="eyebrow">Practice 1 · Nov 3 · 6 min</span><h1 style="margin-top:4px">How your practice went</h1><p>Not scores. Northwind never sees them.</p></div>'
  '<section class="card"><div class="row" style="align-items:flex-start">' + OK + '<div class="tx"><b>You asked about the last tool before pitching</b><small>02:19 · Discovery</small><p class="small ink2" style="margin-top:6px">“Had? What happened with it?” got Jordan talking about the real problem. Keep doing this.</p></div></div></section>'
  '<section class="card"><div class="row" style="align-items:flex-start">' + OK + '<div class="tx"><b>You named what Jordan meant</b><small>02:33 · Handling doubt</small><p class="small ink2" style="margin-top:6px">Saying the tool didn’t know what the drivers know showed you were listening.</p></div></div></section>'
  '<section class="card" style="border-color:var(--info-line-soft)"><div class="row" style="align-items:flex-start;background:var(--info-bg-soft)"><span class="num" style="width:20px;height:20px;background:var(--info);color:var(--on-primary)">→</span><div class="tx"><b>Try asking for a next step with a date</b><small>06:10 · Getting a next step</small><p class="small ink2" style="margin-top:6px">You ended with “I’ll send some info.” Jordan would have said yes to something specific. Next time, try: “Could we look at this with your ops manager on Tuesday?”</p></div></div></section>'
@@ -464,18 +464,18 @@ page('notes.html', 'Your practice notes', body=(
 page('ready.html', 'Before your scored call', body=(
  CTOP + cbar(2, 'Step 3 of 4 · Scored call') +
  '<main class="pg has-bar">'
- '<div class="ph"><div class="tags"><span class="tag dark">Scored</span><span class="tag">One attempt</span></div><h1>Before your scored call</h1><p>This call counts. You have one attempt, up to 7 minutes, with Jordan.</p></div>'
+ '<div class="ph"><div class="tags"><span class="tag dark">Scored</span><span class="tag">One attempt</span></div><h1>Before your scored call</h1><p>Up to 7 minutes with Jordan.</p></div>'
  '<section class="card"><div class="ch"><h2>Quick checks</h2><span class="meta">Tick each one</span></div><div class="cb cks">'
- '<label class="ck"><input type="checkbox" class="rq"><span>I’m somewhere quiet<small>Other voices can confuse the buyer</small></span></label>'
- '<label class="ck"><input type="checkbox" class="rq"><span>My phone has enough battery<small>Over 20%, or plugged in</small></span></label>'
- '<label class="ck"><input type="checkbox" class="rq"><span>Do Not Disturb is on<small>A phone call coming in would cut this one off</small></span></label>'
+ '<label class="ck"><input type="checkbox" class="rq"><span>I’m somewhere quiet</span></label>'
+ '<label class="ck"><input type="checkbox" class="rq"><span>My phone has enough battery</span></label>'
+ '<label class="ck"><input type="checkbox" class="rq"><span>Do Not Disturb is on<small>An incoming call ends this one</small></span></label>'
  '<label class="ck"><input type="checkbox" class="rq"><span>I’ll keep this screen open<small>Locking the phone or switching apps ends the call</small></span></label>'
  '</div></section>'
  '<section class="card"><div class="ch"><h2>What counts</h2></div>'
  '<div class="kv"><span>Scored</span><b>Discovery, handling doubt and getting a next step</b></div>'
  '<div class="kv"><span>Not scored</span><b>Your voice, accent, pauses and “um”</b></div>'
  '<div class="kv"><span>If the call drops</span><b>Reconnect once and pick up where you left off</b></div>'
- '<div class="kv"><span>Captions</span><b>On. Dana approved your request on Nov 4.</b></div></section>'
+ '<div class="kv"><span>Captions</span><b>On. Dana approved them Nov 4.</b></div></section>'
  '</main>'
  '<div class="bbar"><button class="btn pri block" id="hold" style="position:relative;overflow:hidden" disabled><span id="fill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:var(--success)"></span><span style="position:relative" id="holdt">Hold to start your scored call</span></button>'
  '<p class="hint" id="hint">Tick the four checks first.</p></div>'),
@@ -519,11 +519,11 @@ M.onState(function(s){stop();
 page('done.html', 'Your scored call is complete', body=(
  CTOP + cbar(4, 'Done') +
  '<main class="pg">'
- '<div class="ph"><span class="ok" style="width:40px;height:40px;margin-bottom:12px"><svg viewBox="0 0 12 12" style="width:20px;height:20px"><path d="m2.5 6.3 2.2 2.2L9.5 3.7"/></svg></span><h1 class="big">Your scored call is complete</h1><p>Your call with Jordan was recorded and sent to Northwind’s hiring team. Dana will write to you by Tue, Nov 24.</p></div>'
+ '<div class="ph"><span class="ok" style="width:40px;height:40px;margin-bottom:12px"><svg viewBox="0 0 12 12" style="width:20px;height:20px"><path d="m2.5 6.3 2.2 2.2L9.5 3.7"/></svg></span><h1>Your scored call is complete</h1><p>Recorded and sent to Northwind’s hiring team. Dana writes to you by Tue, Nov 24.</p></div>'
  '<section class="card"><div class="ch"><h2>What happens next</h2></div>'
  '<div class="row" style="align-items:flex-start">' + OK + '<div class="tx"><b>Scored call finished</b><small>Today, 9:12 am · 7 minutes with Jordan Ellis</small></div></div>'
- '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>A person reviews your call</b><small>Marcus Lee, the hiring manager, listens and makes the decision. This week.</small></div></div>'
- '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>Dana writes to you</b><small>With the decision and notes from your call. By Tue, Nov 24.</small></div></div></section>'
+ '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>A person reviews your call</b><small>Marcus Lee listens and decides. This week.</small></div></div>'
+ '<div class="row" style="align-items:flex-start"><span class="ring"></span><div class="tx"><b>Dana writes to you</b><small>The decision and your call notes. By Tue, Nov 24.</small></div></div></section>'
  '<a class="card row" href="notes.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Your practice notes</b><small>Yours to keep. Northwind never sees them.</small></div>' + I['chev'] + '</a>'
  # outcome.html is the candidate's last screen and no page linked to it: it could only be reached
  # with the tour arrow or index.html?all. In the story it is six days away, so it is offered as
@@ -905,7 +905,7 @@ page('desktop.html', 'This one is on the desktop', body=(
  '<header class="abar"><span class="pm"><i></i>PM</span>'
  '<div class="who"><b>Desktop screen</b><small>Northwind Routing · Req 114</small></div></header>'
  '<main class="pg">'
- '<div class="ph"><h1 class="big">There is no phone version of this screen</h1>'
+ '<div class="ph"><h1>There is no phone version of this screen</h1>'
  '<p>PM on a phone is for the two people who need it there: a candidate taking their interview, '
  'and a hiring manager rating calls between meetings.</p></div>'
  '<section class="card"><div class="ch"><h2>What is on the phone</h2></div>'
