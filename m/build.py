@@ -39,6 +39,7 @@ def head(title, ios=False, extra=''):
     return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
             '<meta name="theme-color" content="#FFFFFF">'
+            '<meta name="robots" content="noindex,nofollow">'
             f'<title>{title} · PM on a phone</title>'
             '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">'
@@ -926,24 +927,16 @@ ok.onclick=function(){var s=M.state();M.set('dec',s);if(!M.get('rate-sam'))M.set
 # proto.js sends a page the phone surface does not cover (the whole recruiter app).
 # ======================================================================
 
-page('desktop.html', 'This one is on the desktop', body=(
+page('desktop.html', 'Open this on a laptop', body=(
  '<header class="abar"><span class="pm"><i></i>PM</span>'
- '<div class="who"><b>Desktop screen</b><small>Northwind Routing · Req 114</small></div></header>'
+ '<div class="who"><b>PM</b><small>Enterprise hiring software</small></div></header>'
  '<main class="pg">'
- '<div class="ph"><h1>There is no phone version of this screen</h1>'
- '<p>PM on a phone is for the two people who need it there: a candidate taking their interview, '
- 'and a hiring manager rating calls between meetings.</p></div>'
- '<section class="card"><div class="ch"><h2>What is on the phone</h2></div>'
- '<a class="row" href="invite.html"><div class="tx"><b>The candidate’s interview</b>'
- '<small>Invite, notice, mic check, practice, the scored call and the outcome</small></div>' + I['chev'] + '</a>'
- '<a class="row" href="home.html"><div class="tx"><b>The hiring manager’s calls</b>'
- '<small>Shortlist, rating a call, comparing two and making the decision</small></div>' + I['chev'] + '</a>'
- '</section>'
- '<section class="card"><div class="ch"><h2>What stays on the desktop</h2></div>'
- '<div class="cb"><p>Setting a role up, configuring the AI buyers, the automations and the fairness '
- 'checks are desk work, so the recruiter app has no phone screens.</p></div>'
- '<div class="cb" style="border-top:1px solid var(--line)">'
- '<a class="btn block" id="anyway" href="#">Open it anyway on this phone</a></div></section>'
+ '<div class="ph"><h1>Open this on a laptop</h1>'
+ '<p>PM is an enterprise product for hiring teams. Setting up roles, configuring the AI buyers, '
+ 'writing the rubric, running the automations and reading the fairness checks were built for a desktop.</p></div>'
+ '<a class="card row" href="../index.html"><div class="tx"><b>Open the desktop prototype</b><small>Opens on this device at the full width.</small></div>' + I['chev'] + '</a>'
+ '<div style="display:none">'
+ '<a class="btn block" id="anyway" href="#">Open it anyway on this phone</a></div>'
  '<p class="foot">Prototype. Nothing here is sent to anyone.</p>'
  '</main>'),
  script=r"""/* ?from= names the desktop page we turned away. Only a plain file name is honoured, so the
