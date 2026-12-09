@@ -136,7 +136,7 @@ page('invite.html', 'Sam gets the invite', ios=True, cls='ios', body=(
  '<div class="im-subj">Your first interview for Account Executive at Northwind</div>'
  '<div class="im-txt"><p>Hi Sam,</p><p>Thanks for applying. The next step is a short practice call, then a 7-minute call with an AI buyer. You can do both on your own time, on a laptop or a phone.</p>'
  '<p>Practice opens today and is never scored. The scored call opens on Mon, Nov 16. Before it starts, you’ll read how it works and agree to it.</p>'
- '<p>If you’d like extra time, captions, a text version or a person to interview you, reply to this email.</p><p>Dana</p></div>'
+ '<p>Every call has live captions. If you’d like extra time or anything else, reply to this email.</p><p>Dana</p></div>'
  '<div class="im-cta"><dl><div><dt>Practice</dt><dd>Open now, as often as you like</dd></div><div><dt>Scored call</dt><dd>Opens Mon, Nov 16 · 7 min</dd></div><div><dt>No account needed</dt><dd>The link is just for you</dd></div></dl>'
  '<a class="im-btn" href="notice.html">Open your interview</a></div>'
  '<button class="im-att" type="button" data-note="The notice PDF has the same text as the next screen."><span class="pdf">PDF</span><span><b>Candidate notice.pdf</b><small>1 page</small></span></button>'
@@ -160,7 +160,7 @@ page('notice.html', 'How this interview works', body=(
  '<div class="kv"><span>Scored call</span><b>One call, 7 minutes. Opens Mon, Nov 16.</b></div>'
  '<div class="kv"><span>Who decides</span><b>Marcus Lee, the hiring manager, with Dana Whitfield</b></div>'
  '<div class="kv"><span>Your recording</span><b>Kept 12 months, then deleted. Ask Dana to delete it sooner.</b></div></section>'
- '<a class="card row" href="ask.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Request an accommodation</b><small>Extra time, captions, a text version or a person</small></div>' + I['chev'] + '</a>'
+ '<a class="card row" href="ask.html" style="border-top:1px solid var(--line)"><div class="tx"><b>Request an accommodation</b><small>Extra time, or anything else you need</small></div>' + I['chev'] + '</a>'
  '<p class="foot">Interview run with PM for Northwind Routing.</p>'
  '</main>'
  '<div class="bbar"><label class="ck" id="okl"><input type="checkbox" id="ok"><span>I’ve read this and I agree to take the scored call.</span></label>'
@@ -172,26 +172,18 @@ ok.checked=!!M.get('agreed');ok.onchange=u;u();""")
 page('ask.html', 'Request an accommodation', body=(
  CTOP + cbar(0, 'Step 1 of 4 · Notice') +
  '<main class="pg has-bar">'
- '<div class="ph"><h1>Request an accommodation</h1><p>It doesn’t affect your score. Marcus never sees it.</p></div>'
+ '<div class="ph"><h1>Request an accommodation</h1><p>It doesn’t affect your score. Marcus never sees it. Live captions are already on for every call.</p></div>'
  '<div data-when="form" class="cks" role="group" aria-label="What you need">'
- '<label class="ck"><input type="checkbox" name="a" value="Extra time"><span>Extra time on the scored call<small>Up to 5 more minutes</small></span></label>'
- '<label class="ck on"><input type="checkbox" name="a" value="Live captions" checked><span>Live captions<small>On every call, practice and scored</small></span></label>'
- '<label class="ck"><input type="checkbox" name="a" value="A text version"><span>A text version of the call<small>You type, the buyer types back</small></span></label>'
- '<label class="ck"><input type="checkbox" name="a" value="A person"><span>A person to interview me instead<small>Dana sets up a call with someone on the team</small></span></label>'
- '<div class="field" style="margin-top:8px"><label class="lbl" for="why">Anything Dana should know? <span class="muted">Optional</span></label><textarea class="ta" id="why" placeholder="For example: I’m hard of hearing on calls."></textarea></div>'
+ '<label class="ck"><input type="checkbox" name="a" value="Extra time"><span>Extra time on the scored call<small>Time and a half — 10 min 30 s instead of 7</small></span></label>'
+ '<label class="ck"><input type="checkbox" name="a" value="Something else"><span>Something else<small>Tell Dana below — she reads every note</small></span></label>'
+ '<div class="field" style="margin-top:8px"><label class="lbl" for="why">What would help? <span class="muted">Optional with extra time</span></label><textarea class="ta" id="why" placeholder="For example: I’m hard of hearing on calls."></textarea></div>'
  '</div>'
  '<div data-when="sent" style="display:flex;flex-direction:column;gap:12px">'
- '<div class="ban good">' + OK + '<div><b>Sent to Dana</b><span id="what">Live captions</span></div></div>'
+ '<div class="ban good">' + OK + '<div><b>Sent to Dana</b><span id="what">Extra time</span></div></div>'
  '<section class="card"><div class="ch"><h2>What happens now</h2></div>'
  '<div class="kv"><span>Who answers</span><b>Dana Whitfield, recruiter</b></div>'
  '<div class="kv"><span>By when</span><b>Wed, Nov 4. You’ll get an email.</b></div>'
  '<div class="kv"><span>Meanwhile</span><b>Practice is open. Your scored call waits until Dana answers.</b></div></section>'
- # Only a candidate who actually asked for a text version is offered one, and only after Dana
- # has answered. The prototype button below stands in for her reply.
- + protos(('txgo', 'Dana approves the text version')).replace('<div class="protos"', '<div class="protos" id="txp" hidden') +
- '<section class="card" id="txcard" hidden><div class="ch"><h2>Your typed interview</h2><span class="meta">Dana approved it</span></div>'
- '<div class="cb ink2"><p>You’ll do the same interview by typing instead of speaking. Same buyer, same situation, same three skills, one attempt.</p></div>'
- '<a class="row" href="text-call.html"><div class="tx"><b>Open your typed interview</b><small>No clock. Most take 15 to 20 minutes.</small></div>' + I['chev'] + '</a></section>'
  '</div>'
  '</main>'
  '<div class="bbar" data-when="form"><button class="btn pri block" id="send">Send to Dana</button><a class="btn ghost block" href="notice.html">Back to the notice</a></div>'
@@ -201,11 +193,7 @@ page('ask.html', 'Request an accommodation', body=(
 function u(){var n=bx.filter(function(b){return b.checked});bx.forEach(function(b){b.closest('.ck').classList.toggle('on',b.checked)});send.disabled=!n.length;return n;}
 bx.forEach(function(b){b.onchange=u});u();
 send.onclick=function(){var n=u().map(function(b){return b.value});M.set('ask',n);document.getElementById('what').textContent=n.join(', ');M.state('sent');};
-var txp=document.getElementById('txp'),txcard=document.getElementById('txcard');
-function tx(){var n=M.get('ask',['Live captions']),asked=n.indexOf('A text version')>=0,ok=asked&&M.get('text-ok');
- txcard.hidden=!ok;txp.hidden=!asked||!!ok;}
-document.getElementById('txgo').onclick=function(){M.set('text-ok',1);tx();M.toast('Dana approved it. Your typed interview is open.');};
-M.onState(function(s){if(s==='sent'){var n=M.get('ask',['Live captions']);document.getElementById('what').textContent=n.join(', ');tx();}});""")
+M.onState(function(s){if(s==='sent'){var n=M.get('ask',['Extra time']);document.getElementById('what').textContent=n.join(', ');}});""")
 
 # ---------- the typed interview ----------
 # Offered to a candidate who asked for "a text version of the call" and had it approved.

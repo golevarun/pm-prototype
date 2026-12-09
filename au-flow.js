@@ -57,7 +57,7 @@
       '<p>Hi <span class="var">first name</span>,</p>'+
       (v1?'<p>Thanks for applying. The next step is a 7-minute call with an AI buyer. You can practice first as many times as you like.</p>':'<p>Thanks for applying. The next step is a short practice call, then a 7-minute call with an AI buyer. You can do both on your own time, on a laptop or a phone.</p>')+
       '<p>Practice opens today and is never scored. The scored call opens on <span class="var">scored call date</span>. Before it starts, you\'ll read how it works and agree to it.</p>'+
-      '<p>If you\'d like extra time, captions, a text version or a person to interview you, reply to this email.</p><p>'+E(d.from.split(' ')[0])+'</p></div>'+
+      '<p>Every call has live captions. If you\'d like extra time or anything else, reply to this email.</p><p>'+E(d.from.split(' ')[0])+'</p></div>'+
       '<div class="mail-f"><span class="att"><svg class="i" viewBox="0 0 16 16"><path d="M4 2.5h5.5L12.5 5.5V13a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"/><path d="M9.5 2.5v3h3"/></svg>Candidate notice<svg class="i lock" viewBox="0 0 16 16"><rect x="4" y="7.5" width="8" height="6" rx="1"/><path d="M5.5 7.5V5.5a2.5 2.5 0 0 1 5 0v2"/></svg></span><span class="att"><svg class="i" viewBox="0 0 16 16"><path d="M7 9a2.5 2.5 0 0 0 3.5 0l2-2a2.5 2.5 0 0 0-3.5-3.5l-.6.6M9 7a2.5 2.5 0 0 0-3.5 0l-2 2A2.5 2.5 0 0 0 7 12.5l.6-.6"/></svg>Interview link</span></div></div>';
   }
   var REM={'Gentle reminder':['Your practice call is still open','Hi <span class="var">first name</span>, your invite for Account Executive at Northwind is still open. Practice takes about 10 minutes and is never scored.'],
@@ -244,7 +244,7 @@
   var CANDS=[['Sam Rivera','Oct 28','Exited','Started practice Nov 3'],['Ben Carter','Oct 28','Exited','Started practice Nov 2'],['Priya Nair','Oct 28','Exited','Started practice Nov 4'],
     ['Ama Owusu','Oct 29','Exited','Started practice Nov 5'],['Nia Brooks','Oct 29','Exited','Started practice Nov 6'],['Rhea Das','Oct 29','Exited','Started practice Nov 4'],
     ['Kai Morgan','Oct 30','Exited','Started practice Nov 7'],['Dev Kapoor','Oct 30','Paused','Asked for extra time. Dana to answer.'],['Omar Haddad','Oct 30','Stopped','No call after 2 reminders'],
-    ['Mia Brandt','Oct 31','Paused','Asked for a human interviewer. Dana to answer.'],['Grace Liu','Oct 31','Reminders','Reminder 1 sent Nov 16'],['Theo Grant','Oct 31','Exited','Started practice Nov 5'],
+    ['Mia Brandt','Oct 31','Paused','Asked for an accommodation. Dana to answer.'],['Grace Liu','Oct 31','Reminders','Reminder 1 sent Nov 16'],['Theo Grant','Oct 31','Exited','Started practice Nov 5'],
     ['Carmen Ruiz','Nov 2','Exited','Started practice Nov 6'],['Ian Walsh','Nov 2','Exited','Started practice Nov 8'],['Leo Park','Nov 4','Waiting','Notice period, day 9 of 10'],['Jo Tanaka','Nov 5','Waiting','Notice period, day 8 of 10']];
   var RUNS=[['Today, 9:14 am',3,3,2,0],['Today, 9:00 am',0,4,6,0],['Nov 16, 4:45 pm',2,2,0,0],['Nov 16, 11:30 am',4,4,1,0],['Nov 16, 9:00 am',0,7,9,0],['Nov 13, 2:15 pm',5,5,0,0],['Nov 13, 9:00 am',1,6,4,0]];
   var hf='All',hq='';

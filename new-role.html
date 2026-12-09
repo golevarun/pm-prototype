@@ -348,7 +348,7 @@ button.btn[disabled]{opacity:.55;cursor:default}
   </aside>
 
 
-  <div class="main">
+  <div class="main" role="main">
     <!-- Top bar -->
     <header class="topbar">
       <div></div>
@@ -547,8 +547,8 @@ tabs.forEach(function(b){b.addEventListener('click',function(){var t=b.getAttrib
 });});
 })();
 </script>
-<script src="store.js?v=82bd9d19"></script><script src="ui.js?v=5b04a768"></script><script src="proto.js?v=8c1905ea"></script>
-<script src="rl.js?v=c1f4d1f6"></script>
+<script src="store.js?v=157e9c7d"></script><script src="ui.js?v=5b04a768"></script><script src="proto.js?v=8c1905ea"></script>
+<script src="rl.js?v=5acf7ce8"></script>
 <script>
 (function(){
   var E=RL.esc,$=function(id){return document.getElementById(id);};
@@ -619,7 +619,7 @@ tabs.forEach(function(b){b.addEventListener('click',function(){var t=b.getAttrib
     if(t!==100){go(2);UI.toast('Skill weights add up to '+t+'%. Make them 100% to continue.');return;}
     var b=picked(),k=Array.prototype.map.call(s2.querySelectorAll('.rl-sk>div:not(.rl-skt)'),function(d){return d.querySelector('span').textContent+' '+d.querySelector('input').value+'%';}),d=s2.querySelector('.rl-seg .on').textContent;
     s3.innerHTML='<div class="ch"><div><h2>Review and publish</h2><p>Check the draft. You publish from interview setup after a test call with each buyer.</p></div></div><div class="cb">'+
-      '<div class="rl-rev">'+[['Job',E(J.t)+(J.paste?' · pasted job description':' · Req '+J.req)],['Location',E(J.loc||'Not set')],['Hiring manager',E(J.hm||'Not set')],['Buyers',b.map(function(x){return E(x[1]);}).join(', ')],['Skills',E(k.join(' · '))],['Scored call','7 minutes · '+d.toLowerCase()+' difficulty · practice unlimited'],['Candidate notice','Workspace notice v1 · 10 business days before the scored call'],['Accommodations','Extra time, live captions, text version, human interviewer · requests go to you']].map(function(r){return '<div><small>'+r[0]+'</small><span>'+r[1]+'</span></div>';}).join('')+'</div>'+
+      '<div class="rl-rev">'+[['Job',E(J.t)+(J.paste?' · pasted job description':' · Req '+J.req)],['Location',E(J.loc||'Not set')],['Hiring manager',E(J.hm||'Not set')],['Buyers',b.map(function(x){return E(x[1]);}).join(', ')],['Skills',E(k.join(' · '))],['Scored call','7 minutes · '+d.toLowerCase()+' difficulty · practice unlimited'],['Candidate notice','Workspace notice v1 · 10 business days before the scored call'],['Accommodations','Extra time, or anything else a candidate asks for · requests go to you · live captions are on for every call']].map(function(r){return '<div><small>'+r[0]+'</small><span>'+r[1]+'</span></div>';}).join('')+'</div>'+
       '<div class="lab" style="margin-top:14px">Before you publish</div><div class="rl-todo"><div>'+OK+'Job and interview drafted</div><div><span class="todo"></span>Take a test call with each buyer ('+b.length+')</div><div><span class="todo"></span>Send the candidate notice to Legal</div></div></div>';
   }
   function save(open){

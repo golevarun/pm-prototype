@@ -48,7 +48,7 @@
   var LOCKI='<svg class="cd-lk" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
   /* Step 3 was hard-coded to scored.html, so a candidate Dana approved a text version for
      was sent into the voice call by the one control meant to take them to their own. */
-  function textApproved(){return !!(S.req&&!S.held&&S.req.items&&S.req.items.some(function(x){return /text version/i.test(x);}));}
+  function textApproved(){return false; /* typed interviews are retired — the call is the work sample; captions are standard */}
   function target(i){
     if(i===1)return S.practices.length?'lookback.html':'prep.html';
     if(i===2)return textApproved()?'text-call.html':'scored.html';
@@ -184,7 +184,7 @@
         /* S.held is true only while Dana is still looking at the request, so !S.held after a
            request was sent is her reply. A typed interview is offered here and nowhere else:
            only to a candidate who actually asked for one, and only once it's been granted. */
-        var replied=!S.held,txt=S.req.items.some(function(x){return /text version/i.test(x);});
+        var replied=!S.held,txt=false;
         sent.innerHTML='<b>Request sent to Dana</b> · '+esc(S.req.date)+'<br>'+esc(S.req.items.join(', '))+'.<br>'+
           (replied?'Dana replied and approved it. Your scored call is open.'
                  :'Dana usually replies within one working day. Your scored call opens once she does. Practice stays open.')+

@@ -71,8 +71,8 @@
   /* ---------- accommodation requests on Req 114 ----------
      Only the two requests Home and the role overview show live here. Requests on other roles
      are answered through cx.js and kept with that candidate's row; the four kinds a candidate
-     can ask for (extra time, captions, a text version, a person) are listed in cx.js ACC.
-     Any key may hold: null | {state:'approved', min:'12'} | {state:'declined', reason}
+     can ask for (extra time, or something else in their own words) are listed in cx.js ACC. Live captions are a call setting, not a request.
+     Any key may hold: null | {state:'approved', min:'10 min 30 s'} | {state:'declined', reason}
                             | {state:'assigned', who:'Dana Whitfield', date:'Fri, Nov 20', time:'11:00 am'}
      dev asked for extra time; mia asked for a person. */
   function acc(){var a=get('acc',{})||{};a.dev=a.dev||null;a.mia=a.mia||null;return a;}

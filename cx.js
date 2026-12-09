@@ -84,10 +84,10 @@ var LOC_TARGET={'114':{chi:96,rem:116},'117':{chi:30,rem:44,oth:22},'109':{chi:1
 
 function P(name,req,st,o){var p={id:o.id||slug(name),name:name,email:o.email,req:req,st:st,stx:o.stx||ST[st][0],cls:o.cls||ST[st][1],pr:o.pr,call:o.call,lt:o.lt,lastTxt:o.lastTxt,invD:o.invD,conD:o.conD,finD:o.finD,loc:o.loc,acc:o.acc||[],rem:o.rem||0,why:o.why,by:o.by,named:1};return p;}
 function named(){return [
- P('Dev Kapoor','114','needs',{email:'dev.kapoor@gmail.com',stx:'Asked for extra time',pr:'y',call:'Opens Nov 30',lt:lt(0,520),invD:8,conD:1,loc:'chi',acc:[{type:'time',text:'Extra time on the scored call (12 minutes instead of 7)',state:'pending',when:'Today, 8:40 am'}]}),
- P('Mia Brandt','114','needs',{email:'mia.brandt@outlook.com',stx:'Asked for a human interviewer',pr:'y',call:'Opens Nov 30',lt:lt(1,840),invD:9,conD:2,loc:'rem',acc:[{type:'human',text:'A person to interview her instead of the AI buyer',state:'pending',when:'Yesterday, 2:00 pm'}]}),
- P('Aziz Rahim','117','needs',{email:'aziz.rahim@gmail.com',stx:'Asked for captions',pr:'y',call:'Opens Nov 28',lt:lt(0,480),invD:11,conD:3,loc:'rem',acc:[{type:'captions',text:'Captions on every call, practice and scored',state:'pending',when:'Today, 9:20 am'}]}),
- P('Bea Lindgren','117','needs',{email:'bea.lindgren@hey.com',stx:'Asked for a text version',pr:'n',call:'Opens Nov 29',lt:lt(2,930),invD:12,conD:5,loc:'chi',acc:[{type:'text',text:'A text version of the call',state:'pending',when:'Nov 15, 3:30 pm'}]}),
+ P('Dev Kapoor','114','needs',{email:'dev.kapoor@gmail.com',stx:'Asked for extra time',pr:'y',call:'Opens Nov 30',lt:lt(0,520),invD:8,conD:1,loc:'chi',acc:[{type:'time',text:'Extra time on the scored call (time and a half \u2014 10 min 30 s instead of 7)',state:'pending',when:'Today, 8:40 am'}]}),
+ P('Mia Brandt','114','needs',{email:'mia.brandt@outlook.com',stx:'Asked for an accommodation',pr:'y',call:'Opens Nov 30',lt:lt(1,840),invD:9,conD:2,loc:'rem',acc:[{type:'human',text:'The voice call doesn\'t work for her — a person runs her interview instead',state:'pending',when:'Yesterday, 2:00 pm'}]}),
+ P('Aziz Rahim','117','needs',{email:'aziz.rahim@gmail.com',stx:'Asked for extra time',pr:'y',call:'Opens Nov 28',lt:lt(0,480),invD:11,conD:3,loc:'rem',acc:[{type:'time',text:'Extra time on the scored call (time and a half)',state:'pending',when:'Today, 9:20 am'}]}),
+ P('Bea Lindgren','117','needs',{email:'bea.lindgren@hey.com',stx:'Asked for an accommodation',pr:'n',call:'Opens Nov 29',lt:lt(2,930),invD:12,conD:5,loc:'chi',acc:[{type:'other',text:'Something else \u2014 details in her note to Dana',state:'pending',when:'Nov 15, 3:30 pm'}]}),
  P('Kai Morgan','114','call',{email:'kai.m@proton.me',by:'Rosa Lin',pr:'y',call:'Started 10:05 am',lt:0,lastTxt:'Now',invD:16,conD:14,loc:'chi'}),
  P('Tomas Vrba','114','nosc',{email:'tomas.vrba@gmail.com',by:'Jordan Ellis',pr:'y',call:'Nov 16 · 3 min',lt:lt(1,588),invD:17,conD:15,finD:1,loc:'chi',why:'The buyer\'s audio cut out after three minutes'}),
  P('Lena Ortiz','117','fin',{email:'lena.ortiz@gmail.com',pr:'y',call:'Nov 17 · 7 min',lt:lt(0,602),invD:18,conD:16,finD:0,loc:'rem'}),
@@ -102,7 +102,7 @@ function named(){return [
  P('Carmen Ruiz','114','fin',{id:'carmen',email:'carmen.ruiz@outlook.com',pr:'y',call:'Nov 11 · 7 min',lt:lt(6,567),invD:21,conD:21,finD:6,loc:'rem'}),
  P('Ian Walsh','114','fin',{id:'ian',email:'ian.walsh@gmail.com',pr:'y',call:'Nov 10 · 7 min',lt:lt(7,852),invD:21,conD:21,finD:7,loc:'chi'}),
  P('Jon Reyes','117','notice',{email:'jon.reyes@outlook.com',pr:'y',call:'Opens Nov 23',lt:lt(1,600),invD:12,conD:8,loc:'chi'}),
- P('Leo Park','114','notice',{email:'leo.park@gmail.com',pr:'y',call:'Opens Nov 24',lt:lt(1,640),invD:10,conD:7,loc:'rem',acc:[{type:'captions',text:'Captions during the scored call',state:'approved',when:'Nov 12'}]}),
+ P('Leo Park','114','notice',{email:'leo.park@gmail.com',pr:'y',call:'Opens Nov 24',lt:lt(1,640),invD:10,conD:7,loc:'rem'}),
  P('Jo Tanaka','114','notice',{email:'jo.tanaka@gmail.com',pr:'n',call:'Opens Dec 1',lt:lt(1,700),invD:4,conD:1,loc:'chi'}),
  P('Elif Yilmaz','109','notice',{email:'elif.yilmaz@gmail.com',pr:'n',call:'Opens Nov 27',lt:lt(4,610),invD:9,conD:4,loc:'oth'}),
  P('Noah Fischer','109','inv',{email:'noah.fischer@hey.com',stx:'Invited · reminder 1 sent',pr:'n',call:'Opens Nov 25',lt:lt(5,540),invD:8,rem:1,loc:'chi'}),
@@ -150,7 +150,7 @@ function build(){
   rs.filter(function(p){return !p.named;}).forEach(function(p,j){p.loc=bag[j]||'rem';});
  });
  /* a few resolved accommodation requests */
- [['114','notice',3,{type:'text',text:'A text version of the call',state:'approved',when:'Nov 11'}],['117','notice',2,{type:'time',text:'Extra time on the scored call',state:'approved',when:'Nov 9'}],['114','fin',12,{type:'captions',text:'Captions during the scored call',state:'approved',when:'Nov 6'}]].forEach(function(a){
+ [['114','notice',3,{type:'other',text:'Something else \u2014 answered by email',state:'approved',when:'Nov 11'}],['117','notice',2,{type:'time',text:'Extra time on the scored call',state:'approved',when:'Nov 9'}]].forEach(function(a){
   var c=all.filter(function(p){return p.req===a[0]&&p.st===a[1]&&!p.named;})[a[2]];if(c)c.acc=[a[3]];
  });
  return all;
@@ -166,28 +166,27 @@ function stageOf(p,dec){
 }
 /* Dev's and Mia's requests are shared with Home and the role overview through PMStore.acc() */
 var ACCK={'dev-kapoor':'dev','mia-brandt':'mia'};
-/* The four things a candidate can ask for, in one place so every answer reads the same way.
-   Kept pronoun-free on purpose: these strings run for any candidate on any role. */
+/* The requests a candidate can make, in one place so every answer reads the same way.
+   Kept pronoun-free on purpose: these strings run for any candidate on any role.
+   Live captions are a call setting for everyone, not a request.
+   A decline never stands alone: every reason names what Dana offers instead. */
 var ACC={
  time:{ok:'Extra time approved',no:'Extra time declined',
-  okNote:function(fn){return 'Approved. '+fn+' gets 12 minutes for the scored call and an email from Dana.';},
-  why:'the call is 7 minutes for everyone in this role. We can offer captions or a text version instead.'},
- captions:{ok:'Captions approved',no:'Captions declined',
-  okNote:function(fn){return 'Approved. '+fn+' gets captions on every call, practice and scored, and an email from Dana.';},
-  why:'captions aren\'t ready on this role yet. We can offer extra time or a text version instead.'},
- text:{ok:'Text version approved',no:'Text version declined',
-  okNote:function(fn){return 'Approved. '+fn+' does the call by typing instead of speaking, and gets an email from Dana with the new link.';},
-  why:'this is a speaking role and the call is the work sample. We can offer extra time or a person to interview you instead.'},
+  okNote:function(fn){return 'Approved. '+fn+' gets time and a half \u2014 10 min 30 s instead of 7 \u2014 and an email from Dana.';},
+  why:'we want the call to work for you. Dana can set double time instead, or book a live interview with someone on the team \u2014 tell us which.'},
+ other:{ok:'Request approved',no:'Request declined',
+  okNote:function(fn){return 'Approved. '+fn+' gets an email from Dana with the details.';},
+  why:'Dana needs a little more detail to set this up \u2014 she\'s asked by email, and your scored call waits until it\'s settled.'},
  human:{ok:'Request approved',no:'Request declined',
   okNote:function(fn){return 'Approved. '+fn+' gets an email from Dana.';},
-  why:'nobody on the team is free inside the notice period. We can offer extra time or a text version instead.'}
+  why:'Dana is lining up the right person to run your interview \u2014 the notice window moves with it, and she\'s emailed you times.'}
 };
 function accOf(a){return ACC[a&&a.type]||ACC.time;}
 function applyAcc(p,A){
  var k=ACCK[p.id];if(!k)return;var v=A[k];if(!v)return;
  var a=(p.acc||[]).map(function(x){return Object.assign({},x);}),pend=a[0];if(!pend)return;
  pend.by='Dana · just now';p.acc=a;p.st='notice';p.lt=0;p.lastTxt='Just now';
- if(k==='dev'&&v.state==='approved'){pend.state='approved';pend.detail=(v.min||'12')+' minutes';p.stx='Extra time approved';p.cls='done';p.call='Opens Nov 30 · '+(v.min||'12')+' min';}
+ if(k==='dev'&&v.state==='approved'){pend.state='approved';pend.detail=(v.min||'10 min 30 s')+' \u00b7 time and a half';p.stx='Extra time approved';p.cls='done';p.call='Opens Nov 30 · '+(v.min||'10 min 30 s');}
  else if(k==='dev'){pend.state='declined';pend.reason=v.reason||'';p.stx='Extra time declined';p.cls='wait';}
  else{var first=v.who.split(' ')[0],short=(v.date||'').split(', ')[1]||v.date;pend.state='assigned';pend.detail=v.who+', '+v.date+(v.time?' at '+v.time:'');p.stx='Human interviewer: '+first+', '+short;p.cls='done';p.call='With '+first+' · '+short;}
 }
@@ -227,7 +226,7 @@ function invite(req,onDone){
   var names=Object.keys(picked),fn=names[0].split(' ')[0],R=ROLES[cur];
   var md=UI.modal({title:'Preview the invite',wide:true,body:
    '<div class="cx-mail"><div class="cx-mail-h"><div><small>From</small>Dana Whitfield &lt;dana@northwindrouting.com&gt;</div><div><small>To</small>'+names.map(esc).join(', ')+'</div><div><small>Subject</small>Your first interview for '+esc(R.name)+' at Northwind</div></div>'+
-   '<div class="cx-mail-b" id="cxMb"><p>Hi <span class="cx-var">'+esc(fn)+'</span>,</p><p>Thanks for applying. The next step is a short practice call, then a 7-minute call with an AI buyer. You can do both on your own time, on a laptop or a phone.</p><p>Practice opens today and is never scored. The scored call opens on '+dlw(-14)+'. Before it starts, you\'ll read how it works and agree to it.</p><p>If you\'d like extra time, captions, a text version or a person to interview you, reply to this email.</p><p>Dana</p></div>'+
+   '<div class="cx-mail-b" id="cxMb"><p>Hi <span class="cx-var">'+esc(fn)+'</span>,</p><p>Thanks for applying. The next step is a short practice call, then a 7-minute call with an AI buyer. You can do both on your own time, on a laptop or a phone.</p><p>Practice opens today and is never scored. The scored call opens on '+dlw(-14)+'. Before it starts, you\'ll read how it works and agree to it.</p><p>Every call has live captions. If you\'d like extra time or anything else, reply to this email.</p><p>Dana</p></div>'+
    '<div class="cx-mail-f">Attached: Candidate notice.pdf · 1 page<button class="btn sm ghost" data-js id="cxEd">Edit message</button></div></div>'+
    '<p class="cx-mnote">Each candidate sees their own first name. Replies go to Dana. Requests for accommodations show to recruiters only.</p>',
    actions:[{label:'Back',onClick:function(){setTimeout(step1,0);}},{label:'Send '+names.length+' invite'+(names.length>1?'s':''),primary:true,onClick:function(){send(names);}}]});
@@ -283,21 +282,21 @@ function accAct(p,act,done){
     var msg='Cancelled. '+fn+'\'s request is waiting on you again.';
     if(K){PMStore.setAcc(K,null);note(msg);done&&done();return;}
     asg.state='pending';delete asg.by;delete asg.detail;
-    save(p.id,{st:'needs',stx:'Asked for a human interviewer',cls:'warn',acc:a,call:'Opens Nov 30',lt:0,lastTxt:'Just now'});
+    save(p.id,{st:'needs',stx:'Asked for an accommodation',cls:'warn',acc:a,call:'Opens Nov 30',lt:0,lastTxt:'Just now'});
     note(msg);done&&done();}}]});
   return;
  }
  if(!pend)return;
  var kind=accOf(pend);
  if(act==='approve'){
-  if(K){PMStore.setAcc(K,{state:'approved',min:'12'});note(kind.okNote(fn));done&&done();return;}
+  if(K){PMStore.setAcc(K,{state:'approved',min:'10 min 30 s'});note(kind.okNote(fn));done&&done();return;}
   pend.state='approved';pend.by='Dana · just now';
   save(p.id,{st:'notice',stx:kind.ok,cls:'done',acc:a,lt:0,lastTxt:'Just now'});
   note(kind.okNote(fn));done&&done();
  }
  else if(act==='decline'){
-  UI.modal({title:'Decline '+fn+'\'s request?',body:'<p>'+esc(pend.text)+'.</p><label for="cxRs">Reason for '+fn+'</label><textarea id="cxRs" placeholder="For example: '+esc(kind.why)+'"></textarea><p class="cx-mnote">Dana\'s email to '+fn+' includes this reason. Hiring managers don\'t see the request or the reason.</p>',
-   actions:[{label:'Cancel'},{label:'Decline request',danger:true,onClick:function(m){var t=m.querySelector('textarea');if(!t.value.trim()){t.style.borderColor='var(--danger)';t.focus();return false;}
+  UI.modal({title:'Offer '+fn+' another option?',body:'<p>'+esc(pend.text)+'.</p><label for="cxRs">Your answer to '+fn+'</label><textarea id="cxRs" placeholder="For example: '+esc(kind.why)+'"></textarea><p class="cx-mnote">Dana\'s email to '+fn+' includes this reason. Hiring managers don\'t see the request or the reason.</p>',
+   actions:[{label:'Cancel'},{label:'Send to '+fn,onClick:function(m){var t=m.querySelector('textarea');if(!t.value.trim()){t.style.borderColor='var(--danger)';t.focus();return false;}
     if(K){PMStore.setAcc(K,{state:'declined',reason:t.value.trim()});note('Declined. Dana\'s email to '+fn+' includes your reason.');done&&done();return;}
     pend.state='declined';pend.by='Dana · just now';pend.reason=t.value.trim();
     save(p.id,{st:'notice',stx:kind.no,cls:'wait',acc:a,lt:0,lastTxt:'Just now'});
@@ -474,7 +473,7 @@ function table(root,cfg){
  function act(p){
   var pend=(p.acc||[]).filter(function(a){return a.state==='pending';})[0];
   if(pend){
-   if(cfg.inlineRequests)return pend.type==='human'?'<button class="btn sm yellow" data-js data-r="assign">Assign interviewer</button>':'<button class="btn sm" data-js data-r="decline">Decline</button> <button class="btn sm yellow" data-js data-r="approve">Approve</button>';
+   if(cfg.inlineRequests)return pend.type==='human'?'<button class="btn sm yellow" data-js data-r="assign">Assign interviewer</button>':'<button class="btn sm" data-js data-r="decline">Offer another option</button> <button class="btn sm yellow" data-js data-r="approve">Approve</button>';
    return '<button class="btn sm yellow" data-js data-r="view">Review request</button>';
   }
   if(p.st==='fin'){var oc=openCall(p);return oc?'<button class="btn sm" data-go="'+oc.go+'">Open call</button>':'<button class="btn sm" data-js data-r="view">Open call</button>';}

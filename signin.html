@@ -371,7 +371,7 @@ body.si-body{background:var(--bg);min-height:100%;height:auto}
     <a href="#" role="button">Accessibility</a>
   </nav>
 </main>
-<script src="store.js?v=82bd9d19"></script><script src="ui.js?v=5b04a768"></script><script src="proto.js?v=8c1905ea"></script>
+<script src="store.js?v=157e9c7d"></script><script src="ui.js?v=5b04a768"></script><script src="proto.js?v=8c1905ea"></script>
 <script>
 (function(){
   var card=document.querySelector('.si-card');
@@ -409,7 +409,7 @@ body.si-body{background:var(--bg);min-height:100%;height:auto}
   var DOCS={
     Privacy:['Privacy','<h3>What PM keeps</h3><p>For hiring teams: your name, work email and what you do in PM. For candidates: the notice they agreed to, their call recordings and transcripts, scores, and any accommodation requests.</p><h3>Who sees what</h3><p>Hiring managers see scores, recordings and transcripts. Accommodation requests go to recruiters only. Practice calls are never shared with anyone.</p><h3>How long</h3><p>Recordings are kept 12 months, then deleted. A candidate can ask the recruiter to delete theirs sooner.</p><h3>What PM never does</h3><p>PM doesn’t score voice, accent, face or pauses, and doesn’t sell or share candidate data.</p><p class="cd-upd">Last updated Sep 1, 2026 · privacy@pm.app</p>'],
     Terms:['Terms of use','<h3>Your account</h3><p>Accounts belong to your company. Your admin can add or remove people and change what they can see.</p><h3>Hiring decisions</h3><p>PM scores calls on the skills your team sets up. A person on your team makes every hiring decision. PM doesn’t reject or advance anyone on its own.</p><h3>Candidates</h3><p>You agree to show candidates the notice before their scored call, and to offer the accommodations they ask for.</p><h3>Audits</h3><p>You can export your role’s data for an independent bias audit at any time.</p><p class="cd-upd">Last updated Sep 1, 2026 · legal@pm.app</p>'],
-    Accessibility:['Accessibility','<h3>What we support</h3><p>PM works with a keyboard and with screen readers. Text and controls meet WCAG 2.1 AA contrast.</p><h3>For candidates</h3><p>Every candidate can ask for extra time, live captions, a text version of the call or a person to interview them instead. Asking never affects their score.</p><h3>Tell us what’s not working</h3><p>Write to access@pm.app. We reply within two working days.</p><p class="cd-upd">Last reviewed Oct 2026</p>']
+    Accessibility:['Accessibility','<h3>What we support</h3><p>PM works with a keyboard and with screen readers. Text and controls meet WCAG 2.1 AA contrast.</p><h3>For candidates</h3><p>Live captions are on for every call. Every candidate can ask for extra time or anything else they need. Asking never affects their score.</p><h3>Tell us what’s not working</h3><p>Write to access@pm.app. We reply within two working days.</p><p class="cd-upd">Last reviewed Oct 2026</p>']
   };
   document.querySelectorAll('.si-foot a').forEach(function(a){var d=DOCS[a.textContent.trim()];UI.wire(a,function(){UI.modal({title:d[0],wide:true,body:'<div class="cd-doc">'+d[1]+'</div>'});});});
   UI.wire(UI.byText('Book a demo')[0],function(){

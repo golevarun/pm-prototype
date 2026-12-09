@@ -4,7 +4,7 @@
     stage:{label:'Candidate moves to a stage',kind:'Trigger: stage',short:'When a candidate moves to {stage}',help:'Checks your applicant tracker every 15 minutes.'},
     before:{label:'Before the scored call opens',kind:'Trigger: date',short:'{days} days before the scored call opens',help:'Counted in business days from the end of the notice period.'},
     finished:{label:'Candidate finishes the scored call',kind:'Trigger: call',short:'When a candidate finishes the scored call',help:'Runs once the ranges are ready, about 2 minutes after the call ends.'},
-    accom:{label:'Candidate asks for an accommodation',kind:'Trigger: request',short:'When a candidate asks for an accommodation',help:'Extra time, captions, a text version or a human interviewer. Only recruiters see these requests.'},
+    accom:{label:'Candidate asks for an accommodation',kind:'Trigger: request',short:'When a candidate asks for an accommodation',help:'Extra time, or anything else a candidate asks for. Only recruiters see these requests.'},
     decision:{label:'Hiring team advances or declines',kind:'Trigger: decision',short:'When the hiring team makes a decision',help:'A person makes every decision. This runs after they do.'},
     dropped:{label:'Call drops and does not reconnect',kind:'Trigger: call',short:'When a scored call drops for more than 2 minutes',help:'Short drops reconnect on their own and do not trigger this.'},
     withdraw:{label:'Candidate withdraws',kind:'Trigger: candidate',short:'When a candidate withdraws',help:'From the invite link or by replying to an email.'}

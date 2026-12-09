@@ -22,7 +22,7 @@
   /* Accommodation requests on Req 114 */
   /* Shape for Home and overview: {dev:{ok,min}|null, mia:{who,when}|null}. Stored as PMStore.acc(). */
   RL.needs=function(){var a=PMStore.acc();
-    return {dev:a.dev?{ok:a.dev.state==='approved',min:a.dev.min||'12'}:null,mia:a.mia?{who:a.mia.who,when:a.mia.date+' · '+a.mia.time}:null};};
+    return {dev:a.dev?{ok:a.dev.state==='approved',min:a.dev.min||'10 min 30 s'}:null,mia:a.mia?{who:a.mia.who,when:a.mia.date+' · '+a.mia.time}:null};};
   RL.openNeeds=function(){return PMStore.openNeeds();};
   function setNeed(k,v){
     if(!v){PMStore.setAcc(k,null);return;}

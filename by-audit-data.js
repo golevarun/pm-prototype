@@ -34,7 +34,7 @@ var BY_LOG=(function(){
   ['2026-11-10T09:02','Call','First scored call in role','Req 114','','PM','Notice period ended Nov 9'],
   ['2026-11-09T09:15','Check','Weekly fairness check passed','Req 117','','PM','5 checks passed'],
   ['2026-11-09T09:15','Check','Weekly fairness check passed','Req 109','','PM','5 checks passed'],
-  ['2026-11-06T14:22','Accommodation','Accommodation answered','Req 117','Jon Reyes','Dana Whitfield','Live captions · answered in 3 hours'],
+  ['2026-11-06T14:22','Accommodation','Accommodation answered','Req 117','Jon Reyes','Dana Whitfield','Something else · answered in 3 hours'],
   ['2026-11-06T10:00','Decision','Advanced to hiring manager interview','Req 117','Grace Liu','Alex Romero','Rank 1 of 5 on the shortlist'],
   ['2026-11-06T09:58','Decision','Advanced to hiring manager interview','Req 117','Tara Quinn','Alex Romero','Rank 2 of 5 on the shortlist'],
   ['2026-11-05T15:45','Decision','Advanced to hiring manager interview','Req 117','Felix Moore','Alex Romero','Rank 4 of 5 on the shortlist'],
@@ -71,7 +71,7 @@ var BY_LOG=(function(){
   var live=[],DM=PMStore.decisionMeta();
   Object.keys(DM).forEach(function(id){var m=DM[id],rk=PMStore.REC9.indexOf(id);live.push([iso(m.at),'Decision',m.d==='adv'?'Advanced to final interview':'Declined','Req 114',NM[id]||id,'Marcus Lee',(rk>=0?'Rank '+(rk+1)+' of 39 on the shortlist':'Outside the top 9')+(m.reason?' · reason: '+m.reason:'')]);});
   var AC=PMStore.acc();
-  if(AC.dev)live.push([iso(),'Accommodation',AC.dev.state==='approved'?'Extra time approved':'Extra time declined','Req 114','Dev Kapoor','Dana Whitfield',AC.dev.state==='approved'?AC.dev.min+' minutes · recruiters only':'Reason sent to the candidate · recruiters only']);
+  if(AC.dev)live.push([iso(),'Accommodation',AC.dev.state==='approved'?'Extra time approved':'Extra time declined','Req 114','Dev Kapoor','Dana Whitfield',AC.dev.state==='approved'?(AC.dev.min||'10 min 30 s')+' · time and a half · recruiters only':'Reason sent to the candidate · recruiters only']);
   if(AC.mia)live.push([iso(),'Accommodation','Human interviewer assigned','Req 114','Mia Brandt','Dana Whitfield',AC.mia.who+' · '+AC.mia.date+' '+AC.mia.time+' · recruiters only']);
   live.sort(function(a,b){return a[0]<b[0]?1:-1;});extra=live.concat(extra);
   return extra.concat(L).map(function(r,i){return {id:'EV-'+(10480-i),t:r[0],type:r[1],ev:r[2],role:r[3],cand:r[4],by:r[5],det:r[6]};});

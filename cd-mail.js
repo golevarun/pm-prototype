@@ -6,7 +6,7 @@
   function $(id){return document.getElementById(id)}
   var esc=UI.esc;
 
-  var DANA_INVITE_BODY='<p>Hi Sam,</p><p>Thanks for applying. The next step is a short practice call, then a 7-minute call with an AI buyer. You can do both on your own time, on a laptop or a phone.</p><p>Practice opens today and is never scored. The scored call opens on Mon, Nov 16. Before it starts, you’ll read how it works and agree to it.</p><p>If you’d like extra time, captions, a text version or a person to interview you, reply to this email.</p><p>Dana</p>'+
+  var DANA_INVITE_BODY='<p>Hi Sam,</p><p>Thanks for applying. The next step is a short practice call, then a 7-minute call with an AI buyer. You can do both on your own time, on a laptop or a phone.</p><p>Practice opens today and is never scored. The scored call opens on Mon, Nov 16. Before it starts, you’ll read how it works and agree to it.</p><p>Every call has live captions. If you’d like extra time or anything else, reply to this email.</p><p>Dana</p>'+
     '<div class="cta"><div class="row"><div><small>Practice</small>Open now, as often as you like</div><div><small>Scored call</small>Opens Mon, Nov 16 · 7 minutes</div><div><small>No account needed</small>The link is just for you</div></div><a class="btn yellow lg" href="consent.html">Open your interview</a></div>'+
     '<button class="att cd-att" type="button" data-js data-cd-att="notice"><svg class="i" viewBox="0 0 16 16"><path d="M4 2.5h5.5L12.5 5.5V13a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5z"/><path d="M9.5 2.5v3h3"/></svg>Candidate notice.pdf <small>· 1 page</small></button>'+
     '<div class="sig">Dana Whitfield · Recruiter, Northwind Routing · Sent with PM</div>';
@@ -164,7 +164,7 @@
       '<h3>How your first interview works</h3><p>Northwind Routing uses PM for the first interview for this role. You’ll talk with an AI buyer for about 7 minutes. PM scores three skills: discovery, handling doubt and getting a next step.</p>'+
       '<h3>What never gets scored</h3><p>Your voice, your accent, pauses and “um”, your face (there’s no video) and practice calls.</p>'+
       '<h3>Who decides</h3><p>A person on our hiring team reviews every result and makes the decision. For this role that’s Marcus Lee, hiring manager, with Dana Whitfield, recruiter.</p>'+
-      '<h3>What you can ask for</h3><p>Extra time, live captions, a text version of the call, or a person to interview you instead. Asking doesn’t affect your score, and the hiring manager never sees the request.</p>'+
+      '<h3>What you can ask for</h3><p>Extra time — time and a half or double — or anything else you need, in your own words. Live captions are on for every call. Asking doesn’t affect your score, and the hiring manager never sees the request.</p>'+
       '<h3>Your recording</h3><p>Kept 12 months, then deleted. Ask Dana to delete it sooner at dana@northwindrouting.com.</p>'+
       '<p class="cd-pdff">Page 1 of 1 · You’ll agree to this notice before your scored call.</p></div>';
   }
